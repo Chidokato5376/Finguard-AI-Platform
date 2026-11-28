@@ -89,7 +89,7 @@ Giao dịch ─► Kiểm tra dữ liệu ─► Đặc trưng (chỉ dùng quá
 
 ## 4. Ứng dụng web
 
-Streamlit, giao diện Dark Navy / Cyan, 11 trang trong 3 nhóm; chạy thật trên **233.762 giao dịch** của val HI-Medium (09:00–12:00 ngày 13/09/2022, 376 vụ rửa tiền) bằng các mô hình đã huấn luyện — không huấn luyện lại, không dữ liệu giả lập kết quả.
+Streamlit, giao diện Dark Navy / Cyan, 12 trang trong 3 nhóm; chạy thật trên **233.762 giao dịch** của val HI-Medium (09:00–12:00 ngày 13/09/2022, 376 vụ rửa tiền) bằng các mô hình đã huấn luyện — không huấn luyện lại, không dữ liệu giả lập kết quả.
 
 | Nhóm | Trang | Nội dung |
 |---|---|---|
@@ -99,6 +99,7 @@ Streamlit, giao diện Dark Navy / Cyan, 11 trang trong 3 nhóm; chạy thật t
 | **Nghiệp vụ PCRT** | Quy trình nghiệp vụ | Bản đồ 4 luồng, số hồ sơ ở từng bước, ma trận phân quyền |
 | | Tiếp nhận hồ sơ | Biểu mẫu theo luồng, tra cứu nhanh tài khoản trên dữ liệu đã chấm điểm |
 | | Hồ sơ vụ việc | Tiến trình, bằng chứng (giao dịch, mạng lưới, SHAP), dự thảo STR, nhật ký; thao tác theo vai trò |
+| | Investigation Workspace | Mở cảnh báo / mạng lưới / tài khoản / hồ sơ: tóm tắt bằng chứng, dòng thời gian, truy vết dòng tiền, mạng lưới tương tác (chọn, lọc, mở rộng), SHAP, ghi chú điều tra |
 | **Phân tích & mô hình** | Fraud Network Intelligence | 151 cụm tài khoản đáng ngờ, khám phá mạng lưới, lịch sử tài khoản |
 | | Explainable AI | SHAP toàn cục và từng giao dịch, đường đi của tiền |
 | | Model Insights | Bảng xếp hạng, đường học R2→R7, ma trận nhầm lẫn, kết quả theo kiểu rửa tiền |
@@ -158,7 +159,7 @@ streamlit run Finguard/prototype/app.py
 ```
 FinGuard-AI-Platform/
 ├── Finguard/                       # Dự án chính
-│   ├── prototype/                  # Web đang triển khai: app.py, core.py, inference.py, cases.py, ui.py, views/, bundle/
+│   ├── prototype/                  # Web: app.py, core.py, inference.py, cases.py, investigation.py, ui.py, views/, bundle/ (gồm network/)
 │   ├── src/
 │   │   ├── data/                   # loader, tiền xử lý, đặc trưng, validation, scenarios/ (17 mô-đun đặc trưng)
 │   │   ├── drre/                   # DRRE v1/v2, đồ thị quá khứ, huấn luyện
@@ -185,7 +186,7 @@ FinGuard-AI-Platform/
 | 2 · Data & Feature Engineering | Kiểm tra dữ liệu tự động, 21 đặc trưng Rapid Fund Dispersion (FAN-IN, FAN-OUT, chuyển tiếp, trung gian), phát hiện & sửa rò rỉ thứ tự cùng phút — [`reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/) | ✅ Xong |
 | 3 · Detection Engine | Tái lập baseline (lệch 3·10⁻⁸), benchmark M0–M4 bản gốc & bản không rò rỉ, ablation, theo kiểu hình, SHAP; chọn **M2s** (28 cột strict + 14 cột mạng lưới) — [`reports/phase_03_detection/`](Finguard/reports/phase_03_detection/) | ✅ Xong |
 | 4 · Rapid Fund Dispersion Engine | `src/network/`: đồ thị có hướng theo thời gian, FAN-IN / FAN-OUT / chuyển tiếp / chuỗi nhiều tầng / gom-rồi-tỏa, mạng con có mã ổn định, chỉ báo rủi ro mạng lưới (AUPRC cấp mạng con 0,72) — [`reports/phase_04_network_engine/`](Finguard/reports/phase_04_network_engine/) | ✅ Xong |
-| 5 · Investigation Workspace | Dòng thời gian, truy vết dòng tiền, tóm tắt bằng chứng | ⏳ (đã có một phần) |
+| 5 · Investigation Workspace | Trang mới: tóm tắt bằng chứng 8 mục, dòng thời gian, truy vết dòng tiền (quan sát được ↔ suy luận), mạng lưới tương tác, SHAP, ghi chú điều tra có đính kèm & xác minh — [`reports/phase_05_investigation/`](Finguard/reports/phase_05_investigation/) | ✅ Xong |
 | 6 · Case Management & Human-in-the-loop | Cơ sở dữ liệu hồ sơ, máy trạng thái, RBAC, nhật ký kiểm toán | ⏳ (đã có một phần) |
 | 7 · STR Reporting & QAPE theo hồ sơ | Xuất DOCX/PDF, phiên bản, phân bổ hồ sơ cho cán bộ | ⏳ |
 | 8 · Kiểm định cuối | Tập test một lần, nhiều seed, kịch bản demo đầu-cuối | ⏳ |
