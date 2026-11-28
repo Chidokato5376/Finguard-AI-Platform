@@ -1,0 +1,97 @@
+# FA 2.0 Phase 6 — cấu hình quản lý hồ sơ PCRT (src/cases/). Đổi quy trình bằng cách sửa file này,
+# không sửa mã. Biến môi trường FINGUARD_CASE_WORKFLOW trỏ sang file khác.
+#
+# Nguyên tắc cứng (mã luôn kiểm, không cấu hình được):
+#   * vai trò "system" (AI / engine) KHÔNG BAO GIỜ được thực hiện hành động có `human_only: true`;
+#   * người kết luận (investigator) ≠ người rà soát (reviewer) ≠ người phê duyệt (approver) trên cùng hồ sơ;
+#   * nhật ký kiểm toán và lịch sử trạng thái chỉ được GHI THÊM (trigger SQLite chặn sửa/xóa).
+
+statuses:            # mã: [nhãn tiếng Việt, kết thúc?]
+  NEW: ["Mới", false]
+  INITIAL_ASSESSMENT: ["Đánh giá ban đầu", false]
+  ASSIGNED: ["Đã phân công", false]
+  UNDER_INVESTIGATION: ["Đang điều tra", false]
+  PENDING_INFO: ["Chờ bổ sung thông tin", false]
+  INVESTIGATION_COMPLETED: ["Hoàn tất điều tra", false]
+  PENDING_REVIEW: ["Chờ rà soát", false]
+  PENDING_APPROVAL: ["Chờ phê duyệt", false]
+  APPROVED: ["Đã phê duyệt", false]
+  RETURNED: ["Bị từ chối / Trả lại", false]
+  STR_DRAFTING: ["Đang lập STR", false]
+  REPORTED: ["Đã báo cáo (mô phỏng)", false]
+  CLOSED: ["Đã đóng", true]
+
+roles:               # mã: nhãn
+  branch_officer: "Cán bộ Chi nhánh / PGD"
+  investigator: "AML Investigator — Cán bộ điều tra"
+  reviewer: "AML Reviewer — Cán bộ rà soát"
+  approver: "AML Approver / Manager — Lãnh đạo PCRT"
+  admin: "System Administrator — Quản trị hệ thống"
+  system: "Hệ thống FinGuard (AI / engine)"
+
+sources:             # 4 nguồn tiếp nhận — không phải mọi hồ sơ đều từ AI
+  BRANCH_REFERRAL: {label: "Chi nhánh / PGD chuyển thông tin", sla_days: 3}
+  EXTERNAL_REQUEST: {label: "Yêu cầu từ NHNN / Bộ Công an / cơ quan có thẩm quyền", sla_days: null}  # theo văn bản
+  INTERNAL_DETECTION: {label: "Phát hiện nội bộ (mô hình / quy tắc / FA Detection Engine)", sla_days: 3}
+  MANUAL_REFERRAL: {label: "Đơn vị nội bộ / cán bộ PCRT khởi tạo (kể cả rà soát định kỳ)", sla_days: 10}
+
+priorities: ["Khẩn", "Cao", "Trung bình", "Thấp"]
+conclusions: {STR: "Có cơ sở — đề xuất lập STR", NO_STR: "Không đủ cơ sở — không lập STR"}
+
+# Hành động có đổi trạng thái. assignee_only: chỉ người được phân công; human_only: cấm vai trò system;
+# requires: trường bắt buộc (reason, assignee, conclusion, findings).
+transitions:
+  - {action: start_assessment, from: [NEW], to: INITIAL_ASSESSMENT, roles: [investigator, reviewer, approver], human_only: true}
+  - {action: assign, from: [INITIAL_ASSESSMENT], to: ASSIGNED, roles: [approver], requires: [assignee], human_only: true}
+  - {action: close_no_action, from: [NEW, INITIAL_ASSESSMENT], to: CLOSED, roles: [reviewer, approver], requires: [reason], human_only: true}
+  - {action: start_investigation, from: [ASSIGNED], to: UNDER_INVESTIGATION, roles: [investigator], assignee_only: true, human_only: true}
+  - {action: request_info, from: [UNDER_INVESTIGATION], to: PENDING_INFO, roles: [investigator], assignee_only: true, requires: [reason], human_only: true}
+  - {action: info_received, from: [PENDING_INFO], to: UNDER_INVESTIGATION, roles: [investigator], assignee_only: true, human_only: true}
+  - {action: complete_investigation, from: [UNDER_INVESTIGATION], to: INVESTIGATION_COMPLETED, roles: [investigator], assignee_only: true, requires: [conclusion, findings], human_only: true}
+  - {action: submit_review, from: [INVESTIGATION_COMPLETED], to: PENDING_REVIEW, roles: [investigator], assignee_only: true, human_only: true}
+  - {action: review_pass, from: [PENDING_REVIEW], to: PENDING_APPROVAL, roles: [reviewer], requires: [reason], human_only: true}
+  - {action: review_return, from: [PENDING_REVIEW], to: RETURNED, roles: [reviewer], requires: [reason], human_only: true}
+  - {action: approve, from: [PENDING_APPROVAL], to: APPROVED, roles: [approver], requires: [reason], human_only: true}
+  - {action: reject, from: [PENDING_APPROVAL], to: RETURNED, roles: [approver], requires: [reason], human_only: true}
+  - {action: return_for_investigation, from: [PENDING_APPROVAL], to: RETURNED, roles: [approver], requires: [reason], human_only: true}
+  - {action: resume_investigation, from: [RETURNED], to: UNDER_INVESTIGATION, roles: [investigator], assignee_only: true, human_only: true}
+  - {action: start_str_draft, from: [APPROVED], to: STR_DRAFTING, roles: [investigator], assignee_only: true, when_conclusion: STR, human_only: true}
+  - {action: close_approved, from: [APPROVED], to: CLOSED, roles: [approver], when_conclusion: NO_STR, requires: [reason], human_only: true}
+  - {action: mark_reported, from: [STR_DRAFTING], to: REPORTED, roles: [approver], requires: [reason], human_only: true}
+  - {action: archive, from: [REPORTED], to: CLOSED, roles: [approver], human_only: true}
+
+# Hành động không đổi trạng thái (hoặc đổi theo quy tắc riêng trong mã).
+permissions:
+  create_case: [branch_officer, investigator, reviewer, approver, system]
+  register_alert: [system, investigator, reviewer, approver]
+  link_alert: [investigator, reviewer, approver]
+  reassign: [approver]
+  merge: [approver]
+  split: [approver, reviewer]
+  add_note: [investigator, reviewer, approver]
+  add_evidence: [investigator, reviewer, approver]
+  verify_note: [investigator, reviewer, approver]
+  view_all_cases: [reviewer, approver, admin]
+  view_audit: [reviewer, approver, admin]
+  manage_users: [admin]
+  reset_demo: [admin]
+
+labels:              # nhãn tiếng Việt của hành động
+  start_assessment: "Bắt đầu đánh giá ban đầu"
+  assign: "Phân công cán bộ điều tra"
+  close_no_action: "Đóng — không cần điều tra"
+  start_investigation: "Bắt đầu điều tra"
+  request_info: "Yêu cầu bổ sung thông tin"
+  info_received: "Đã nhận đủ thông tin"
+  complete_investigation: "Hoàn tất điều tra & đề xuất kết luận"
+  submit_review: "Trình rà soát"
+  review_pass: "Rà soát đạt — trình phê duyệt"
+  review_return: "Trả lại để điều tra bổ sung"
+  approve: "Phê duyệt"
+  reject: "Từ chối kết luận"
+  return_for_investigation: "Trả hồ sơ điều tra bổ sung"
+  resume_investigation: "Tiếp tục điều tra"
+  start_str_draft: "Bắt đầu lập STR"
+  close_approved: "Đóng hồ sơ — không lập STR"
+  mark_reported: "Xác nhận đã gửi STR (mô phỏng)"
+  archive: "Lưu trữ & đóng"

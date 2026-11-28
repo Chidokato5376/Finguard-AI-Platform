@@ -101,23 +101,15 @@ def test_xac_suat_tran_khong_ghi_100():
     assert I.prob_text(0.9999) == "≥ 99,5%" and I.prob_text(0.5) == "50,0%"
 
 
-def test_ghi_chu_dieu_tra_dinh_kem_va_xac_minh():
-    store = {"seq": 0, "items": {}}
-    case = C.new_case(store, "L3", title="t", accounts=["B1_a"])
-    item = C.add_note(case, "Cán bộ PCRT 01", "Sao kê 3 tháng", kind="Bằng chứng đính kèm",
-                      attachment={"name": "sao_ke.csv", "data": b"a,b\n1,2\n"}, refs=["CH-0000000000"])
-    assert item["attachment"]["size"] == 8 and len(item["attachment"]["sha256"]) == 64
-    C.add_note(case, "Cán bộ PCRT 01", "Kiểm tra chủ tài khoản B1_a", kind="Cần xác minh")
-    assert [n["id"] for n in C.pending_verifications(case)] == [2]
-    C.resolve_verification(case, 2, "Cán bộ PCRT 02", "Đã đối chiếu KYC")
-    assert C.pending_verifications(case) == []
-    C.add_note(case, "Cán bộ PCRT 01", "", kind="Kết quả rà soát", outcome=I.REVIEW_OUTCOMES[0])
-    assert case["notes"][-1]["outcome"] == I.REVIEW_OUTCOMES[0]
-    with pytest.raises(ValueError):
-        C.add_note(case, "Cán bộ PCRT 01", "  ")
-    with pytest.raises(ValueError):
-        C.resolve_verification(case, 2, "Cán bộ PCRT 02", "lại")
-    assert sum(e["action"] in ("Ghi chú điều tra", "Đã xác minh") for e in case["events"]) == 4
+def test_ghi_chu_qua_dich_vu_ho_so(tmp_path):
+    """Phase 6: ghi chú điều tra đi qua CaseService (SQLite) — chi tiết ở tests/test_case_service.py."""
+    svc = C.CaseService(tmp_path / "c.sqlite")
+    cid = svc.create_case("u_inv1", "MANUAL_REFERRAL", "t", accounts=["B1_a"])
+    svc.act("u_mgr", cid, "start_assessment")
+    svc.act("u_mgr", cid, "assign", assignee="u_inv1")
+    nid = svc.add_note("u_inv1", cid, "Kiểm tra chủ tài khoản", kind=I.NOTE_KINDS[3])
+    assert svc.get_case(cid)["notes"][0]["needs_verification"] == 1
+    svc.verify_note("u_rev", cid, nid, "Đã đối chiếu KYC")
 
 
 # ---------------------------------------------------------------- giao diện (Streamlit AppTest)
@@ -128,7 +120,7 @@ def test_trang_workspace_khong_loi(focus):
 
     at = AppTest.from_file(str(PROTO / "views" / "investigation.py"), default_timeout=180)
     at.session_state["inv_focus"] = focus
-    at.session_state["user"] = "Cán bộ PCRT 01"
+    at.session_state["user"] = "u_inv1"
     at.run()
     assert not at.exception, [e.message for e in at.exception]
     assert len(at.tabs) == 6
