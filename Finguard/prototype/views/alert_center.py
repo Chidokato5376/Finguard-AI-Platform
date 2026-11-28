@@ -79,6 +79,25 @@ with a:
     if new != sel["status"]:
         status[sel["alert_id"]] = new
         st.rerun()
+    import cases as C
+
+    store = C.get_store()
+    existing = C.case_for_tx(store, int(sel["tx_id"]))
+    if existing:
+        st.caption(f"📁 Đã có hồ sơ {existing['id']} · {C.status_text(existing)}")
+        if st.button("Mở hồ sơ", key=f"oc_{sel['alert_id']}"):
+            C.focus(existing["id"])
+            st.switch_page("views/case_workspace.py")
+    elif st.button("📁 Mở hồ sơ điều tra (Luồng 3)", type="primary", key=f"nc_{sel['alert_id']}"):
+        case = C.new_case(store, "L3", title=f"Cảnh báo {core.LEVELS[sel['level']][0]} TX-{int(sel['tx_id']):06d}",
+                          accounts=[str(sel["account_id"]), str(sel["counterparty_id"])], tx_ids=[int(sel["tx_id"])],
+                          priority="Khẩn" if sel["level"] == "critical" else "Trung bình",
+                          actor=st.session_state.get("user", "Hệ thống FinGuard"),
+                          source={"Nguồn": "Alert Center — engine FinGuard", "Mã cảnh báo": sel["alert_id"],
+                                  "Mã giao dịch": f"TX-{int(sel['tx_id']):06d}"})
+        status[sel["alert_id"]] = "Đang điều tra"
+        C.focus(case["id"])
+        st.switch_page("views/case_workspace.py")
     if st.toggle("Hiện nhãn thật (kiểm chứng)", value=False):
         st.markdown("Nhãn AMLWorld: " + (f"**rửa tiền** · {sel['laundering_pattern'] or 'UNSPECIFIED'}"
                                          if bool(sel["label"]) else "hợp lệ"))
