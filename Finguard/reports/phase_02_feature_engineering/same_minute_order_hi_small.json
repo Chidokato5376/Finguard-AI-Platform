@@ -1,0 +1,90 @@
+{
+ "rows": 5078345,
+ "features": {
+  "log_n_prior": {
+   "rows_changed": 694294,
+   "share": 0.13671658778598145,
+   "share_among_laundering": 0.5055051187946688
+  },
+  "log_gap": {
+   "rows_changed": 465040,
+   "share": 0.09157314046209937,
+   "share_among_laundering": 0.42128645933938574
+  },
+  "z_amount": {
+   "rows_changed": 711805,
+   "share": 0.14016475840062068,
+   "share_among_laundering": 0.4892795055051188
+  },
+  "log_amount_ratio": {
+   "rows_changed": 684089,
+   "share": 0.1347070748442652,
+   "share_among_laundering": 0.4626231408151439
+  },
+  "new_counterparty": {
+   "rows_changed": 24694,
+   "share": 0.004862607798406764,
+   "share_among_laundering": 0.047131543364883136
+  },
+  "log_n_distinct_cp": {
+   "rows_changed": 117516,
+   "share": 0.023140609785274532,
+   "share_among_laundering": 0.11493142746764536
+  },
+  "log_n_prior_as_cp": {
+   "rows_changed": 242290,
+   "share": 0.04771042534526504,
+   "share_among_laundering": 0.08151439057369132
+  },
+  "log_n_distinct_senders": {
+   "rows_changed": 63111,
+   "share": 0.01242747391128409,
+   "share_among_laundering": 0.07262893567703303
+  },
+  "log_amt_out_prior": {
+   "rows_changed": 710167,
+   "share": 0.139842212374307,
+   "share_among_laundering": 0.5087888738651729
+  },
+  "log_amt_in_prior": {
+   "rows_changed": 109724,
+   "share": 0.021606251643005742,
+   "share_among_laundering": 0.39443693258644
+  },
+  "log_n_in_prior": {
+   "rows_changed": 107112,
+   "share": 0.021091910848908452,
+   "share_among_laundering": 0.3942437705234692
+  },
+  "passthrough_ratio": {
+   "rows_changed": 619794,
+   "share": 0.12204645411054192,
+   "share_among_laundering": 0.45991887193355224
+  },
+  "flow_imbalance": {
+   "rows_changed": 385997,
+   "share": 0.07600842400427699,
+   "share_among_laundering": 0.39076685338999423
+  },
+  "log_cp_amt_in_prior": {
+   "rows_changed": 247078,
+   "share": 0.048653252191412755,
+   "share_among_laundering": 0.08267336295151632
+  }
+ },
+ "rows_with_any_change": 774925,
+ "share_with_any_change": 0.15259400454281857,
+ "share_with_any_change_laundering": 0.5406606142553603,
+ "gbdt_base18": {
+  "thu_tu_file": {
+   "auprc_val_select": 0.47724675975068204,
+   "caught@500": 171,
+   "val_pos": 347
+  },
+  "cung_phut_dao_nguoc": {
+   "auprc_val_select": 0.22789934124990766,
+   "caught@500": 118,
+   "val_pos": 347
+  }
+ }
+}

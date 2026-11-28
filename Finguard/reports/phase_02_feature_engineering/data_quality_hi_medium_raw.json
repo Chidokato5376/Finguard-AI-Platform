@@ -1,0 +1,177 @@
+{
+ "file": "HI-Medium_Trans.csv",
+ "bytes": 3031783420,
+ "rows": 31898238,
+ "timestamp_min": "2022-09-01 00:00:00",
+ "timestamp_max": "2022-09-28 15:58:00",
+ "rows_per_day": {
+  "2022-09-01": 4465985,
+  "2022-09-02": 3021258,
+  "2022-09-03": 828958,
+  "2022-09-04": 830607,
+  "2022-09-05": 1928599,
+  "2022-09-06": 1929090,
+  "2022-09-07": 1931015,
+  "2022-09-08": 1930610,
+  "2022-09-09": 2621004,
+  "2022-09-10": 831874,
+  "2022-09-11": 830143,
+  "2022-09-12": 1930240,
+  "2022-09-13": 1928626,
+  "2022-09-14": 1930957,
+  "2022-09-15": 1930419,
+  "2022-09-16": 3021866,
+  "2022-09-17": 2020,
+  "2022-09-18": 1591,
+  "2022-09-19": 1195,
+  "2022-09-20": 855,
+  "2022-09-21": 586,
+  "2022-09-22": 309,
+  "2022-09-23": 134,
+  "2022-09-24": 104,
+  "2022-09-25": 102,
+  "2022-09-26": 59,
+  "2022-09-27": 25,
+  "2022-09-28": 7
+ },
+ "positives_per_day": {
+  "2022-09-01": 1056,
+  "2022-09-02": 1331,
+  "2022-09-03": 1373,
+  "2022-09-04": 1549,
+  "2022-09-05": 1863,
+  "2022-09-06": 2041,
+  "2022-09-07": 2147,
+  "2022-09-08": 2154,
+  "2022-09-09": 2199,
+  "2022-09-10": 2081,
+  "2022-09-11": 1966,
+  "2022-09-12": 2179,
+  "2022-09-13": 2275,
+  "2022-09-14": 2263,
+  "2022-09-15": 2253,
+  "2022-09-16": 2416,
+  "2022-09-17": 1199,
+  "2022-09-18": 916,
+  "2022-09-19": 695,
+  "2022-09-20": 492,
+  "2022-09-21": 336,
+  "2022-09-22": 184,
+  "2022-09-23": 84,
+  "2022-09-24": 65,
+  "2022-09-25": 59,
+  "2022-09-26": 37,
+  "2022-09-27": 14,
+  "2022-09-28": 3
+ },
+ "seconds": 231.7,
+ "checks": {
+  "schema": {
+   "status": "PASS",
+   "value": 11,
+   "detail": "11 cột đúng thứ tự AMLWorld"
+  },
+  "missing_values": {
+   "status": "PASS",
+   "value": {
+    "Timestamp": 0,
+    "From Bank": 0,
+    "Account": 0,
+    "To Bank": 0,
+    "Account.1": 0,
+    "Amount Received": 0,
+    "Receiving Currency": 0,
+    "Amount Paid": 0,
+    "Payment Currency": 0,
+    "Payment Format": 0,
+    "Is Laundering": 0
+   },
+   "detail": ""
+  },
+  "transaction_id": {
+   "status": "INFO",
+   "value": null,
+   "detail": "Dữ liệu gốc KHÔNG có mã giao dịch — không kiểm được trùng ID"
+  },
+  "duplicate_rows": {
+   "status": "WARN",
+   "value": 20,
+   "detail": "Dòng trùng hoàn toàn (thừa). Không xóa: không phân biệt được với 2 giao dịch giống hệt trong cùng phút"
+  },
+  "invalid_timestamps": {
+   "status": "PASS",
+   "value": 0,
+   "detail": "định dạng %Y/%m/%d %H:%M"
+  },
+  "invalid_amounts": {
+   "status": "PASS",
+   "value": {
+    "non_positive": 0,
+    "non_finite": 0
+   },
+   "detail": ""
+  },
+  "invalid_bank_ids": {
+   "status": "PASS",
+   "value": 0,
+   "detail": "mã ngân hàng phải là chữ số"
+  },
+  "invalid_account_ids": {
+   "status": "PASS",
+   "value": 0,
+   "detail": "số tài khoản phải là hex in hoa"
+  },
+  "invalid_labels": {
+   "status": "PASS",
+   "value": 0,
+   "detail": "Is Laundering ∈ {0, 1}"
+  },
+  "unknown_payment_formats": {
+   "status": "PASS",
+   "value": {},
+   "detail": ""
+  },
+  "unknown_currencies": {
+   "status": "PASS",
+   "value": {},
+   "detail": ""
+  },
+  "same_currency_amount_mismatch": {
+   "status": "PASS",
+   "value": 0,
+   "detail": "cùng loại tiền nhưng số nhận ≠ số trả"
+  },
+  "self_transfers": {
+   "status": "INFO",
+   "value": 2561860,
+   "detail": "người gửi = người nhận; giữ lại (cạnh tự vòng)"
+  },
+  "chronological_inversions": {
+   "status": "WARN",
+   "value": 15174709,
+   "detail": "số lần thời điểm giảm so với dòng trước trong file"
+  },
+  "tail_days": {
+   "status": "WARN",
+   "value": {
+    "days": [
+     "2022-09-17",
+     "2022-09-18",
+     "2022-09-19",
+     "2022-09-20",
+     "2022-09-21",
+     "2022-09-22",
+     "2022-09-23",
+     "2022-09-24",
+     "2022-09-25",
+     "2022-09-26",
+     "2022-09-27",
+     "2022-09-28"
+    ],
+    "rows": 6987,
+    "positives": 4084
+   },
+   "detail": "ngày có < 1% lưu lượng ngày trung vị"
+  }
+ }
+}

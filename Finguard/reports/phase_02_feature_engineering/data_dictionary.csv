@@ -1,0 +1,31 @@
+layer,field,type,source,description,used_in_features,notes
+raw,Timestamp,string YYYY/MM/DD HH:MM,*_Trans.csv,Thời điểm giao dịch (độ phân giải phút),có,File gốc KHÔNG sắp theo thời gian (HI-Medium: 15.174.709 lần lùi giờ); pipeline sắp lại ổn định
+raw,From Bank,string (chữ số),*_Trans.csv,Mã ngân hàng người gửi,có,Ghép với Account thành account_id
+raw,Account,string (hex),*_Trans.csv,Số tài khoản người gửi,có,
+raw,To Bank,string (chữ số),*_Trans.csv,Mã ngân hàng người nhận,có,Ghép với Account (cột thứ 2) thành counterparty_id
+raw,Account (cột thứ 2),string (hex),*_Trans.csv,Số tài khoản người nhận,có,pandas đọc thành Account.1
+raw,Amount Received,float,*_Trans.csv,Số tiền nhận theo tiền tệ nhận,chỉ để dựng tỷ giá,Không vào parquet đã xử lý
+raw,Receiving Currency,string (15 loại),*_Trans.csv,Tiền tệ nhận,chỉ để dựng tỷ giá,
+raw,Amount Paid,float,*_Trans.csv,Số tiền trả theo tiền tệ thanh toán,có (amount),Không quy đổi trong đặc trưng gốc; quy USD trong đặc trưng kịch bản/RFD/base_strict
+raw,Payment Currency,string (15 loại),*_Trans.csv,Tiền tệ thanh toán,có (currency → USD),
+raw,Payment Format,string (7 loại),*_Trans.csv,Hình thức thanh toán,có (channel),Wire và Reinvestment có 0 nhãn dương → ngoài vũ trụ chấm điểm
+raw,Is Laundering,0/1,*_Trans.csv,Nhãn rửa tiền cấp giao dịch,KHÔNG (chỉ là nhãn),
+raw,Patterns block,text,*_Patterns.txt,Nhóm giao dịch thuộc cùng một vụ + kiểu hình (8 loại),KHÔNG (chỉ để đánh giá),~65% nhãn dương; phần còn lại UNSPECIFIED
+raw,Entity ID / Entity Name,string,*_accounts.csv,Thực thể sở hữu tài khoản,KHÔNG,Chưa dùng; ảnh chụp tĩnh có thể chứa tài khoản mở sau t (rủi ro rò rỉ)
+processed,account_id,category,loaders.load_amlworld,B<ngân hàng>_<tài khoản> người gửi,có,
+processed,counterparty_id,category,loaders.load_amlworld,B<ngân hàng>_<tài khoản> người nhận,có,
+processed,timestamp,datetime64,loaders.load_amlworld,Thời điểm,có,
+processed,amount,float,loaders.load_amlworld,= Amount Paid,có,
+processed,channel / channel_encoded,string / int,preprocessing,Hình thức thanh toán; mã hóa học trên train,có,
+processed,currency,string,loaders.load_amlworld,= Payment Currency,có,
+processed,is_fx,bool,loaders.load_amlworld,Tiền nhận ≠ tiền trả,KHÔNG,Đặc trưng rò rỉ ngược do bộ sinh — đã loại khỏi mô hình
+processed,label,bool,loaders.load_amlworld,= Is Laundering,nhãn,
+processed,laundering_pattern,category,loaders.attach_laundering_pattern,Kiểu hình từ Patterns (rỗng nếu âm; UNSPECIFIED nếu dương không thuộc vụ),chỉ đánh giá,
+processed,eval_universe,bool,preprocessing.add_eval_universe,Dòng được chấm điểm & tính chỉ số (loại wire/reinvestment),mặt nạ,Không phải phép lọc: các dòng ngoài vũ trụ vẫn là lịch sử/đồ thị
+processed,device_id / ip_country / is_synthetic_field,null,loaders,Di sản lược đồ chung,KHÔNG,100% rỗng
+processed,18 đặc trưng gốc,float,features.py / graph_features.py,Xem feature_audit.csv (Phase 1),có,14 cột phụ thuộc thứ tự dòng cùng phút — xem leakage_audit.md
+feature_store,scenarios/<module>.<split>.parquet,float32,src/data/scenarios/*,Đặc trưng kịch bản thẳng hàng theo dòng với split,có,Kèm <module>.meta.json (VERSION + dấu vân tay dữ liệu + tỷ giá)
+feature_store,scenarios/fx_rates.json,json,src/data/scenarios/fx.py,Tỷ giá về USD học CHỈ từ giai đoạn train,có,
+feature_store,rfd_fan_in / rfd_fan_out / rfd_rapid_transfer / rfd_intermediary,float32,FA 2.0 Phase 2,21 đặc trưng Rapid Fund Dispersion,ứng viên,Xem feature_dictionary.csv
+feature_store,base_strict,float32,FA 2.0 Phase 2,14 đặc trưng gốc tính lại nghiêm ngặt (bỏ dòng cùng phút; USD),ứng viên,Xem feature_dictionary.csv
+model_input,read_split(path; columns),DataFrame,src/data/scenarios/store.py,Ghép split + cột kho đặc trưng theo dòng khi đọc,có,Không ghi bảng ghép ra đĩa (tránh nhân bản 30+ GB)
