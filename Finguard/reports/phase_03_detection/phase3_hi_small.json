@@ -1,0 +1,140 @@
+{
+ "dataset": "HI-Small",
+ "baseline_reproduction": {
+  "gbdt_28_vs_stored_max_abs_diff": 2.9801948242536014e-08,
+  "auprc_full_val_reproduced": 0.5734959105441456,
+  "auprc_full_val_stored_scores": 0.573495978249219,
+  "auprc_full_val_reported_round2": null,
+  "features": [
+   "amount_norm",
+   "channel_encoded",
+   "log_n_prior",
+   "log_gap",
+   "z_amount",
+   "log_amount_ratio",
+   "new_counterparty",
+   "log_n_distinct_cp",
+   "log_n_prior_as_cp",
+   "log_n_distinct_senders",
+   "hour_cos",
+   "dow",
+   "log_amt_out_prior",
+   "log_amt_in_prior",
+   "log_n_in_prior",
+   "passthrough_ratio",
+   "flow_imbalance",
+   "log_cp_amt_in_prior",
+   "mc_forward_ratio_24h",
+   "mc_amt_sim_last_in",
+   "mc_log_min_since_in",
+   "mc_log_age_days_cap3",
+   "cb_cross_bank",
+   "cb_log_n_banks_7d",
+   "cb_log_amount_usd",
+   "cy_reciprocity_7d",
+   "cy_log_n_reverse_7d",
+   "cy_log_min_since_reverse"
+  ],
+  "fit_seconds": 21.9,
+  "predict_seconds_val": 2.08,
+  "val_rows": 761585,
+  "predict_us_per_tx": 2.729
+ },
+ "deltas_report": {
+  "M1 vs M0": {
+   "delta_report_auprc": -0.018070073209716542,
+   "ci95": [
+    -0.03710599298508531,
+    0.005219657191639898
+   ]
+  },
+  "M2 vs M0": {
+   "delta_report_auprc": -0.027995518451789048,
+   "ci95": [
+    -0.051594645452960865,
+    -0.001842569635298295
+   ]
+  },
+  "M3 vs M0": {
+   "delta_report_auprc": 0.0007598136952914336,
+   "ci95": [
+    -0.002454979641178251,
+    0.0032648237058555177
+   ]
+  },
+  "M4 vs M0": {
+   "delta_report_auprc": -0.03408184698142125,
+   "ci95": [
+    -0.05542019200167997,
+    -0.0074528708626228285
+   ]
+  },
+  "M1s vs M0s": {
+   "delta_report_auprc": -0.010788736272126787,
+   "ci95": [
+    -0.030186751198965283,
+    0.0096264800393118
+   ]
+  },
+  "M2s vs M0s": {
+   "delta_report_auprc": -0.005804542439554805,
+   "ci95": [
+    -0.027564447457001897,
+    0.024233969385545825
+   ]
+  },
+  "M3s vs M0s": {
+   "delta_report_auprc": 0.007837511421778964,
+   "ci95": [
+    -0.0019579942340407926,
+    0.015920778777648515
+   ]
+  },
+  "M4s vs M0s": {
+   "delta_report_auprc": 0.005503946533469584,
+   "ci95": [
+    -0.01773066412080129,
+    0.030529038207878688
+   ]
+  },
+  "M0s vs M0": {
+   "delta_report_auprc": -0.08498525198728618,
+   "ci95": [
+    -0.11879170447429292,
+    -0.0528014221777934
+   ]
+  }
+ },
+ "val_select": {
+  "rows": 366543,
+  "pos": 348,
+  "time": [
+   "2022-09-07 14:52:00",
+   "2022-09-08 09:41:00"
+  ]
+ },
+ "val_report": {
+  "rows": 366543,
+  "pos": 412,
+  "time": [
+   "2022-09-08 09:41:00",
+   "2022-09-09 03:14:00"
+  ]
+ },
+ "scope_counts_report": {
+  "trải nhiều split": 246,
+  "UNSPECIFIED": 159,
+  "trọn trong val": 7
+ },
+ "selection": {
+  "best_by_select_auprc": "M1s",
+  "chosen": "M1s",
+  "candidates": [
+   "M0s",
+   "M1s",
+   "M2s"
+  ],
+  "rule": "không rò rỉ đã biết (M0s, M1s, M2s); AUPRC val-chọn cao nhất; ưu tiên bản đơn giản hơn nếu kém < 0,005"
+ },
+ "bootstrap_rounds": 100
+}

@@ -65,7 +65,7 @@ FinGuard AI **hỗ trợ** cán bộ; quyết định cuối cùng (chặn, lậ
 - **Phân bổ ca trực (QAPE)**, 20 cảnh báo / 2,5 giờ: ILP xử lý được 5 vụ thật so với 2 vụ khi làm theo thứ tự đến.
 - **Tốc độ**: GBDT ~150.000 giao dịch/giây trên CPU; 5.000 giao dịch kèm DRRE và SHAP trong ~17 giây.
 
-> **Lưu ý kiểm định (Phase 1–2 FA 2.0):** các con số trên là trên tập validation, đã được dùng để chọn cấu hình, một seed. Kiểm toán Phase 2 phát hiện 14 đặc trưng gốc phụ thuộc thứ tự ghi file của các giao dịch **cùng phút** trong AMLWorld; bản tính lại nghiêm ngặt (không phụ thuộc thứ tự) cho AUPRC thấp hơn: trên nửa đầu val HI-Medium, 0,612 → 0,558; thêm 21 đặc trưng Rapid Fund Dispersion nâng lại lên 0,573. Chi tiết: [`Finguard/reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/). Đánh giá độc lập trên tập test sẽ chạy **một lần** ở Phase 8.
+> **Lưu ý kiểm định (Phase 1–2 FA 2.0):** các con số trên là trên tập validation, đã được dùng để chọn cấu hình, một seed. Kiểm toán Phase 2 phát hiện 14 đặc trưng gốc phụ thuộc thứ tự ghi file của các giao dịch **cùng phút** trong AMLWorld; bản tính lại nghiêm ngặt (không phụ thuộc thứ tự) cho AUPRC thấp hơn: trên nửa đầu val HI-Medium, 0,612 → 0,558; thêm 21 đặc trưng Rapid Fund Dispersion nâng lại lên 0,573. Chi tiết: [`Finguard/reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/). Phase 3 chọn cấu hình không rò rỉ **M2s**: AUPRC nửa sau val HI-Medium 0,537 so với 0,526 của bản không rò rỉ gốc (+0,011, KTC 95% [+0,003; +0,020]) — [`Finguard/reports/phase_03_detection/`](Finguard/reports/phase_03_detection/). Đánh giá độc lập trên tập test sẽ chạy **một lần** ở Phase 8.
 
 ## 3. Kiến trúc hệ thống
 
@@ -182,7 +182,7 @@ FinGuard-AI-Platform/
 |---|---|---|
 | 1 · Kiểm toán dự án & dữ liệu | Repo, dữ liệu, mô hình, 28 đặc trưng, nhãn & kiểu hình, đánh giá — [`reports/phase_01_audit/`](Finguard/reports/phase_01_audit/) | ✅ Xong |
 | 2 · Data & Feature Engineering | Kiểm tra dữ liệu tự động, 21 đặc trưng Rapid Fund Dispersion (FAN-IN, FAN-OUT, chuyển tiếp, trung gian), phát hiện & sửa rò rỉ thứ tự cùng phút — [`reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/) | ✅ Xong |
-| 3 · Detection Engine | Benchmark M0–M4, ablation, đánh giá theo kiểu hình | ⏳ |
+| 3 · Detection Engine | Tái lập baseline (lệch 3·10⁻⁸), benchmark M0–M4 bản gốc & bản không rò rỉ, ablation, theo kiểu hình, SHAP; chọn **M2s** (28 cột strict + 14 cột mạng lưới) — [`reports/phase_03_detection/`](Finguard/reports/phase_03_detection/) | ✅ Xong |
 | 4 · Rapid Fund Dispersion Engine | Đồ thị có hướng theo thời gian, phát hiện FAN-IN / FAN-OUT / chuỗi trung gian, mạng con có mã ổn định | ⏳ |
 | 5 · Investigation Workspace | Dòng thời gian, truy vết dòng tiền, tóm tắt bằng chứng | ⏳ (đã có một phần) |
 | 6 · Case Management & Human-in-the-loop | Cơ sở dữ liệu hồ sơ, máy trạng thái, RBAC, nhật ký kiểm toán | ⏳ (đã có một phần) |

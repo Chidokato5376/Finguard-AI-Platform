@@ -1,0 +1,7 @@
+{
+ "model": "G_M2s",
+ "rows": 22562,
+ "laundering_rows": 2562,
+ "expected_value": -5.994748338940769,
+ "additivity_max_abs_error": 3.197442310920451e-14
+}
