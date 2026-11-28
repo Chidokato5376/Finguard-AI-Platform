@@ -19,9 +19,10 @@ if not I.available():
     st.error("Thiếu gói mạng lưới `prototype/bundle/network/`. Dựng: `python -X utf8 Finguard/scripts/build_network_bundle.py`")
     st.stop()
 
-store = C.get_store()
-user = st.session_state.get("user", "Cán bộ PCRT 01")
-role = C.USERS.get(user)
+svc = C.service()
+user = C.current_user()
+role = svc.role(user)
+can_work = role in ("investigator", "reviewer", "approver")
 df = core.sample()
 net = I.network()
 focus = st.session_state.get("inv_focus", {})
@@ -72,27 +73,32 @@ elif kind == "account":
                         value=focus.get("id", "") if focus.get("kind") == "account" else str(alerts.iloc[0]["account_id"]))
     subject.update(accounts=[acc.strip()], title=f"Tài khoản {acc.strip()}")
 else:
-    open_cases = list(store["items"].values())
-    ids = [c["id"] for c in open_cases]
-    default = focus.get("id") if focus.get("kind") == "case" else (ids[0] if ids else None)
+    visible = svc.list_cases(user, include_closed=True)
+    titles = {c["case_id"]: c["title"] for c in visible}
+    ids = list(titles)
+    if not ids:
+        st.info("Bạn chưa có hồ sơ nào được xem.")
+        st.stop()
+    default = focus.get("id") if focus.get("kind") == "case" else ids[0]
     cid = st.selectbox("Hồ sơ", ids, index=ids.index(default) if default in ids else 0,
-                       format_func=lambda i: f"{i} · {store['items'][i]['title']}")
-    case = store["items"][cid]
-    keys = [I.tx_key(df.iloc[t]["account_id"], df.iloc[t]["counterparty_id"], df.iloc[t]["timestamp"], df.iloc[t]["amount"])
-            for t in case["tx_ids"]]
+                       format_func=lambda i: f"{i} · {titles[i]}")
+    case = svc.get_case(cid, user=user)
+    wk = C.window_keys()
+    keys = list(case["tx_keys"])
     focus_tx = None
-    if case["tx_ids"]:
-        t0 = case["tx_ids"][0]
-        focus_tx = {**df.iloc[t0].to_dict(), "key": keys[0], "tx_id": t0}
+    in_window = [k for k in keys if k in wk]
+    if in_window:
+        t0 = wk[in_window[0]]
+        focus_tx = {**df.iloc[t0].to_dict(), "key": in_window[0], "tx_id": t0}
     subject.update(accounts=list(case["accounts"]), keys=keys, focus_tx=focus_tx,
-                   subgraphs=list(case.get("subgraph_ids", [])), case=case, title=f"Hồ sơ {cid}")
+                   subgraphs=list(case["subgraph_ids"]), case=case, title=f"Hồ sơ {cid}")
 
 if not subject["accounts"]:
     st.stop()
 st.session_state["inv_focus"] = {"kind": kind, **({"tx_id": subject["focus_tx"]["tx_id"]} if kind == "alert" else {}),
                                  **({"id": subject["subgraphs"][0]} if kind == "subgraph" else {}),
                                  **({"id": subject["accounts"][0]} if kind == "account" else {}),
-                                 **({"id": subject["case"]["id"]} if kind == "case" else {})}
+                                 **({"id": subject["case"]["case_id"]} if kind == "case" else {})}
 related = I.subgraphs_for(subject["accounts"][:30], subject["keys"])
 if subject["subgraphs"]:
     related = pd.concat([net["subgraphs"].loc[subject["subgraphs"]], related]).drop_duplicates("id")
@@ -117,18 +123,24 @@ if len(related):
     st.caption("Kiểu mẫu phát hiện: " + " · ".join(f"{I.TYPE_LABELS[t]} ×{n}" for t, n in related["type"].value_counts().items()))
 
 if subject["case"] is None:
-    if st.button("📁 Mở hồ sơ điều tra từ chủ thể này (Luồng 3)", disabled=role not in ("officer", "lead")):
-        tx_ids = [] if ft is None else [int(ft["tx_id"])]
-        case = C.new_case(store, "L3", title=subject["title"], accounts=subject["accounts"][:30], tx_ids=tx_ids,
-                          priority="Khẩn" if (ft is not None and ft["level"] == "critical") else "Cao", actor=user,
-                          source={"Nguồn": "Investigation Workspace", "Chủ thể": subject["title"],
-                                  "Mạng con": ", ".join(related["id"].head(5))})
-        case["subgraph_ids"] = related["id"].head(10).tolist()
-        C.focus(case["id"])
-        st.session_state["inv_focus"] = {"kind": "case", "id": case["id"]}
-        st.rerun()
+    if st.button("📁 Mở hồ sơ điều tra từ chủ thể này", disabled=not svc.can(user, "create_case")):
+        try:
+            alert_ids = [C.register_window_alert(svc, user, int(ft["tx_id"]))] if ft is not None else []
+            new = svc.create_case(
+                user, "INTERNAL_DETECTION" if (ft is not None or subject["subgraphs"]) else "MANUAL_REFERRAL",
+                subject["title"], priority="Khẩn" if (ft is not None and ft["level"] == "critical") else "Cao",
+                accounts=subject["accounts"][:30], tx_keys=subject["keys"][:50], alert_ids=alert_ids,
+                source_ref=alert_ids[0] if alert_ids else (subject["subgraphs"][0] if subject["subgraphs"] else None),
+                subgraph_ids=related["id"].head(10).tolist(),
+                source_detail={"Nguồn": "Investigation Workspace", "Chủ thể": subject["title"],
+                               "Mạng con": ", ".join(related["id"].head(5))})
+            C.focus(new)
+            st.session_state["inv_focus"] = {"kind": "case", "id": new}
+            st.rerun()
+        except (C.PermissionDenied, C.WorkflowError) as exc:
+            st.error(str(exc))
 else:
-    st.caption(f"Đang làm việc trên hồ sơ **{subject['case']['id']}** · {C.status_text(subject['case'])}")
+    st.caption(f"Đang làm việc trên hồ sơ **{subject['case']['case_id']}** · {subject['case']['status_label']}")
 
 tabs = st.tabs(["Tóm tắt bằng chứng", "Dòng thời gian", "Truy vết dòng tiền", "Mạng lưới", "Giải thích AI",
                 "Ghi chú điều tra"])
@@ -180,11 +192,15 @@ with tabs[0]:
     st.markdown("\n".join(f"- {x}" for x in ev["limitations"]))
     c1, c2 = st.columns(2)
     c1.download_button("Tải tóm tắt bằng chứng (.md)", md, file_name=f"bang_chung_{subject['title'].replace(' ', '_')}.md")
-    if subject["case"] is not None and c2.button("Đính kèm vào hồ sơ", disabled=role not in ("officer", "lead")):
-        C.add_note(subject["case"], user, f"Tóm tắt bằng chứng: {subject['title']}", kind="Bằng chứng đính kèm",
-                   attachment={"name": "tom_tat_bang_chung.md", "data": md.encode("utf-8")},
-                   refs=related["id"].head(5).tolist())
-        st.success("Đã đính kèm vào hồ sơ.")
+    if subject["case"] is not None and c2.button("Đính kèm vào hồ sơ", disabled=not can_work):
+        try:
+            cid_ = subject["case"]["case_id"]
+            nid = svc.add_note(user, cid_, f"Tóm tắt bằng chứng: {subject['title']}", kind="Bằng chứng đính kèm",
+                               refs=related["id"].head(5).tolist())
+            svc.add_evidence(user, cid_, "tom_tat_bang_chung.md", md.encode("utf-8"), note_id=nid)
+            st.success("Đã đính kèm vào hồ sơ.")
+        except (C.PermissionDenied, C.WorkflowError) as exc:
+            st.error(str(exc))
 
 # ---------------------------------------------------------------- 2. dòng thời gian
 with tabs[1]:
@@ -449,8 +465,8 @@ with tabs[5]:
     if case is None:
         st.info("Ghi chú được lưu trong hồ sơ. Bấm **Mở hồ sơ điều tra từ chủ thể này** ở trên, hoặc chọn chủ thể *Hồ sơ*.")
     else:
-        can_write = role in ("officer", "lead")
-        with st.form(f"note_{case['id']}", clear_on_submit=True):
+        cid_ = case["case_id"]
+        with st.form(f"note_{cid_}", clear_on_submit=True):
             c1, c2 = st.columns([1.2, 2])
             kind_n = c1.selectbox("Loại", I.NOTE_KINDS)
             outcome = c2.selectbox("Kết quả rà soát (chỉ dùng cho loại 'Kết quả rà soát')", ["—"] + I.REVIEW_OUTCOMES)
@@ -459,42 +475,43 @@ with tabs[5]:
             verify = c1.checkbox("Đánh dấu cần xác minh")
             refs = c2.multiselect("Căn cứ (mạng con / giao dịch)", related["id"].head(10).tolist() + subject["keys"][:10])
             upload = st.file_uploader("Đính kèm bằng chứng (tối đa 5 MB)", type=None)
-            ok = st.form_submit_button("Lưu ghi chú", type="primary", disabled=not can_write)
+            ok = st.form_submit_button("Lưu ghi chú", type="primary", disabled=not can_work)
         if ok:
-            attachment = None
-            if upload is not None:
-                data = upload.getvalue()
-                if len(data) > 5 * 1024 * 1024:
-                    st.error("Tệp vượt 5 MB.")
-                    st.stop()
-                attachment = {"name": upload.name, "data": data}
             try:
-                C.add_note(case, user, text, kind=kind_n, needs_verification=verify, attachment=attachment,
-                           outcome=outcome if kind_n == "Kết quả rà soát" and outcome != "—" else None, refs=refs)
-                st.success("Đã lưu vào hồ sơ và nhật ký.")
-            except ValueError as exc:
+                data = upload.getvalue() if upload is not None else None
+                if data is not None and len(data) > 5 * 1024 * 1024:
+                    raise C.WorkflowError("Tệp vượt 5 MB.")
+                nid = svc.add_note(user, cid_, text, kind=kind_n, needs_verification=verify,
+                                   outcome=outcome if kind_n == "Kết quả rà soát" and outcome != "—" else None, refs=refs)
+                if data is not None:
+                    svc.add_evidence(user, cid_, upload.name, data, note_id=nid)
+                st.success("Đã lưu vào hồ sơ và nhật ký kiểm toán.")
+            except (C.PermissionDenied, C.WorkflowError) as exc:
                 st.error(str(exc))
-        if not can_write:
+        if not can_work:
             st.caption("Vai trò hiện tại chỉ được xem ghi chú.")
-        notes = case.get("notes", [])
-        pending = C.pending_verifications(case)
-        st.markdown(f"**{len(notes)} ghi chú** · **{len(pending)} mục chờ xác minh**")
+        case = svc.get_case(cid_, user=user)
+        notes = case["notes"]
+        pending = [n for n in notes if n["needs_verification"] and not n["verified_by"]]
+        st.markdown(f"**{len(notes)} ghi chú** · **{len(pending)} mục chờ xác minh** · **{len(case['evidence'])} tệp**")
         if notes:
             st.dataframe(pd.DataFrame([{
-                "#": n["id"], "Thời điểm": f"{n['time']:%H:%M %d/%m}", "Người ghi": n["author"], "Loại": n["kind"],
-                "Nội dung": n["text"], "Kết quả": n["outcome"] or "", "Căn cứ": ", ".join(n["refs"]),
-                "Đính kèm": f"{n['attachment']['name']} ({n['attachment']['size']:,} B)" if n.get("attachment") else "",
-                "Xác minh": ("✅ " + n["verified_by"]) if n["verified_by"] else ("⏳ chờ" if n["needs_verification"] else "")}
-                for n in notes]), hide_index=True, use_container_width=True)
-            for n in notes:
-                if n.get("attachment"):
-                    st.download_button(f"Tải {n['attachment']['name']} (#{n['id']})", n["attachment"]["data"],
-                                       file_name=n["attachment"]["name"], key=f"dl_{case['id']}_{n['id']}")
-        if pending and can_write:
-            with st.form(f"verify_{case['id']}"):
-                nid = st.selectbox("Mục cần xác minh", [n["id"] for n in pending],
-                                   format_func=lambda i: f"#{i} · {next(n['text'] for n in pending if n['id'] == i)[:80]}")
+                "#": n["note_id"], "Lúc": n["created_at"][:16].replace("T", " "), "Người ghi": C.user_label(svc, n["author_id"]),
+                "Loại": n["kind"], "Nội dung": n["text"], "Kết quả": n["outcome"] or "", "Căn cứ": ", ".join(n["refs"]),
+                "Xác minh": ("✅ " + C.user_label(svc, n["verified_by"])) if n["verified_by"]
+                else ("⏳ chờ" if n["needs_verification"] else "")} for n in notes]), hide_index=True, use_container_width=True)
+        for e_ in case["evidence"]:
+            st.download_button(f"📎 {e_['name']} ({e_['size']:,} B · sha256 {e_['sha256'][:12]}…)",
+                               svc.evidence_content(user, cid_, e_["evidence_id"]), file_name=e_["name"],
+                               key=f"dl_{cid_}_{e_['evidence_id']}")
+        if pending and can_work:
+            with st.form(f"verify_{cid_}"):
+                nid = st.selectbox("Mục cần xác minh", [n["note_id"] for n in pending],
+                                   format_func=lambda i: f"#{i} · {next(n['text'] for n in pending if n['note_id'] == i)[:80]}")
                 res = st.text_input("Kết quả xác minh")
-                if st.form_submit_button("Đánh dấu đã xác minh") and res.strip():
-                    C.resolve_verification(case, nid, user, res.strip())
-                    st.rerun()
+                if st.form_submit_button("Đánh dấu đã xác minh"):
+                    try:
+                        svc.verify_note(user, cid_, nid, res)
+                        st.rerun()
+                    except (C.PermissionDenied, C.WorkflowError) as exc:
+                        st.error(str(exc))

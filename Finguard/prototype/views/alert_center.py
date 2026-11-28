@@ -81,23 +81,27 @@ with a:
         st.rerun()
     import cases as C
 
-    store = C.get_store()
-    existing = C.case_for_tx(store, int(sel["tx_id"]))
+    svc, user = C.service(), C.current_user()
+    alert_row = svc.alert_by_key(C.key_of(int(sel["tx_id"])))
+    existing = svc.open_case_of_alert(alert_row["alert_id"]) if alert_row else None
     if existing:
-        st.caption(f"📁 Đã có hồ sơ {existing['id']} · {C.status_text(existing)}")
+        st.caption(f"📁 Cảnh báo đã thuộc hồ sơ đang mở {existing}")
         if st.button("Mở hồ sơ", key=f"oc_{sel['alert_id']}"):
-            C.focus(existing["id"])
+            C.focus(existing)
             st.switch_page("views/case_workspace.py")
-    elif st.button("📁 Mở hồ sơ điều tra (Luồng 3)", type="primary", key=f"nc_{sel['alert_id']}"):
-        case = C.new_case(store, "L3", title=f"Cảnh báo {core.LEVELS[sel['level']][0]} TX-{int(sel['tx_id']):06d}",
-                          accounts=[str(sel["account_id"]), str(sel["counterparty_id"])], tx_ids=[int(sel["tx_id"])],
-                          priority="Khẩn" if sel["level"] == "critical" else "Trung bình",
-                          actor=st.session_state.get("user", "Hệ thống FinGuard"),
-                          source={"Nguồn": "Alert Center — engine FinGuard", "Mã cảnh báo": sel["alert_id"],
-                                  "Mã giao dịch": f"TX-{int(sel['tx_id']):06d}"})
-        status[sel["alert_id"]] = "Đang điều tra"
-        C.focus(case["id"])
-        st.switch_page("views/case_workspace.py")
+    elif st.button("📁 Mở hồ sơ điều tra (phát hiện nội bộ)", type="primary", key=f"nc_{sel['alert_id']}"):
+        try:
+            alert_id = C.register_window_alert(svc, user, int(sel["tx_id"]))
+            cid = svc.create_case(user, "INTERNAL_DETECTION", f"Cảnh báo {core.LEVELS[sel['level']][0]} "
+                                  f"TX-{int(sel['tx_id']):06d}", priority="Khẩn" if sel["level"] == "critical" else "Trung bình",
+                                  accounts=[str(sel["account_id"]), str(sel["counterparty_id"])],
+                                  tx_keys=[C.key_of(int(sel["tx_id"]))], alert_ids=[alert_id], source_ref=alert_id,
+                                  source_detail={"Nguồn": "Alert Center — engine FinGuard", "Mã cảnh báo web": sel["alert_id"]})
+            status[sel["alert_id"]] = "Đang điều tra"
+            C.focus(cid)
+            st.switch_page("views/case_workspace.py")
+        except (C.PermissionDenied, C.WorkflowError) as exc:
+            st.error(str(exc))
     if st.button("🕵️ Điều tra trong Investigation Workspace", key=f"inv_{sel['alert_id']}"):
         st.session_state["inv_focus"] = {"kind": "alert", "tx_id": int(sel["tx_id"])}
         st.switch_page("views/investigation.py")

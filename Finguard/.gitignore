@@ -55,3 +55,4 @@ reports/**/scores/
 # Gói của prototype web PHẢI được commit (máy chủ triển khai đọc trực tiếp): bỏ loại trừ "models/".
 !prototype/bundle/models/
 !prototype/bundle/models/*.pt
+prototype/data/

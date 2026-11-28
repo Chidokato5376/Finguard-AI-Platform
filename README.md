@@ -96,10 +96,11 @@ Streamlit, giao diện Dark Navy / Cyan, 12 trang trong 3 nhóm; chạy thật t
 | **Giám sát** | Overview Dashboard | Chỉ số tổng quan, phân bố mức rủi ro |
 | | Alert Center | Hàng đợi cảnh báo 🔴/🟡, lọc, trạng thái điều tra, **mở hồ sơ Luồng 3** từ cảnh báo |
 | | Transaction Analysis | Tải tệp giao dịch, kiểm tra đầu vào, chấm GBDT + DRRE trực tiếp, SHAP từng dòng |
-| **Nghiệp vụ PCRT** | Quy trình nghiệp vụ | Bản đồ 4 luồng, số hồ sơ ở từng bước, ma trận phân quyền |
-| | Tiếp nhận hồ sơ | Biểu mẫu theo luồng, tra cứu nhanh tài khoản trên dữ liệu đã chấm điểm |
-| | Hồ sơ vụ việc | Tiến trình, bằng chứng (giao dịch, mạng lưới, SHAP), dự thảo STR, nhật ký; thao tác theo vai trò |
+| **Nghiệp vụ PCRT** | Quy trình nghiệp vụ | Vòng đời 13 trạng thái, 4 nguồn, quy tắc chuyển trạng thái, ma trận phân quyền |
+| | Tiếp nhận hồ sơ | Biểu mẫu theo 4 nguồn, tra cứu nhanh tài khoản; chặn tạo trùng hồ sơ cho cùng cảnh báo |
+| | Hồ sơ vụ việc | Tiến trình, bằng chứng (giao dịch, mạng lưới, SHAP), quyết định & phê duyệt, dự thảo STR, nhật ký; chỉ hiện thao tác hợp lệ với vai trò; chuyển cán bộ, gộp, tách hồ sơ |
 | | Investigation Workspace | Mở cảnh báo / mạng lưới / tài khoản / hồ sơ: tóm tắt bằng chứng, dòng thời gian, truy vết dòng tiền, mạng lưới tương tác (chọn, lọc, mở rộng), SHAP, ghi chú điều tra |
+| | Quản trị & nhật ký | Người dùng & vai trò, nhật ký kiểm toán toàn hệ thống (lọc, tải CSV), cấu hình quy trình, đặt lại dữ liệu minh họa |
 | **Phân tích & mô hình** | Fraud Network Intelligence | 151 cụm tài khoản đáng ngờ, khám phá mạng lưới, lịch sử tài khoản |
 | | Explainable AI | SHAP toàn cục và từng giao dịch, đường đi của tiền |
 | | Model Insights | Bảng xếp hạng, đường học R2→R7, ma trận nhầm lẫn, kết quả theo kiểu rửa tiền |
@@ -115,7 +116,7 @@ Streamlit, giao diện Dark Navy / Cyan, 12 trang trong 3 nhóm; chạy thật t
 | 3 · Giám sát tự động | Engine chấm điểm (mô hình / quy tắc) | Phân bổ hàng đợi (QAPE) → cán bộ đánh giá → điều tra / đóng báo động giả → STR → duyệt → NHNN |
 | 4 · Rà soát định kỳ | Danh sách khách hàng rủi ro cao | Rà soát tăng cường (EDD) → đề xuất xếp hạng / biện pháp → duyệt → cập nhật hồ sơ rủi ro |
 
-Vai trò demo: Chi nhánh / PGD, Cán bộ PCRT, Lãnh đạo PCRT. Người kết luận không được tự phê duyệt; AI không có đường nào tự kết luận hay tự gửi báo cáo. Bước "gửi NHNN / phản hồi cơ quan" là **mô phỏng**; hồ sơ lưu theo phiên làm việc.
+Vai trò demo (chọn ở thanh bên): Cán bộ Chi nhánh, Cán bộ điều tra, Cán bộ rà soát, Lãnh đạo PCRT, Quản trị hệ thống. Hồ sơ đi qua vòng **điều tra → rà soát → phê duyệt**; người điều tra không tự rà soát, người điều tra / rà soát không tự phê duyệt; AI chỉ tạo cảnh báo và hồ sơ ở trạng thái Mới, không có đường nào để kết luận, phê duyệt hay gửi báo cáo. Quyền được kiểm ở tầng xử lý (`src/cases/`), không chỉ ở giao diện. Hồ sơ lưu bền vững trong SQLite (`Finguard/prototype/data/cases.sqlite`); nhật ký kiểm toán ghi giá trị trước / sau / lý do và không sửa, xóa được. Bước "gửi NHNN / phản hồi cơ quan" là **mô phỏng**.
 
 ## 5. Dữ liệu
 
@@ -159,8 +160,9 @@ streamlit run Finguard/prototype/app.py
 ```
 FinGuard-AI-Platform/
 ├── Finguard/                       # Dự án chính
-│   ├── prototype/                  # Web: app.py, core.py, inference.py, cases.py, investigation.py, ui.py, views/, bundle/ (gồm network/)
+│   ├── prototype/                  # Web: app.py, core.py, inference.py, cases.py, investigation.py, ui.py, views/, bundle/ (gồm network/), data/ (CSDL hồ sơ, không đưa lên git)
 │   ├── src/
+│   │   ├── cases/                  # Case Management: CSDL SQLite, CaseService (RBAC, máy trạng thái, nhật ký kiểm toán)
 │   │   ├── data/                   # loader, tiền xử lý, đặc trưng, validation, scenarios/ (17 mô-đun đặc trưng)
 │   │   ├── drre/                   # DRRE v1/v2, đồ thị quá khứ, huấn luyện
 │   │   ├── evaluation/             # chỉ số, chấm điểm nối trạng thái
@@ -170,8 +172,8 @@ FinGuard-AI-Platform/
 │   │   └── quantum/                # quantum kernel, VQC (thử nghiệm)
 │   ├── scripts/                    # bảng xếp hạng, R1–R7, dựng gói web, pipeline FA 2.0
 │   ├── tests/                      # pytest
-│   ├── config/                     # config.yaml, fa2_features.yaml, fa2_network.yaml
-│   ├── reports/                    # kết quả R0–R7, phase_01 … phase_04 của FA 2.0
+│   ├── config/                     # config.yaml, fa2_features.yaml, fa2_network.yaml, fa2_case_workflow.yaml
+│   ├── reports/                    # kết quả R0–R7, phase_01 … phase_06 của FA 2.0
 │   └── docs/                       # kiến trúc, lộ trình, rà soát
 ├── Finguard-Demo/                  # Bản demo vòng 1 (heuristic, dữ liệu tổng hợp) — lưu trữ
 ├── .streamlit/config.toml          # chủ đề giao diện cho Streamlit Cloud
@@ -187,7 +189,7 @@ FinGuard-AI-Platform/
 | 3 · Detection Engine | Tái lập baseline (lệch 3·10⁻⁸), benchmark M0–M4 bản gốc & bản không rò rỉ, ablation, theo kiểu hình, SHAP; chọn **M2s** (28 cột strict + 14 cột mạng lưới) — [`reports/phase_03_detection/`](Finguard/reports/phase_03_detection/) | ✅ Xong |
 | 4 · Rapid Fund Dispersion Engine | `src/network/`: đồ thị có hướng theo thời gian, FAN-IN / FAN-OUT / chuyển tiếp / chuỗi nhiều tầng / gom-rồi-tỏa, mạng con có mã ổn định, chỉ báo rủi ro mạng lưới (AUPRC cấp mạng con 0,72) — [`reports/phase_04_network_engine/`](Finguard/reports/phase_04_network_engine/) | ✅ Xong |
 | 5 · Investigation Workspace | Trang mới: tóm tắt bằng chứng 8 mục, dòng thời gian, truy vết dòng tiền (quan sát được ↔ suy luận), mạng lưới tương tác, SHAP, ghi chú điều tra có đính kèm & xác minh — [`reports/phase_05_investigation/`](Finguard/reports/phase_05_investigation/) | ✅ Xong |
-| 6 · Case Management & Human-in-the-loop | Cơ sở dữ liệu hồ sơ, máy trạng thái, RBAC, nhật ký kiểm toán | ⏳ (đã có một phần) |
+| 6 · Case Management & Human-in-the-loop | `src/cases/`: CSDL SQLite 13 bảng, 4 nguồn tiếp nhận, 13 trạng thái điều khiển bằng cấu hình, RBAC ở tầng xử lý, nguyên tắc nhiều mắt, chuyển cán bộ / gộp / tách hồ sơ, nhật ký kiểm toán chỉ ghi thêm; trang Quản trị & nhật ký — [`reports/phase_06_case_management/`](Finguard/reports/phase_06_case_management/) | ✅ Xong |
 | 7 · STR Reporting & QAPE theo hồ sơ | Xuất DOCX/PDF, phiên bản, phân bổ hồ sơ cho cán bộ | ⏳ |
 | 8 · Kiểm định cuối | Tập test một lần, nhiều seed, kịch bản demo đầu-cuối | ⏳ |
 

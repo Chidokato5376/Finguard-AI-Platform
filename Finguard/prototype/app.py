@@ -37,12 +37,18 @@ with st.sidebar:
     st.divider()
     import cases  # noqa: E402
 
-    st.selectbox("Đăng nhập (demo) với vai trò", list(cases.USERS), key="user",
-                 format_func=lambda u: f"{u} · {cases.ROLES[cases.USERS[u]]}",
-                 help="Mỗi bước nghiệp vụ chỉ người đúng vai trò mới thao tác được (nguyên tắc 4 mắt).")
-    store = cases.get_store()
-    waiting = sum(cases.can_act(c, st.session_state["user"])[0] for c in store["items"].values())
-    st.caption(f"📥 {waiting} hồ sơ đang chờ bạn xử lý.")
+    svc = cases.service()
+    people = [u for u in svc.users() if u["role"] != "system" and u["active"]]
+    ids = [u["user_id"] for u in people]
+    if st.session_state.get("user") not in ids:
+        st.session_state["user"] = cases.DEFAULT_USER if cases.DEFAULT_USER in ids else ids[0]
+    st.selectbox("Đăng nhập (demo)", ids, key="user",
+                 format_func=lambda u: f"{cases.user_label(svc, u)} · {svc.cfg['roles'][svc.role(u)].split(' — ')[0]}",
+                 help="Quyền kiểm ở tầng xử lý (CaseService): mỗi bước chỉ đúng vai trò mới làm được; người kết luận, "
+                      "người rà soát và người phê duyệt phải khác nhau; AI không được phê duyệt.")
+    mine = sum(bool(svc.available_actions(st.session_state["user"], c["case_id"]))
+               for c in svc.list_cases(st.session_state["user"]))
+    st.caption(f"📥 {mine} hồ sơ đang chờ bạn xử lý.")
     st.divider()
     w = core.results()["window"]
     st.markdown("**Workspace**")
@@ -64,6 +70,7 @@ pages = {
         st.Page("views/intake.py", title="Tiếp nhận hồ sơ", icon="📨"),
         st.Page("views/case_workspace.py", title="Hồ sơ vụ việc", icon="📁"),
         st.Page("views/investigation.py", title="Investigation Workspace", icon="🕵️"),
+        st.Page("views/admin.py", title="Quản trị & nhật ký", icon="🛡️"),
     ],
     "Phân tích & mô hình": [
         st.Page("views/network.py", title="Fraud Network Intelligence", icon="🕸️"),
