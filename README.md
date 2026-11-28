@@ -164,12 +164,13 @@ FinGuard-AI-Platform/
 │   │   ├── drre/                   # DRRE v1/v2, đồ thị quá khứ, huấn luyện
 │   │   ├── evaluation/             # chỉ số, chấm điểm nối trạng thái
 │   │   ├── explainability/         # SHAP, giải thích α/β
+│   │   ├── network/                # Rapid Fund Dispersion Engine: đồ thị, phát hiện mẫu, chỉ báo rủi ro mạng lưới
 │   │   ├── qape/                   # QUBO, Greedy, ILP, SA, QAOA
 │   │   └── quantum/                # quantum kernel, VQC (thử nghiệm)
 │   ├── scripts/                    # bảng xếp hạng, R1–R7, dựng gói web, pipeline FA 2.0
 │   ├── tests/                      # pytest
-│   ├── config/                     # config.yaml, fa2_features.yaml (cửa sổ đặc trưng FA 2.0)
-│   ├── reports/                    # kết quả R0–R7, phase_01_audit/, phase_02_feature_engineering/
+│   ├── config/                     # config.yaml, fa2_features.yaml, fa2_network.yaml
+│   ├── reports/                    # kết quả R0–R7, phase_01 … phase_04 của FA 2.0
 │   └── docs/                       # kiến trúc, lộ trình, rà soát
 ├── Finguard-Demo/                  # Bản demo vòng 1 (heuristic, dữ liệu tổng hợp) — lưu trữ
 ├── .streamlit/config.toml          # chủ đề giao diện cho Streamlit Cloud
@@ -183,7 +184,7 @@ FinGuard-AI-Platform/
 | 1 · Kiểm toán dự án & dữ liệu | Repo, dữ liệu, mô hình, 28 đặc trưng, nhãn & kiểu hình, đánh giá — [`reports/phase_01_audit/`](Finguard/reports/phase_01_audit/) | ✅ Xong |
 | 2 · Data & Feature Engineering | Kiểm tra dữ liệu tự động, 21 đặc trưng Rapid Fund Dispersion (FAN-IN, FAN-OUT, chuyển tiếp, trung gian), phát hiện & sửa rò rỉ thứ tự cùng phút — [`reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/) | ✅ Xong |
 | 3 · Detection Engine | Tái lập baseline (lệch 3·10⁻⁸), benchmark M0–M4 bản gốc & bản không rò rỉ, ablation, theo kiểu hình, SHAP; chọn **M2s** (28 cột strict + 14 cột mạng lưới) — [`reports/phase_03_detection/`](Finguard/reports/phase_03_detection/) | ✅ Xong |
-| 4 · Rapid Fund Dispersion Engine | Đồ thị có hướng theo thời gian, phát hiện FAN-IN / FAN-OUT / chuỗi trung gian, mạng con có mã ổn định | ⏳ |
+| 4 · Rapid Fund Dispersion Engine | `src/network/`: đồ thị có hướng theo thời gian, FAN-IN / FAN-OUT / chuyển tiếp / chuỗi nhiều tầng / gom-rồi-tỏa, mạng con có mã ổn định, chỉ báo rủi ro mạng lưới (AUPRC cấp mạng con 0,72) — [`reports/phase_04_network_engine/`](Finguard/reports/phase_04_network_engine/) | ✅ Xong |
 | 5 · Investigation Workspace | Dòng thời gian, truy vết dòng tiền, tóm tắt bằng chứng | ⏳ (đã có một phần) |
 | 6 · Case Management & Human-in-the-loop | Cơ sở dữ liệu hồ sơ, máy trạng thái, RBAC, nhật ký kiểm toán | ⏳ (đã có một phần) |
 | 7 · STR Reporting & QAPE theo hồ sơ | Xuất DOCX/PDF, phiên bản, phân bổ hồ sơ cho cán bộ | ⏳ |
