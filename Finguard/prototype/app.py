@@ -35,6 +35,15 @@ with st.sidebar:
     st.markdown('<div class="fg-brand">FINGUARD AI</div>'
                 '<div class="fg-tagline">Intelligent Transaction Risk Management</div>', unsafe_allow_html=True)
     st.divider()
+    import cases  # noqa: E402
+
+    st.selectbox("Đăng nhập (demo) với vai trò", list(cases.USERS), key="user",
+                 format_func=lambda u: f"{u} · {cases.ROLES[cases.USERS[u]]}",
+                 help="Mỗi bước nghiệp vụ chỉ người đúng vai trò mới thao tác được (nguyên tắc 4 mắt).")
+    store = cases.get_store()
+    waiting = sum(cases.can_act(c, st.session_state["user"])[0] for c in store["items"].values())
+    st.caption(f"📥 {waiting} hồ sơ đang chờ bạn xử lý.")
+    st.divider()
     w = core.results()["window"]
     st.markdown("**Workspace**")
     st.caption(f"Dữ liệu: AMLWorld HI-Medium (IBM) · tập **validation** · {w[0][11:16]}–{w[1][11:16]} "
@@ -44,14 +53,23 @@ with st.sidebar:
     st.caption("● DEMO ENVIRONMENT — dữ liệu mô phỏng công khai của IBM, không chứa khách hàng thật.")
     st.caption("Kết quả chỉ hỗ trợ rà soát. Quyết định chặn / báo cáo giao dịch đáng ngờ do chuyên viên đưa ra.")
 
-pages = [
-    st.Page("views/overview.py", title="Overview Dashboard", icon="📊", default=True),
-    st.Page("views/transaction_analysis.py", title="Transaction Analysis", icon="🔎"),
-    st.Page("views/network.py", title="Fraud Network Intelligence", icon="🕸️"),
-    st.Page("views/explainable_ai.py", title="Explainable AI", icon="🧠"),
-    st.Page("views/alert_center.py", title="Alert Center", icon="🚨"),
-    st.Page("views/model_insights.py", title="Model Insights", icon="📈"),
-    st.Page("views/quantum.py", title="Quantum Optimization", icon="⚛️"),
-    st.Page("views/resources.py", title="Data & Checkpoints", icon="📦"),
-]
+pages = {
+    "Giám sát": [
+        st.Page("views/overview.py", title="Overview Dashboard", icon="📊", default=True),
+        st.Page("views/alert_center.py", title="Alert Center", icon="🚨"),
+        st.Page("views/transaction_analysis.py", title="Transaction Analysis", icon="🔎"),
+    ],
+    "Nghiệp vụ PCRT": [
+        st.Page("views/workflow.py", title="Quy trình nghiệp vụ", icon="🧭"),
+        st.Page("views/intake.py", title="Tiếp nhận hồ sơ", icon="📨"),
+        st.Page("views/case_workspace.py", title="Hồ sơ vụ việc", icon="📁"),
+    ],
+    "Phân tích & mô hình": [
+        st.Page("views/network.py", title="Fraud Network Intelligence", icon="🕸️"),
+        st.Page("views/explainable_ai.py", title="Explainable AI", icon="🧠"),
+        st.Page("views/model_insights.py", title="Model Insights", icon="📈"),
+        st.Page("views/quantum.py", title="Quantum Optimization", icon="⚛️"),
+        st.Page("views/resources.py", title="Data & Checkpoints", icon="📦"),
+    ],
+}
 st.navigation(pages, position="sidebar").run()

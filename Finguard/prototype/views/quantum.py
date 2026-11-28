@@ -28,7 +28,7 @@ for col, (t, d) in zip(p, [
 
 with st.expander("QUBO Formulation (đúng như src/qape/qubo.py)", expanded=False):
     st.latex(r"\max_{x\in\{0,1\}^n}\ \sum_i r_i\,u_i\,x_i \quad \text{s.t.}\quad \sum_i c_i x_i \le B,"
-             r"\qquad x_i = 1\ \ orall i:\ r_i \ge 90")
+             r"\qquad x_i = 1\ \ \forall i:\ r_i \ge 90")
     st.latex(r"\min_{x,s}\ -\sum_i r_i u_i x_i + \lambda_1\Big(\sum_i c_i x_i + \sum_k 2^k s_k - B\Big)^2"
              r" + \lambda_2 \sum_{i\,\in\,\text{critical}} (1-x_i)")
     st.caption("r_i = 100 × xác suất rửa tiền ước tính; c_i = phút xử lý; B = quỹ phút của ca; s_k = biến bù (slack) "

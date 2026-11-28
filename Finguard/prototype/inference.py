@@ -101,7 +101,25 @@ def value_text(feature: str, value: float) -> str:
         return CHANNELS.get(int(round(value)), str(value))
     if feature in BINARY:
         return "có" if value >= 0.5 else "không"
+    # Các đặc trưng lưu dạng log1p: đổi ngược về đơn vị đời thường để cán bộ đọc được.
+    if feature in LOG1P_COUNTS:
+        return f"{core.fmt_num(np.expm1(value))} lần"
+    if feature == "cb_log_amount_usd":
+        return f"≈ {core.fmt_num(np.expm1(value))} USD"
+    if feature == "mc_log_age_days_cap3":
+        days = float(np.expm1(value))
+        return "≥ 3 ngày" if days >= 2.99 else f"{core.dec(days, 1)} ngày"
+    if feature == "log_gap":
+        sec = float(np.expm1(value))
+        return (f"{core.fmt_num(sec)} giây" if sec < 120 else f"{core.fmt_num(sec / 60)} phút" if sec < 7200
+                else f"{core.dec(sec / 3600, 1)} giờ")
+    if feature in ("mc_log_min_since_in", "cy_log_min_since_reverse"):
+        return "chưa có" if value < 0 else f"{core.fmt_num(np.expm1(value))} phút"
     return f"{value:.3g}"
+
+
+LOG1P_COUNTS = {"log_n_prior", "log_n_distinct_cp", "log_n_prior_as_cp", "log_n_distinct_senders",
+                "log_n_in_prior", "cb_log_n_banks_7d", "cy_log_n_reverse_7d"}
 
 
 def factor_text(feature: str, value: float, contribution: float) -> str:
@@ -235,12 +253,12 @@ def alert_clusters() -> pd.DataFrame:
     return out
 
 
+@lru_cache(maxsize=1)
 def account_risk() -> pd.DataFrame:
     """Rủi ro theo tài khoản: số giao dịch gửi/nhận, điểm cao nhất, số cảnh báo."""
-    e = edges()
+    e = edges().assign(_alert=lambda d: (d["level"] != "low").astype(int))
     out = e.groupby("account_id").agg(sent=("amount", "size"), sent_amount=("amount", "sum"),
-                                      max_score=("score_he_thong", "max"),
-                                      alerts=("level", lambda s: int((s != "low").sum())))
+                                      max_score=("score_he_thong", "max"), alerts=("_alert", "sum"))
     inn = e.groupby("counterparty_id").agg(received=("amount", "size"), received_amount=("amount", "sum"))
     out = out.join(inn, how="outer").fillna(0)
     out["max_score"] = 100 * out["max_score"]

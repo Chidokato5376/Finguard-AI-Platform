@@ -1,0 +1,321 @@
+{
+ "dataset": "HI-Medium",
+ "rfd_window_hours": "config",
+ "train_rows": 19620681,
+ "train_pos": 21077,
+ "val_select_rows": 2301772,
+ "val_select_pos": 2927,
+ "base_rate": 0.0012716289884488995,
+ "val_select_time": [
+  "2022-09-12 14:19:00",
+  "2022-09-13 20:16:00"
+ ],
+ "sets": {
+  "S28 (hiện tại)": [
+   "amount_norm",
+   "channel_encoded",
+   "log_n_prior",
+   "log_gap",
+   "z_amount",
+   "log_amount_ratio",
+   "new_counterparty",
+   "log_n_distinct_cp",
+   "log_n_prior_as_cp",
+   "log_n_distinct_senders",
+   "hour_cos",
+   "dow",
+   "log_amt_out_prior",
+   "log_amt_in_prior",
+   "log_n_in_prior",
+   "passthrough_ratio",
+   "flow_imbalance",
+   "log_cp_amt_in_prior",
+   "mc_forward_ratio_24h",
+   "mc_amt_sim_last_in",
+   "mc_log_min_since_in",
+   "mc_log_age_days_cap3",
+   "cb_cross_bank",
+   "cb_log_n_banks_7d",
+   "cb_log_amount_usd",
+   "cy_reciprocity_7d",
+   "cy_log_n_reverse_7d",
+   "cy_log_min_since_reverse"
+  ],
+  "S28-strict (14 gốc nghiêm ngặt)": [
+   "amount_norm",
+   "channel_encoded",
+   "bs_log_n_prior",
+   "bs_log_gap",
+   "bs_z_amount",
+   "bs_log_amount_ratio",
+   "bs_new_counterparty",
+   "bs_log_n_distinct_cp",
+   "bs_log_n_prior_as_cp",
+   "bs_log_n_distinct_senders",
+   "hour_cos",
+   "dow",
+   "bs_log_amt_out_prior",
+   "bs_log_amt_in_prior",
+   "bs_log_n_in_prior",
+   "bs_passthrough_ratio",
+   "bs_flow_imbalance",
+   "bs_log_cp_amt_in_prior",
+   "mc_forward_ratio_24h",
+   "mc_amt_sim_last_in",
+   "mc_log_min_since_in",
+   "mc_log_age_days_cap3",
+   "cb_cross_bank",
+   "cb_log_n_banks_7d",
+   "cb_log_amount_usd",
+   "cy_reciprocity_7d",
+   "cy_log_n_reverse_7d",
+   "cy_log_min_since_reverse"
+  ],
+  "SCOMB-strict (S28-strict + RFD)": [
+   "amount_norm",
+   "channel_encoded",
+   "bs_log_n_prior",
+   "bs_log_gap",
+   "bs_z_amount",
+   "bs_log_amount_ratio",
+   "bs_new_counterparty",
+   "bs_log_n_distinct_cp",
+   "bs_log_n_prior_as_cp",
+   "bs_log_n_distinct_senders",
+   "hour_cos",
+   "dow",
+   "bs_log_amt_out_prior",
+   "bs_log_amt_in_prior",
+   "bs_log_n_in_prior",
+   "bs_passthrough_ratio",
+   "bs_flow_imbalance",
+   "bs_log_cp_amt_in_prior",
+   "mc_forward_ratio_24h",
+   "mc_amt_sim_last_in",
+   "mc_log_min_since_in",
+   "mc_log_age_days_cap3",
+   "cb_cross_bank",
+   "cb_log_n_banks_7d",
+   "cb_log_amount_usd",
+   "cy_reciprocity_7d",
+   "cy_log_n_reverse_7d",
+   "cy_log_min_since_reverse",
+   "rfi_r_log_n_src_w",
+   "rfi_r_log_n_in_w",
+   "rfi_r_log_in_usd_w",
+   "rfi_r_src_diversity_w",
+   "rfi_r_recent_share",
+   "rfo_s_log_n_dst_w",
+   "rfo_s_log_n_out_w",
+   "rfo_s_log_out_usd_w",
+   "rfo_s_dst_diversity_w",
+   "rfo_s_log_amt_std_w",
+   "rfo_s_recent_share",
+   "rrt_s_log_n_src_w",
+   "rrt_s_log_in_usd_w",
+   "rrt_s_log_hold_first_min_w",
+   "rrt_s_log_hold_last_min_w",
+   "rrt_s_out_in_ratio_w",
+   "rrt_s_log_n_out_since_last_in",
+   "rrt_s_amt_sim_mean_in_w",
+   "rim_r_is_forwarder_w",
+   "rim_s_log_n_in_from_intermediary_w",
+   "rim_s_chain_depth_w"
+  ]
+ },
+ "models": {
+  "S28 (hiện tại)": {
+   "n_features": 28,
+   "auprc": 0.6120942365372949,
+   "caught@100": 95,
+   "caught@500": 494,
+   "caught@1000": 965,
+   "fit_seconds": 176.4,
+   "predict_seconds": 7.11,
+   "recall@1000_by_typology": {
+    "BIPARTITE": 0.521,
+    "CYCLE": 0.5,
+    "FAN-IN": 0.497,
+    "FAN-OUT": 0.413,
+    "GATHER-SCATTER": 0.494,
+    "RANDOM": 0.553,
+    "SCATTER-GATHER": 0.506,
+    "STACK": 0.507,
+    "UNSPECIFIED": 0.001
+   }
+  },
+  "S28-strict (14 gốc nghiêm ngặt)": {
+   "n_features": 28,
+   "auprc": 0.5583263361099456,
+   "caught@100": 97,
+   "caught@500": 490,
+   "caught@1000": 915,
+   "fit_seconds": 172.2,
+   "predict_seconds": 6.73,
+   "recall@1000_by_typology": {
+    "BIPARTITE": 0.37,
+    "CYCLE": 0.559,
+    "FAN-IN": 0.32,
+    "FAN-OUT": 0.486,
+    "GATHER-SCATTER": 0.439,
+    "RANDOM": 0.561,
+    "SCATTER-GATHER": 0.56,
+    "STACK": 0.487,
+    "UNSPECIFIED": 0.002
+   },
+   "delta_auprc_vs_S28": -0.05376790042734925,
+   "delta_ci95": [
+    -0.06826871215779011,
+    -0.04123639843223045
+   ]
+  },
+  "SCOMB-strict (S28-strict + RFD)": {
+   "n_features": 49,
+   "auprc": 0.5733817641244529,
+   "caught@100": 99,
+   "caught@500": 489,
+   "caught@1000": 915,
+   "fit_seconds": 879.5,
+   "predict_seconds": 42.66,
+   "recall@1000_by_typology": {
+    "BIPARTITE": 0.403,
+    "CYCLE": 0.505,
+    "FAN-IN": 0.28,
+    "FAN-OUT": 0.492,
+    "GATHER-SCATTER": 0.455,
+    "RANDOM": 0.598,
+    "SCATTER-GATHER": 0.56,
+    "STACK": 0.483,
+    "UNSPECIFIED": 0.0
+   },
+   "delta_auprc_vs_S28": -0.038712472412842036,
+   "delta_ci95": [
+    -0.051022817108613235,
+    -0.02632210658852192
+   ]
+  }
+ },
+ "redundant_pairs": [
+  {
+   "a": "log_n_prior",
+   "b": "rfo_s_log_n_out_w",
+   "spearman": 0.9892
+  },
+  {
+   "a": "log_n_prior",
+   "b": "bs_log_n_prior",
+   "spearman": 0.9998
+  },
+  {
+   "a": "log_gap",
+   "b": "bs_log_gap",
+   "spearman": 0.933
+  },
+  {
+   "a": "z_amount",
+   "b": "bs_z_amount",
+   "spearman": 0.9899
+  },
+  {
+   "a": "z_amount",
+   "b": "bs_log_amount_ratio",
+   "spearman": 0.9322
+  },
+  {
+   "a": "log_amount_ratio",
+   "b": "bs_z_amount",
+   "spearman": 0.9304
+  },
+  {
+   "a": "log_amount_ratio",
+   "b": "bs_log_amount_ratio",
+   "spearman": 0.9897
+  },
+  {
+   "a": "new_counterparty",
+   "b": "bs_new_counterparty",
+   "spearman": 0.9913
+  },
+  {
+   "a": "log_n_distinct_cp",
+   "b": "rfo_s_log_n_dst_w",
+   "spearman": 0.9628
+  },
+  {
+   "a": "log_n_distinct_cp",
+   "b": "bs_log_n_distinct_cp",
+   "spearman": 0.9995
+  },
+  {
+   "a": "log_n_prior_as_cp",
+   "b": "rfi_r_log_n_in_w",
+   "spearman": 0.9622
+  },
+  {
+   "a": "log_n_prior_as_cp",
+   "b": "bs_log_n_prior_as_cp",
+   "spearman": 0.9998
+  },
+  {
+   "a": "log_n_distinct_senders",
+   "b": "bs_log_n_distinct_senders",
+   "spearman": 0.9986
+  },
+  {
+   "a": "log_amt_out_prior",
+   "b": "bs_log_amt_out_prior",
+   "spearman": 0.9116
+  },
+  {
+   "a": "log_n_in_prior",
+   "b": "bs_log_n_in_prior",
+   "spearman": 0.9999
+  },
+  {
+   "a": "passthrough_ratio",
+   "b": "bs_passthrough_ratio",
+   "spearman": 0.9891
+  },
+  {
+   "a": "flow_imbalance",
+   "b": "bs_flow_imbalance",
+   "spearman": 0.9922
+  },
+  {
+   "a": "cb_log_n_banks_7d",
+   "b": "rfo_s_log_n_dst_w",
+   "spearman": 0.998
+  },
+  {
+   "a": "cb_log_n_banks_7d",
+   "b": "bs_log_n_distinct_cp",
+   "spearman": 0.9612
+  },
+  {
+   "a": "rfi_r_log_n_in_w",
+   "b": "bs_log_n_prior_as_cp",
+   "spearman": 0.9622
+  },
+  {
+   "a": "rfo_s_log_n_dst_w",
+   "b": "bs_log_n_distinct_cp",
+   "spearman": 0.9632
+  },
+  {
+   "a": "rfo_s_log_n_out_w",
+   "b": "bs_log_n_prior",
+   "spearman": 0.9893
+  },
+  {
+   "a": "rfo_s_log_out_usd_w",
+   "b": "bs_log_amt_out_prior",
+   "spearman": 0.9461
+  },
+  {
+   "a": "bs_z_amount",
+   "b": "bs_log_amount_ratio",
+   "spearman": 0.939
+  }
+ ],
+ "seconds": 2952.5
+}

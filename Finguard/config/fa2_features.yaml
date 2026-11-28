@@ -1,0 +1,20 @@
+# FA 2.0 — cấu hình đặc trưng Rapid Fund Dispersion (Phase 2)
+#
+# Mọi cửa sổ có dạng [t − W, t): chỉ giao dịch có thời điểm NHỎ HƠN HẲN t (bỏ cả dòng cùng phút).
+# Giới hạn: W ≤ 192 giờ (MAX_WINDOW = 8 ngày của src/data/scenarios/stream.py).
+#
+# Mặc định 168 giờ (7 ngày) vì kiểm toán Phase 1 đo được thời gian giữ tiền ở tài khoản trung
+# gian (trung vị) là 48 giờ (STACK) đến 114 giờ (GATHER-SCATTER) trên AMLWorld HI-Medium —
+# cửa sổ 24 giờ của các mô-đun cũ chỉ phủ được phần ngắn.
+#
+# Đổi giá trị ở đây làm VERSION của mô-đun đổi theo, nên scripts/build_scenarios.py tự tính lại.
+# Có thể trỏ sang file khác bằng biến môi trường FINGUARD_FA2_CONFIG.
+
+rfd:
+  window_hours:
+    fan_in: 168          # gom tiền vào người NHẬN của giao dịch
+    fan_out: 168         # phân tán tiền từ người GỬI
+    rapid_transfer: 168  # người gửi như tài khoản trung gian: tiền vào trước, chuyển đi sau
+    intermediary: 168    # mạng trung gian nhiều tầng (mỗi bước trong một cửa sổ)
+  recent_hours: 24       # "tập trung trong thời gian ngắn": phần của cửa sổ rơi vào N giờ gần nhất
+  chain_depth_cap: 4     # số tầng trung gian tối đa được đếm

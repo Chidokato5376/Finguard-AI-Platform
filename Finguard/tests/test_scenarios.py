@@ -132,7 +132,7 @@ def test_dung_danh_sach_cot_va_huu_han(name):
 @pytest.mark.parametrize("name", ALL_MODULES)
 def test_dong_dau_tien_khong_co_lich_su(name):
     for feature, values in _compute(name, _random(50, seed=6).iloc[:1]).items():
-        if feature not in ("cb_cross_bank", "cb_log_amount_usd", "cs_cash_ratio_ctr"):
+        if feature not in ("cb_cross_bank", "cb_log_amount_usd", "cs_cash_ratio_ctr", "bs_new_counterparty"):
             assert values[0] in (0.0, -1.0), feature
 
 
@@ -287,7 +287,8 @@ def test_khong_trung_ten_giua_cac_mo_dun():
 
 
 def test_du_11_kich_ban_va_cua_so():
-    assert len(scenarios.MODULES) == 12
+    # 12 mô-đun đợt 2 + 4 mô-đun Rapid Fund Dispersion + base_strict của FA 2.0 (Phase 2).
+    assert len(scenarios.MODULES) == 17
 
 
 def test_khong_dung_is_fx():

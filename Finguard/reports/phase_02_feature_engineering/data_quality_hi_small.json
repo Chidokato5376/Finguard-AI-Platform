@@ -1,0 +1,241 @@
+{
+ "raw": {
+  "file": "HI-Small_Trans.csv",
+  "bytes": 475664283,
+  "rows": 5078345,
+  "timestamp_min": "2022-09-01 00:00:00",
+  "timestamp_max": "2022-09-18 16:18:00",
+  "rows_per_day": {
+   "2022-09-01": 1114921,
+   "2022-09-02": 754449,
+   "2022-09-03": 207382,
+   "2022-09-04": 207430,
+   "2022-09-05": 482650,
+   "2022-09-06": 482089,
+   "2022-09-07": 482751,
+   "2022-09-08": 482773,
+   "2022-09-09": 654467,
+   "2022-09-10": 208325,
+   "2022-09-11": 396,
+   "2022-09-12": 281,
+   "2022-09-13": 184,
+   "2022-09-14": 121,
+   "2022-09-15": 46,
+   "2022-09-16": 46,
+   "2022-09-17": 23,
+   "2022-09-18": 11
+  },
+  "positives_per_day": {
+   "2022-09-01": 322,
+   "2022-09-02": 408,
+   "2022-09-03": 391,
+   "2022-09-04": 407,
+   "2022-09-05": 471,
+   "2022-09-06": 531,
+   "2022-09-07": 497,
+   "2022-09-08": 539,
+   "2022-09-09": 514,
+   "2022-09-10": 442,
+   "2022-09-11": 232,
+   "2022-09-12": 170,
+   "2022-09-13": 106,
+   "2022-09-14": 70,
+   "2022-09-15": 28,
+   "2022-09-16": 26,
+   "2022-09-17": 15,
+   "2022-09-18": 8
+  },
+  "seconds": 20.0,
+  "checks": {
+   "schema": {
+    "status": "PASS",
+    "value": 11,
+    "detail": "11 cột đúng thứ tự AMLWorld"
+   },
+   "missing_values": {
+    "status": "PASS",
+    "value": {
+     "Timestamp": 0,
+     "From Bank": 0,
+     "Account": 0,
+     "To Bank": 0,
+     "Account.1": 0,
+     "Amount Received": 0,
+     "Receiving Currency": 0,
+     "Amount Paid": 0,
+     "Payment Currency": 0,
+     "Payment Format": 0,
+     "Is Laundering": 0
+    },
+    "detail": ""
+   },
+   "transaction_id": {
+    "status": "INFO",
+    "value": null,
+    "detail": "Dữ liệu gốc KHÔNG có mã giao dịch — không kiểm được trùng ID"
+   },
+   "duplicate_rows": {
+    "status": "WARN",
+    "value": 9,
+    "detail": "Dòng trùng hoàn toàn (thừa). Không xóa: không phân biệt được với 2 giao dịch giống hệt trong cùng phút"
+   },
+   "invalid_timestamps": {
+    "status": "PASS",
+    "value": 0,
+    "detail": "định dạng %Y/%m/%d %H:%M"
+   },
+   "invalid_amounts": {
+    "status": "PASS",
+    "value": {
+     "non_positive": 0,
+     "non_finite": 0
+    },
+    "detail": ""
+   },
+   "invalid_bank_ids": {
+    "status": "PASS",
+    "value": 0,
+    "detail": "mã ngân hàng phải là chữ số"
+   },
+   "invalid_account_ids": {
+    "status": "PASS",
+    "value": 0,
+    "detail": "số tài khoản phải là hex in hoa"
+   },
+   "invalid_labels": {
+    "status": "PASS",
+    "value": 0,
+    "detail": "Is Laundering ∈ {0, 1}"
+   },
+   "unknown_payment_formats": {
+    "status": "PASS",
+    "value": {},
+    "detail": ""
+   },
+   "unknown_currencies": {
+    "status": "PASS",
+    "value": {},
+    "detail": ""
+   },
+   "same_currency_amount_mismatch": {
+    "status": "PASS",
+    "value": 0,
+    "detail": "cùng loại tiền nhưng số nhận ≠ số trả"
+   },
+   "self_transfers": {
+    "status": "INFO",
+    "value": 591212,
+    "detail": "người gửi = người nhận; giữ lại (cạnh tự vòng)"
+   },
+   "chronological_inversions": {
+    "status": "WARN",
+    "value": 2418736,
+    "detail": "số lần thời điểm giảm so với dòng trước trong file"
+   },
+   "tail_days": {
+    "status": "WARN",
+    "value": {
+     "days": [
+      "2022-09-11",
+      "2022-09-12",
+      "2022-09-13",
+      "2022-09-14",
+      "2022-09-15",
+      "2022-09-16",
+      "2022-09-17",
+      "2022-09-18"
+     ],
+     "rows": 1108,
+     "positives": 655
+    },
+    "detail": "ngày có < 1% lưu lượng ngày trung vị"
+   }
+  }
+ },
+ "processed": {
+  "processed_dir": "D:\\Risk Management - HVTC Competition\\finguard\\Finguard\\data\\processed_aml_v2",
+  "splits": {
+   "train": {
+    "rows": 3554065,
+    "positives": 2856,
+    "positives_outside_universe": 0,
+    "time_min": "2022-09-01 00:00:00",
+    "time_max": "2022-09-07 14:52:00"
+   },
+   "val": {
+    "rows": 761585,
+    "positives": 760,
+    "positives_outside_universe": 0,
+    "time_min": "2022-09-07 14:52:00",
+    "time_max": "2022-09-09 03:14:00"
+   },
+   "test": {
+    "rows": 761587,
+    "positives": 906,
+    "positives_outside_universe": 0,
+    "time_min": "2022-09-09 03:14:00",
+    "time_max": "2022-09-10 23:59:00"
+   },
+   "drift": {
+    "rows": 1108,
+    "positives": 655,
+    "positives_outside_universe": 0,
+    "time_min": "2022-09-11 00:05:00",
+    "time_max": "2022-09-18 16:18:00"
+   }
+  },
+  "checks": {
+   "split_time_order": {
+    "status": "WARN",
+    "value": {
+     "overlaps": [],
+     "shared_boundary_minute": [
+      "train/val",
+      "val/test"
+     ]
+    },
+    "detail": "split sau phải không sớm hơn split trước; phút biên có thể dùng chung"
+   },
+   "positives_in_universe": {
+    "status": "PASS",
+    "value": 0,
+    "detail": "nhãn dương nằm ngoài vũ trụ chấm điểm"
+   },
+   "reconcile_with_raw": {
+    "status": "PASS",
+    "value": {
+     "processed_rows": 5078345,
+     "raw_rows": 5078345,
+     "processed_positives": 5177,
+     "raw_positives": 5177
+    },
+    "detail": "train + val + test + drift phải khớp file gốc"
+   },
+   "feature_store_alignment": {
+    "status": "PASS",
+    "value": {
+     "modules": [
+      "fan_out",
+      "fan_in",
+      "gather_scatter",
+      "cycle",
+      "mule_chain",
+      "synchronized",
+      "hub",
+      "cross_bank_fx",
+      "cash_structuring",
+      "integration",
+      "temporal_windows",
+      "rfd_fan_in",
+      "rfd_fan_out",
+      "rfd_rapid_transfer",
+      "rfd_intermediary",
+      "base_strict"
+     ],
+     "problems": []
+    },
+    "detail": "mỗi file đặc trưng phải thẳng hàng theo dòng với split"
+   }
+  }
+ }
+}
