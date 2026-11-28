@@ -193,7 +193,8 @@ def seed_edges(g: TemporalGraph, cfg: dict) -> np.ndarray:
     valid = np.isfinite(s)
     if not valid.any():
         raise ValueError("seed = alerts nhưng đồ thị không có điểm mô hình.")
-    cut = np.quantile(s[valid], 1 - cfg["seed_top_share"])
+    # Ngưỡng tuyệt đối (vd. ngưỡng 🟡 của web) nếu có; nếu không, theo tỷ lệ cảnh báo.
+    cut = cfg["seed_min_score"] if cfg.get("seed_min_score") is not None else np.quantile(s[valid], 1 - cfg["seed_top_share"])
     seeds = np.flatnonzero(valid & (s >= cut))
     return seeds[np.argsort(-s[seeds], kind="stable")]  # điểm cao trước
 

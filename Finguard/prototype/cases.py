@@ -185,7 +185,7 @@ def new_case(store: dict, flow: str, *, title: str, accounts: list[str], tx_ids:
         "tx_ids": sorted({int(t) for t in (tx_ids or [])}), "source": source or {}, "priority": priority,
         "stage": 0, "assignee": None, "decision": None, "concluded_by": None, "approved_by": None,
         "findings": "", "due": due or (business_due(created.date(), sla) if sla else None),
-        "events": [], "demo": demo, "submitted_ref": None,
+        "events": [], "notes": [], "subgraph_ids": [], "demo": demo, "submitted_ref": None,
     }
     log(case, actor, "Tạo hồ sơ", FLOWS[flow]["stages"][0]["name"])
     case["stage"] = 1
@@ -260,8 +260,39 @@ def apply(case: dict, action: str, user: str, note: str = "", assignee: str | No
         case["stage"] = _index(case, "close")
 
 
-def add_note(case: dict, user: str, note: str) -> None:
-    log(case, user, "Ghi chú", note)
+def add_note(case: dict, user: str, note: str, kind: str = "Ghi chú", needs_verification: bool = False,
+             attachment: dict | None = None, outcome: str | None = None, refs: list[str] | None = None) -> dict:
+    """Ghi chú điều tra có cấu trúc (Phase 5): loại, cờ "cần xác minh", tệp đính kèm, kết quả rà soát,
+    khóa giao dịch / mã mạng con làm căn cứ. Ghi thêm vào nhật ký; không sửa / xóa ghi chú cũ."""
+    import hashlib
+
+    if not note.strip() and attachment is None and outcome is None:
+        raise ValueError("Ghi chú trống.")
+    item = {"id": len(case.setdefault("notes", [])) + 1, "time": datetime.now(), "author": user, "kind": kind,
+            "text": note.strip(), "needs_verification": bool(needs_verification or kind == "Cần xác minh"),
+            "verified_by": None, "verified_at": None, "outcome": outcome, "refs": list(refs or [])}
+    if attachment is not None:
+        data = attachment["data"]
+        item["attachment"] = {"name": attachment["name"], "size": len(data),
+                              "sha256": hashlib.sha256(data).hexdigest(), "data": data}
+    case["notes"].append(item)
+    detail = f"[{kind}] {note.strip()}" + (f" · kết quả: {outcome}" if outcome else "") + \
+             (f" · đính kèm {item['attachment']['name']} (sha256 {item['attachment']['sha256'][:12]}…)" if attachment else "")
+    log(case, user, "Ghi chú điều tra", detail)
+    return item
+
+
+def resolve_verification(case: dict, note_id: int, user: str, result: str) -> None:
+    """Đánh dấu một mục 'cần xác minh' đã được xác minh (kèm kết quả)."""
+    item = next(n for n in case.get("notes", []) if n["id"] == note_id)
+    if not item["needs_verification"] or item["verified_by"]:
+        raise ValueError("Mục này không chờ xác minh.")
+    item["verified_by"], item["verified_at"], item["verification_result"] = user, datetime.now(), result
+    log(case, user, "Đã xác minh", f"Ghi chú #{note_id}: {result}")
+
+
+def pending_verifications(case: dict) -> list[dict]:
+    return [n for n in case.get("notes", []) if n["needs_verification"] and not n["verified_by"]]
 
 
 def status_text(case: dict) -> str:
