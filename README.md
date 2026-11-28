@@ -65,7 +65,7 @@ FinGuard AI **hỗ trợ** cán bộ; quyết định cuối cùng (chặn, lậ
 - **Phân bổ ca trực (QAPE)**, 20 cảnh báo / 2,5 giờ: ILP xử lý được 5 vụ thật so với 2 vụ khi làm theo thứ tự đến.
 - **Tốc độ**: GBDT ~150.000 giao dịch/giây trên CPU; 5.000 giao dịch kèm DRRE và SHAP trong ~17 giây.
 
-> **Lưu ý kiểm định (Phase 1–2 FA 2.0):** các con số trên là trên tập validation, đã được dùng để chọn cấu hình, một seed. Kiểm toán Phase 2 phát hiện 14 đặc trưng gốc phụ thuộc thứ tự ghi file của các giao dịch **cùng phút** trong AMLWorld; bản tính lại nghiêm ngặt (không phụ thuộc thứ tự) cho AUPRC thấp hơn — báo cáo Phase 2 sẽ công bố đầy đủ khi hoàn tất. Đánh giá độc lập trên tập test sẽ chạy **một lần** ở Phase 8.
+> **Lưu ý kiểm định (Phase 1–2 FA 2.0):** các con số trên là trên tập validation, đã được dùng để chọn cấu hình, một seed. Kiểm toán Phase 2 phát hiện 14 đặc trưng gốc phụ thuộc thứ tự ghi file của các giao dịch **cùng phút** trong AMLWorld; bản tính lại nghiêm ngặt (không phụ thuộc thứ tự) cho AUPRC thấp hơn: trên nửa đầu val HI-Medium, 0,612 → 0,558; thêm 21 đặc trưng Rapid Fund Dispersion nâng lại lên 0,573. Chi tiết: [`Finguard/reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/). Đánh giá độc lập trên tập test sẽ chạy **một lần** ở Phase 8.
 
 ## 3. Kiến trúc hệ thống
 
@@ -147,6 +147,7 @@ streamlit run Finguard/prototype/app.py
 | Kiểm thử | `python -m pytest tests -q` |
 | Tiền xử lý AMLWorld | `python -m src.data.preprocessing --source amlworld --raw-path <CSV> --output data/processed_hi_medium` |
 | Đặc trưng kịch bản | `python -X utf8 scripts/build_scenarios.py --processed-dir data/processed_hi_medium --raw-csv <CSV>` |
+| Kiểm tra dữ liệu + đặc trưng FA 2.0 | `python -X utf8 scripts/fa2_pipeline.py --dataset HI-Medium --keep-awake` |
 | Bảng xếp hạng | `python -X utf8 scripts/leaderboard.py --processed-dir data/processed_hi_medium --drre R7=models/drre_r7_hi_medium.pt` |
 | Dựng lại gói web | `python -X utf8 scripts/build_prototype_bundle.py` |
 
@@ -159,16 +160,16 @@ FinGuard-AI-Platform/
 ├── Finguard/                       # Dự án chính
 │   ├── prototype/                  # Web đang triển khai: app.py, core.py, inference.py, cases.py, ui.py, views/, bundle/
 │   ├── src/
-│   │   ├── data/                   # loader, tiền xử lý, đặc trưng, scenarios/ (12 mô-đun đặc trưng theo kịch bản)
+│   │   ├── data/                   # loader, tiền xử lý, đặc trưng, validation, scenarios/ (17 mô-đun đặc trưng)
 │   │   ├── drre/                   # DRRE v1/v2, đồ thị quá khứ, huấn luyện
 │   │   ├── evaluation/             # chỉ số, chấm điểm nối trạng thái
 │   │   ├── explainability/         # SHAP, giải thích α/β
 │   │   ├── qape/                   # QUBO, Greedy, ILP, SA, QAOA
 │   │   └── quantum/                # quantum kernel, VQC (thử nghiệm)
-│   ├── scripts/                    # bảng xếp hạng, R1–R7, dựng gói web
+│   ├── scripts/                    # bảng xếp hạng, R1–R7, dựng gói web, pipeline FA 2.0
 │   ├── tests/                      # pytest
-│   ├── config/                     # config.yaml
-│   ├── reports/                    # kết quả R0–R7, kiểm toán Phase 1 (FA 2.0)
+│   ├── config/                     # config.yaml, fa2_features.yaml (cửa sổ đặc trưng FA 2.0)
+│   ├── reports/                    # kết quả R0–R7, phase_01_audit/, phase_02_feature_engineering/
 │   └── docs/                       # kiến trúc, lộ trình, rà soát
 ├── Finguard-Demo/                  # Bản demo vòng 1 (heuristic, dữ liệu tổng hợp) — lưu trữ
 ├── .streamlit/config.toml          # chủ đề giao diện cho Streamlit Cloud
@@ -180,7 +181,7 @@ FinGuard-AI-Platform/
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
 | 1 · Kiểm toán dự án & dữ liệu | Repo, dữ liệu, mô hình, 28 đặc trưng, nhãn & kiểu hình, đánh giá — [`reports/phase_01_audit/`](Finguard/reports/phase_01_audit/) | ✅ Xong |
-| 2 · Data & Feature Engineering | Kiểm tra dữ liệu tự động, 21 đặc trưng Rapid Fund Dispersion (FAN-IN, FAN-OUT, chuyển tiếp, trung gian), sửa rò rỉ thứ tự cùng phút | 🔄 Đang làm |
+| 2 · Data & Feature Engineering | Kiểm tra dữ liệu tự động, 21 đặc trưng Rapid Fund Dispersion (FAN-IN, FAN-OUT, chuyển tiếp, trung gian), phát hiện & sửa rò rỉ thứ tự cùng phút — [`reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/) | ✅ Xong |
 | 3 · Detection Engine | Benchmark M0–M4, ablation, đánh giá theo kiểu hình | ⏳ |
 | 4 · Rapid Fund Dispersion Engine | Đồ thị có hướng theo thời gian, phát hiện FAN-IN / FAN-OUT / chuỗi trung gian, mạng con có mã ổn định | ⏳ |
 | 5 · Investigation Workspace | Dòng thời gian, truy vết dòng tiền, tóm tắt bằng chứng | ⏳ (đã có một phần) |
