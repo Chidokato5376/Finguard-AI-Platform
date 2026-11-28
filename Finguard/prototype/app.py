@@ -63,6 +63,7 @@ pages = {
         st.Page("views/workflow.py", title="Quy trình nghiệp vụ", icon="🧭"),
         st.Page("views/intake.py", title="Tiếp nhận hồ sơ", icon="📨"),
         st.Page("views/case_workspace.py", title="Hồ sơ vụ việc", icon="📁"),
+        st.Page("views/investigation.py", title="Investigation Workspace", icon="🕵️"),
     ],
     "Phân tích & mô hình": [
         st.Page("views/network.py", title="Fraud Network Intelligence", icon="🕸️"),

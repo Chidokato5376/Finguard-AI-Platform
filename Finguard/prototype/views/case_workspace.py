@@ -265,6 +265,11 @@ with right:
                 if st.button(C.SUBMIT_LABEL[case["flow"]], type="primary", use_container_width=True):
                     do(C.SUBMIT_LABEL[case["flow"]], note)
 
+    if st.button("🕵️ Mở trong Investigation Workspace", use_container_width=True):
+        st.session_state["inv_focus"] = {"kind": "case", "id": case["id"]}
+        st.switch_page("views/investigation.py")
+    if case.get("notes"):
+        st.caption(f"📝 {len(case['notes'])} ghi chú điều tra · {len(C.pending_verifications(case))} mục chờ xác minh")
     with st.expander("Thêm ghi chú vào hồ sơ"):
         extra = st.text_area("Ghi chú", key=f"x_{case['id']}", label_visibility="collapsed")
         if st.button("Lưu ghi chú", disabled=not extra.strip()):

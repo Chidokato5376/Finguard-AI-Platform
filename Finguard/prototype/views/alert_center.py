@@ -98,6 +98,9 @@ with a:
         status[sel["alert_id"]] = "Đang điều tra"
         C.focus(case["id"])
         st.switch_page("views/case_workspace.py")
+    if st.button("🕵️ Điều tra trong Investigation Workspace", key=f"inv_{sel['alert_id']}"):
+        st.session_state["inv_focus"] = {"kind": "alert", "tx_id": int(sel["tx_id"])}
+        st.switch_page("views/investigation.py")
     if st.toggle("Hiện nhãn thật (kiểm chứng)", value=False):
         st.markdown("Nhãn AMLWorld: " + (f"**rửa tiền** · {sel['laundering_pattern'] or 'UNSPECIFIED'}"
                                          if bool(sel["label"]) else "hợp lệ"))
