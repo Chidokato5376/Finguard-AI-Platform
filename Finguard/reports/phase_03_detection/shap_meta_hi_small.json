@@ -1,0 +1,7 @@
+{
+ "model": "G_M0s+RT",
+ "rows": 20412,
+ "laundering_rows": 412,
+ "expected_value": -6.190665624082607,
+ "additivity_max_abs_error": 2.930988785010413e-14
+}
