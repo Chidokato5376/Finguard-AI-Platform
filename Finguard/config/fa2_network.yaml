@@ -1,0 +1,42 @@
+# FA 2.0 Phase 4 — cấu hình Rapid Fund Dispersion Engine (src/network/).
+# Mọi ngưỡng ở đây là tham số, KHÔNG phải hằng số trong mã. Báo cáo Phase 4 có phân tích độ nhạy.
+# Trỏ sang file khác bằng biến môi trường FINGUARD_FA2_NETWORK.
+
+graph:
+  drop_self_loops: true        # bỏ giao dịch gửi = nhận (Reinvestment) khỏi đồ thị
+
+anchor:
+  # Chỉ giữ mẫu cấu trúc (FAN_IN, FAN_OUT, RELAY, GATHER_SCATTER) có ≥ 1 giao dịch bị mô hình cảnh báo
+  # (tỷ lệ cảnh báo = chain.seed_top_share). Lý do (Phase 4, HI-Small): quy tắc thuần cấu trúc sinh hàng
+  # chục nghìn mạng con, FAN_OUT và RELAY còn kém hơn ngẫu nhiên — cấu trúc để GIẢI THÍCH, mô hình để XẾP HẠNG.
+  require_alert_edge: true
+
+fan_in:                        # nhiều nguồn → một tài khoản
+  window_hours: 72             # Phase 2: cửa sổ 72 h cho tín hiệu FAN-IN mạnh nhất
+  min_partners: 5              # số nguồn khác nhau tối thiểu trong cửa sổ
+  max_node_degree: 200         # bỏ tài khoản hoạt động quá lớn (cửa hàng, quỹ) — tránh bùng nổ & báo động giả
+fan_out:                       # một tài khoản → nhiều đích
+  window_hours: 72
+  min_partners: 5
+  max_node_degree: 200
+  similar_amount_tolerance: 0.10   # "chia nhỏ": tỷ lệ khoản ra nằm trong ±10% trung vị
+
+relay:                         # nguồn → trung gian → đích (ghép khoản ra với khoản vào gần nhất trước nó)
+  max_hold_hours: 72           # thời gian giữ tiền tối đa giữa khoản vào và khoản ra
+  min_amount_ratio: 0.0        # USD ra / USD vào — 0 = không lọc; chỉ ghi lại làm bằng chứng
+  max_amount_ratio: 1000.0
+  max_node_degree: 200
+  min_links: 2                 # tài khoản trung gian cần ≥ 2 lần nhận-rồi-chuyển để thành mẫu
+
+chain:                         # chuỗi nhiều tầng, mở rộng có giới hạn từ giao dịch hạt giống
+  seed: alerts                 # alerts = giao dịch bị mô hình cảnh báo (🟡 trở lên); all = mọi cạnh (rất lớn)
+  seed_top_share: 0.00319      # tỷ lệ giao dịch được coi là cảnh báo khi seed = alerts (bằng mức 🟡 vòng 2)
+  max_depth: 4                 # số tầng trung gian tối đa
+  max_nodes: 60                # số tài khoản tối đa của một mạng con
+  min_layers: 2                # chỉ giữ chuỗi có ≥ 2 tài khoản trung gian nối tiếp
+
+gather_scatter:                # gom rồi tỏa tại cùng một tài khoản
+  max_gap_hours: 72            # khoảng cách tối đa từ cuối pha gom đến đầu pha tỏa
+
+scoring:
+  top_k_edges: 5               # số giao dịch điểm cao nhất dùng cho chỉ báo mô hình

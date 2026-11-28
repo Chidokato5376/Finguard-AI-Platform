@@ -1,0 +1,971 @@
+{
+ "dataset": "HI-Small",
+ "model_scores": "M1s (G_M0s+RT)",
+ "config": {
+  "graph": {
+   "drop_self_loops": true
+  },
+  "anchor": {
+   "require_alert_edge": true
+  },
+  "fan_in": {
+   "window_hours": 72,
+   "min_partners": 5,
+   "max_node_degree": 200
+  },
+  "fan_out": {
+   "window_hours": 72,
+   "min_partners": 5,
+   "max_node_degree": 200,
+   "similar_amount_tolerance": 0.1
+  },
+  "relay": {
+   "max_hold_hours": 72,
+   "min_amount_ratio": 0.0,
+   "max_amount_ratio": 1000.0,
+   "max_node_degree": 200,
+   "min_links": 2
+  },
+  "chain": {
+   "seed": "alerts",
+   "seed_top_share": 0.00319,
+   "max_depth": 4,
+   "max_nodes": 60,
+   "min_layers": 2
+  },
+  "gather_scatter": {
+   "max_gap_hours": 72
+  },
+  "scoring": {
+   "top_k_edges": 5
+  }
+ },
+ "report_boundary": "2022-09-08 09:41:00",
+ "edge_laundering_rate": 0.0010197345469963451,
+ "quality": {
+  "CHAIN": {
+   "n_subgraphs": 375,
+   "median_accounts": 6.0,
+   "median_tx": 9.0,
+   "share_with_laundering": 0.2986666666666667,
+   "chance_share_same_size": 0.014711155961060136,
+   "lift_vs_chance": 20.302052908501945,
+   "share_majority_laundering": 0.021333333333333333,
+   "typology_match_among_hits": 0.6607142857142857,
+   "target_attempts_in_graph": 68,
+   "target_attempt_recall": 0.6029411764705882,
+   "share_with_unalerted_laundering": 0.013333333333333334,
+   "unalerted_laundering_tx_found": 5
+  },
+  "FAN_IN": {
+   "n_subgraphs": 405,
+   "median_accounts": 9.0,
+   "median_tx": 9.0,
+   "share_with_laundering": 0.08148148148148149,
+   "chance_share_same_size": 0.012943443826211572,
+   "lift_vs_chance": 6.295193348502396,
+   "share_majority_laundering": 0.022222222222222223,
+   "typology_match_among_hits": 0.3333333333333333,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.2682926829268293,
+   "share_with_unalerted_laundering": 0.03209876543209877,
+   "unalerted_laundering_tx_found": 15
+  },
+  "FAN_OUT": {
+   "n_subgraphs": 60,
+   "median_accounts": 7.0,
+   "median_tx": 14.0,
+   "share_with_laundering": 0.8333333333333334,
+   "chance_share_same_size": 0.015118966689273778,
+   "lift_vs_chance": 55.118405275973366,
+   "share_majority_laundering": 0.15,
+   "typology_match_among_hits": 0.32,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.3902439024390244,
+   "share_with_unalerted_laundering": 0.05,
+   "unalerted_laundering_tx_found": 5
+  },
+  "RELAY": {
+   "n_subgraphs": 580,
+   "median_accounts": 4.0,
+   "median_tx": 5.0,
+   "share_with_laundering": 0.3448275862068966,
+   "chance_share_same_size": 0.007029401187482424,
+   "lift_vs_chance": 49.05504423633507,
+   "share_majority_laundering": 0.041379310344827586,
+   "typology_match_among_hits": 0.635,
+   "target_attempts_in_graph": 68,
+   "target_attempt_recall": 0.7205882352941176,
+   "share_with_unalerted_laundering": 0.013793103448275862,
+   "unalerted_laundering_tx_found": 8
+  }
+ },
+ "coverage": {
+  "laundering_tx_in_graph": 760,
+  "alerted_laundering_tx": 493,
+  "unalerted_laundering_tx_found_by_subgraphs": 25,
+  "alert_edges": 2287,
+  "alert_precision": 0.2155662439877569,
+  "tx_in_subgraphs_not_alerted": 11685
+ },
+ "nri_evaluation_report_period": {
+  "ALL": {
+   "n": 306,
+   "positive_share": 0.2222222222222222,
+   "auprc_nri_model": 0.6917062249159728,
+   "auprc_max_edge_prob": 0.6794522472265356,
+   "auprc_structural_only": 0.18270247060614198,
+   "precision@50_nri": 0.78
+  },
+  "CHAIN": {
+   "n": 33,
+   "positive_share": 0.3939393939393939,
+   "auprc_nri_model": 0.9042346542346542,
+   "auprc_max_edge_prob": 0.8949255872332795,
+   "auprc_structural_only": 0.5342657342657342,
+   "precision@50_nri": 0.3939393939393939
+  },
+  "FAN_IN": {
+   "n": 155,
+   "positive_share": 0.07741935483870968,
+   "auprc_nri_model": 0.11032813723624502,
+   "auprc_max_edge_prob": 0.15221119382409704,
+   "auprc_structural_only": 0.13277523305639705,
+   "precision@50_nri": 0.06
+  },
+  "RELAY": {
+   "n": 117,
+   "positive_share": 0.358974358974359,
+   "auprc_nri_model": 0.7878467336584802,
+   "auprc_max_edge_prob": 0.7618795849532364,
+   "auprc_structural_only": 0.4783977166560337,
+   "precision@50_nri": 0.62
+  }
+ },
+ "sensitivity": [
+  {
+   "detector": "FAN_IN",
+   "window_hours": 24,
+   "min_partners": 3,
+   "n_subgraphs": 8436,
+   "median_accounts": 4.0,
+   "median_tx": 5.0,
+   "share_with_laundering": 0.021692745376955903,
+   "chance_share_same_size": 0.005768334594610814,
+   "lift_vs_chance": 3.7606600347391086,
+   "share_majority_laundering": 0.001896633475580844,
+   "typology_match_among_hits": 0.24043715846994534,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.7804878048780488
+  },
+  {
+   "detector": "FAN_IN",
+   "window_hours": 24,
+   "min_partners": 5,
+   "n_subgraphs": 1076,
+   "median_accounts": 8.0,
+   "median_tx": 8.0,
+   "share_with_laundering": 0.05855018587360595,
+   "chance_share_same_size": 0.012661993120468154,
+   "lift_vs_chance": 4.624089218541698,
+   "share_majority_laundering": 0.006505576208178439,
+   "typology_match_among_hits": 0.15873015873015872,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.24390243902439024
+  },
+  {
+   "detector": "FAN_IN",
+   "window_hours": 24,
+   "min_partners": 8,
+   "n_subgraphs": 471,
+   "median_accounts": 16.0,
+   "median_tx": 15.0,
+   "share_with_laundering": 0.06581740976645435,
+   "chance_share_same_size": 0.020627705407211348,
+   "lift_vs_chance": 3.190728608303903,
+   "share_majority_laundering": 0.0021231422505307855,
+   "typology_match_among_hits": 0.03225806451612903,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.024390243902439025
+  },
+  {
+   "detector": "FAN_IN",
+   "window_hours": 72,
+   "min_partners": 3,
+   "n_subgraphs": 9146,
+   "median_accounts": 4.0,
+   "median_tx": 5.0,
+   "share_with_laundering": 0.021320795976383117,
+   "chance_share_same_size": 0.00649127340153266,
+   "lift_vs_chance": 3.284532118358941,
+   "share_majority_laundering": 0.0019680734747430572,
+   "typology_match_among_hits": 0.22564102564102564,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.8048780487804879
+  },
+  {
+   "detector": "FAN_IN",
+   "window_hours": 72,
+   "min_partners": 5,
+   "n_subgraphs": 1239,
+   "median_accounts": 7.0,
+   "median_tx": 8.0,
+   "share_with_laundering": 0.0516545601291364,
+   "chance_share_same_size": 0.012412647113280372,
+   "lift_vs_chance": 4.161445955703586,
+   "share_majority_laundering": 0.007263922518159807,
+   "typology_match_among_hits": 0.171875,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.2682926829268293
+  },
+  {
+   "detector": "FAN_IN",
+   "window_hours": 72,
+   "min_partners": 8,
+   "n_subgraphs": 480,
+   "median_accounts": 16.0,
+   "median_tx": 15.0,
+   "share_with_laundering": 0.06875,
+   "chance_share_same_size": 0.020544281251712933,
+   "lift_vs_chance": 3.346430043361473,
+   "share_majority_laundering": 0.004166666666666667,
+   "typology_match_among_hits": 0.09090909090909091,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.07317073170731707
+  },
+  {
+   "detector": "FAN_OUT",
+   "window_hours": 24,
+   "min_partners": 3,
+   "n_subgraphs": 23762,
+   "median_accounts": 4.0,
+   "median_tx": 7.0,
+   "share_with_laundering": 0.00505007995959936,
+   "chance_share_same_size": 0.007998819768624819,
+   "lift_vs_chance": 0.631353137797676,
+   "share_majority_laundering": 0.000883763992929888,
+   "typology_match_among_hits": 0.2833333333333333,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.7073170731707317
+  },
+  {
+   "detector": "FAN_OUT",
+   "window_hours": 24,
+   "min_partners": 5,
+   "n_subgraphs": 6002,
+   "median_accounts": 7.0,
+   "median_tx": 12.0,
+   "share_with_laundering": 0.007997334221926024,
+   "chance_share_same_size": 0.012460477671823223,
+   "lift_vs_chance": 0.6418160228327627,
+   "share_majority_laundering": 0.0014995001666111296,
+   "typology_match_among_hits": 0.3125,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.36585365853658536
+  },
+  {
+   "detector": "FAN_OUT",
+   "window_hours": 24,
+   "min_partners": 8,
+   "n_subgraphs": 907,
+   "median_accounts": 10.0,
+   "median_tx": 17.0,
+   "share_with_laundering": 0.020948180815876516,
+   "chance_share_same_size": 0.01770361757549508,
+   "lift_vs_chance": 1.1832712001682912,
+   "share_majority_laundering": 0.004410143329658214,
+   "typology_match_among_hits": 0.3157894736842105,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.14634146341463414
+  },
+  {
+   "detector": "FAN_OUT",
+   "window_hours": 72,
+   "min_partners": 3,
+   "n_subgraphs": 25319,
+   "median_accounts": 4.0,
+   "median_tx": 7.0,
+   "share_with_laundering": 0.0049764998617638926,
+   "chance_share_same_size": 0.009002888281599295,
+   "lift_vs_chance": 0.5527670349897816,
+   "share_majority_laundering": 0.0008689126742762352,
+   "typology_match_among_hits": 0.2857142857142857,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.7560975609756098
+  },
+  {
+   "detector": "FAN_OUT",
+   "window_hours": 72,
+   "min_partners": 5,
+   "n_subgraphs": 6494,
+   "median_accounts": 7.0,
+   "median_tx": 13.0,
+   "share_with_laundering": 0.008007391438250694,
+   "chance_share_same_size": 0.014581280901496237,
+   "lift_vs_chance": 0.5491555572068451,
+   "share_majority_laundering": 0.0013858946720049275,
+   "typology_match_among_hits": 0.3076923076923077,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.3902439024390244
+  },
+  {
+   "detector": "FAN_OUT",
+   "window_hours": 72,
+   "min_partners": 8,
+   "n_subgraphs": 1026,
+   "median_accounts": 10.0,
+   "median_tx": 20.0,
+   "share_with_laundering": 0.01949317738791423,
+   "chance_share_same_size": 0.02161336385513708,
+   "lift_vs_chance": 0.9019039108658266,
+   "share_majority_laundering": 0.003898635477582846,
+   "typology_match_among_hits": 0.35,
+   "target_attempts_in_graph": 41,
+   "target_attempt_recall": 0.17073170731707318
+  },
+  {
+   "detector": "RELAY",
+   "window_hours": 24,
+   "min_partners": 2,
+   "n_subgraphs": 57834,
+   "share_with_laundering": 0.0039423176678078636,
+   "chance_share_same_size": 0.006368896725787747,
+   "lift_vs_chance": 0.6189953829594013
+  },
+  {
+   "detector": "RELAY",
+   "window_hours": 72,
+   "min_partners": 2,
+   "n_subgraphs": 58131,
+   "share_with_laundering": 0.003990985876726703,
+   "chance_share_same_size": 0.006418580914357537,
+   "lift_vs_chance": 0.6217863309628742
+  }
+ ],
+ "performance": {
+  "rss_start_gb": 0.077561856,
+  "load_seconds": 1.520125100039877,
+  "graph_build_seconds": 1.7961019999347627,
+  "rss_after_graph_gb": 0.901009408,
+  "detect_total_seconds": 6.251983899972402,
+  "rss_after_detect_gb": 0.927412224,
+  "stage_fan_in_seconds": 1.032410899992101,
+  "stage_fan_out_seconds": 2.9597373000578955,
+  "stage_relay_seconds": 1.5914544999832287,
+  "stage_gather_scatter_seconds": 0.0008178999414667487,
+  "stage_chain_seconds": 0.21497060009278357,
+  "stage_extract_seconds": 0.4312110000755638,
+  "n_links": 294263,
+  "n_alert_edges": 2287,
+  "anchored": true,
+  "rss_peak_gb_approx": 0.927412224,
+  "n_nodes": 248494,
+  "n_edges": 745292,
+  "n_subgraphs": 1420
+ },
+ "examples": {
+  "CHAIN": [
+   {
+    "id": "CH-B56B485561",
+    "hub": "B0033759_80CB230F0",
+    "nri_model": 1.0,
+    "metrics": {
+     "layers": 3,
+     "n_accounts": 5,
+     "n_tx": 6,
+     "truncated": false,
+     "usd_total": 41279.087283447276
+    },
+    "n_laundering_tx_validation_only": 1,
+    "dominant_pattern": "STACK",
+    "roles": {
+     "B0033759_80CB230F0": "intermediary",
+     "B0131086_80BE634B0": "source",
+     "B027_80C508720": "intermediary",
+     "B015_803D8E3A0": "destination",
+     "B01132_80BE8B570": "intermediary"
+    },
+    "transactions": [
+     {
+      "time": "2022-09-08 18:32:00",
+      "from": "B0131086_80BE634B0",
+      "to": "B01132_80BE8B570",
+      "usd": 1085.1,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 20:04:00",
+      "from": "B01132_80BE8B570",
+      "to": "B027_80C508720",
+      "usd": 75.08,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 20:15:00",
+      "from": "B01132_80BE8B570",
+      "to": "B027_80C508720",
+      "usd": 65.82,
+      "channel": "credit card"
+     },
+     {
+      "time": "2022-09-09 00:01:00",
+      "from": "B027_80C508720",
+      "to": "B0033759_80CB230F0",
+      "usd": 8986.24,
+      "channel": "credit card"
+     },
+     {
+      "time": "2022-09-09 00:22:00",
+      "from": "B027_80C508720",
+      "to": "B0033759_80CB230F0",
+      "usd": 15580.31,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-09 02:55:00",
+      "from": "B0033759_80CB230F0",
+      "to": "B015_803D8E3A0",
+      "usd": 15486.54,
+      "channel": "ach"
+     }
+    ]
+   },
+   {
+    "id": "CH-272999D74C",
+    "hub": "B0121_8000E1590",
+    "nri_model": 1.0,
+    "metrics": {
+     "layers": 2,
+     "n_accounts": 9,
+     "n_tx": 15,
+     "truncated": false,
+     "usd_total": 38620.922593087824
+    },
+    "n_laundering_tx_validation_only": 3,
+    "dominant_pattern": "FAN-OUT",
+    "roles": {
+     "B0118_811C48A40": "destination",
+     "B0249118_811F73200": "destination",
+     "B0048910_8129A7800": "destination",
+     "B0048309_811EB9450": "destination",
+     "B0223_8119F8CC0": "intermediary",
+     "B0119_8000DB3C0": "intermediary",
+     "B0121_8000E1590": "intermediary",
+     "B070_100428A08": "source",
+     "B0228101_80B0C3F40": "destination"
+    },
+    "transactions": [
+     {
+      "time": "2022-09-08 09:44:00",
+      "from": "B070_100428A08",
+      "to": "B0121_8000E1590",
+      "usd": 1200.37,
+      "channel": "credit card"
+     },
+     {
+      "time": "2022-09-08 14:51:00",
+      "from": "B0121_8000E1590",
+      "to": "B0228101_80B0C3F40",
+      "usd": 17526.09,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 15:16:00",
+      "from": "B0121_8000E1590",
+      "to": "B0048309_811EB9450",
+      "usd": 315.99,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 15:18:00",
+      "from": "B0121_8000E1590",
+      "to": "B0048309_811EB9450",
+      "usd": 1264.47,
+      "channel": "credit card"
+     },
+     {
+      "time": "2022-09-08 16:19:00",
+      "from": "B0121_8000E1590",
+      "to": "B0223_8119F8CC0",
+      "usd": 13650.31,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 18:48:00",
+      "from": "B0121_8000E1590",
+      "to": "B0119_8000DB3C0",
+      "usd": 858.68,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 19:05:00",
+      "from": "B0119_8000DB3C0",
+      "to": "B0118_811C48A40",
+      "usd": 707.87,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 19:05:00",
+      "from": "B0119_8000DB3C0",
+      "to": "B0118_811C48A40",
+      "usd": 21.02,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 20:30:00",
+      "from": "B0223_8119F8CC0",
+      "to": "B0249118_811F73200",
+      "usd": 150.25,
+      "channel": "credit card"
+     },
+     {
+      "time": "2022-09-08 20:33:00",
+      "from": "B0121_8000E1590",
+      "to": "B0048910_8129A7800",
+      "usd": 895.8,
+      "channel": "cash"
+     },
+     {
+      "time": "2022-09-08 20:40:00",
+      "from": "B0223_8119F8CC0",
+      "to": "B0249118_811F73200",
+      "usd": 191.58,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 20:46:00",
+      "from": "B0121_8000E1590",
+      "to": "B0048910_8129A7800",
+      "usd": 204.15,
+      "channel": "wire"
+     }
+    ]
+   }
+  ],
+  "FAN_IN": [
+   {
+    "id": "FI-3B0419573E",
+    "hub": "B0223641_80E7605D0",
+    "nri_model": 0.4814,
+    "metrics": {
+     "n_partners": 12,
+     "n_tx": 12,
+     "usd_total": 10565620.904671535,
+     "hhi_by_partner": 0.9603994435031998,
+     "span_hours": 0.36666666666666664,
+     "amount_cv": 3.244193786141389
+    },
+    "n_laundering_tx_validation_only": 0,
+    "dominant_pattern": "",
+    "roles": {
+     "B015055_80E760990": "source",
+     "B008455_80E75FCD0": "source",
+     "B0117907_80E7636D0": "source",
+     "B0236220_80E765A40": "source",
+     "B0014329_80E7644C0": "source",
+     "B016941_80E760ED0": "source",
+     "B001024_80E763770": "source",
+     "B020_80E75EF90": "source",
+     "B0036326_80E765080": "source",
+     "B027684_80E75EA90": "source",
+     "B0223641_80E7605D0": "collector",
+     "B0238280_80E766820": "source"
+    },
+    "transactions": [
+     {
+      "time": "2022-09-08 16:30:00",
+      "from": "B0117907_80E7636D0",
+      "to": "B0223641_80E7605D0",
+      "usd": 42530.63,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 16:30:00",
+      "from": "B0236220_80E765A40",
+      "to": "B0223641_80E7605D0",
+      "usd": 21073.39,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 16:32:00",
+      "from": "B001024_80E763770",
+      "to": "B0223641_80E7605D0",
+      "usd": 1086.27,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 16:33:00",
+      "from": "B0021142_80E75FBE0",
+      "to": "B0223641_80E7605D0",
+      "usd": 35381.26,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 16:34:00",
+      "from": "B015055_80E760990",
+      "to": "B0223641_80E7605D0",
+      "usd": 8672.92,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 16:39:00",
+      "from": "B008455_80E75FCD0",
+      "to": "B0223641_80E7605D0",
+      "usd": 13546.05,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 16:41:00",
+      "from": "B020_80E75EF90",
+      "to": "B0223641_80E7605D0",
+      "usd": 21194.25,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 16:41:00",
+      "from": "B0036326_80E765080",
+      "to": "B0223641_80E7605D0",
+      "usd": 10353989.27,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 16:42:00",
+      "from": "B0238280_80E766820",
+      "to": "B0223641_80E7605D0",
+      "usd": 8786.06,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 16:46:00",
+      "from": "B016941_80E760ED0",
+      "to": "B0223641_80E7605D0",
+      "usd": 5219.7,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 16:51:00",
+      "from": "B027684_80E75EA90",
+      "to": "B0223641_80E7605D0",
+      "usd": 7520.19,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 16:52:00",
+      "from": "B0014329_80E7644C0",
+      "to": "B0223641_80E7605D0",
+      "usd": 46620.93,
+      "channel": "cheque"
+     }
+    ]
+   },
+   {
+    "id": "FI-D6DA229D74",
+    "hub": "B021550_800AD3190",
+    "nri_model": 0.4513,
+    "metrics": {
+     "n_partners": 7,
+     "n_tx": 8,
+     "usd_total": 120488.57999999999,
+     "hhi_by_partner": 0.2347948162186463,
+     "span_hours": 14.166666666666666,
+     "amount_cv": 0.9371814547985717
+    },
+    "n_laundering_tx_validation_only": 0,
+    "dominant_pattern": "",
+    "roles": {
+     "B001411_800AD3140": "source",
+     "B01688_800AD24C0": "source",
+     "B001047_800902D60": "source",
+     "B031611_800AD46D0": "source",
+     "B01729_800AD25B0": "source",
+     "B01588_800AD3230": "source",
+     "B021550_800AD3190": "collector",
+     "B021611_800AD2510": "source"
+    },
+    "transactions": [
+     {
+      "time": "2022-09-08 12:33:00",
+      "from": "B01688_800AD24C0",
+      "to": "B021550_800AD3190",
+      "usd": 32911.02,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 12:42:00",
+      "from": "B01588_800AD3230",
+      "to": "B021550_800AD3190",
+      "usd": 6400.98,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 12:45:00",
+      "from": "B001411_800AD3140",
+      "to": "B021550_800AD3190",
+      "usd": 17214.01,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 12:46:00",
+      "from": "B021611_800AD2510",
+      "to": "B021550_800AD3190",
+      "usd": 32042.01,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 12:55:00",
+      "from": "B01729_800AD25B0",
+      "to": "B021550_800AD3190",
+      "usd": 31001.45,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 21:18:00",
+      "from": "B001047_800902D60",
+      "to": "B021550_800AD3190",
+      "usd": 283.19,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 21:24:00",
+      "from": "B001047_800902D60",
+      "to": "B021550_800AD3190",
+      "usd": 158.44,
+      "channel": "credit card"
+     },
+     {
+      "time": "2022-09-09 02:43:00",
+      "from": "B031611_800AD46D0",
+      "to": "B021550_800AD3190",
+      "usd": 477.48,
+      "channel": "cheque"
+     }
+    ]
+   }
+  ],
+  "FAN_OUT": [
+   {
+    "id": "FO-827FB1A841",
+    "hub": "B0210431_809BFD6B0",
+    "nri_model": 1.0,
+    "metrics": {
+     "n_partners": 6,
+     "n_tx": 6,
+     "usd_total": 57681.93845316444,
+     "hhi_by_partner": 0.21048690181028384,
+     "span_hours": 14.1,
+     "amount_cv": 0.5127586282664613,
+     "share_similar_amounts": 0.3333333333333333
+    },
+    "n_laundering_tx_validation_only": 6,
+    "dominant_pattern": "FAN-OUT",
+    "roles": {
+     "B0111031_804409300": "destination",
+     "B0210431_809BFD6B0": "disperser",
+     "B0239330_81038DCB0": "destination",
+     "B001241_805B0A6A0": "destination",
+     "B0217096_806DB4BA0": "destination",
+     "B0117435_8073DCDF0": "destination",
+     "B01198_80FE5ABE0": "destination"
+    },
+    "transactions": [
+     {
+      "time": "2022-09-08 09:47:00",
+      "from": "B0210431_809BFD6B0",
+      "to": "B0239330_81038DCB0",
+      "usd": 8339.29,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 10:01:00",
+      "from": "B0210431_809BFD6B0",
+      "to": "B0217096_806DB4BA0",
+      "usd": 16796.99,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 12:23:00",
+      "from": "B0210431_809BFD6B0",
+      "to": "B0117435_8073DCDF0",
+      "usd": 5544.3,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 14:30:00",
+      "from": "B0210431_809BFD6B0",
+      "to": "B0111031_804409300",
+      "usd": 15761.97,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 17:13:00",
+      "from": "B0210431_809BFD6B0",
+      "to": "B01198_80FE5ABE0",
+      "usd": 7395.9,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 23:53:00",
+      "from": "B0210431_809BFD6B0",
+      "to": "B001241_805B0A6A0",
+      "usd": 3843.49,
+      "channel": "ach"
+     }
+    ]
+   }
+  ],
+  "RELAY": [
+   {
+    "id": "RL-42DD205D28",
+    "hub": "B001_800059C00",
+    "nri_model": 1.0,
+    "metrics": {
+     "n_links": 8,
+     "n_sources": 1,
+     "n_destinations": 4,
+     "hold_hours_median": 1.0083333333333333,
+     "hold_hours_min": 0.06666666666666667,
+     "amount_ratio_median": 0.1304415208451051,
+     "usd_in": 6742.83,
+     "usd_out": 22540.7,
+     "repeated_source_destination_pairs": 3
+    },
+    "n_laundering_tx_validation_only": 1,
+    "dominant_pattern": "STACK",
+    "roles": {
+     "B010_80018E990": "intermediary",
+     "B010_80040A220": "destination",
+     "B001_800059C00": "intermediary",
+     "B001_8000EDBB0": "destination",
+     "B00908_8006E4A40": "destination"
+    },
+    "transactions": [
+     {
+      "time": "2022-09-08 13:14:00",
+      "from": "B010_80018E990",
+      "to": "B001_800059C00",
+      "usd": 6742.83,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 13:18:00",
+      "from": "B001_800059C00",
+      "to": "B001_8000EDBB0",
+      "usd": 1227.3,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 13:20:00",
+      "from": "B001_800059C00",
+      "to": "B001_8000EDBB0",
+      "usd": 531.79,
+      "channel": "cash"
+     },
+     {
+      "time": "2022-09-08 13:20:00",
+      "from": "B001_800059C00",
+      "to": "B001_8000EDBB0",
+      "usd": 27.28,
+      "channel": "wire"
+     },
+     {
+      "time": "2022-09-08 14:07:00",
+      "from": "B001_800059C00",
+      "to": "B010_80018E990",
+      "usd": 35.51,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 14:22:00",
+      "from": "B001_800059C00",
+      "to": "B010_80018E990",
+      "usd": 1518.21,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 19:24:00",
+      "from": "B001_800059C00",
+      "to": "B010_80040A220",
+      "usd": 7512.43,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 19:25:00",
+      "from": "B001_800059C00",
+      "to": "B010_80040A220",
+      "usd": 11459.48,
+      "channel": "credit card"
+     },
+     {
+      "time": "2022-09-09 00:34:00",
+      "from": "B001_800059C00",
+      "to": "B00908_8006E4A40",
+      "usd": 228.7,
+      "channel": "cheque"
+     }
+    ]
+   },
+   {
+    "id": "RL-3ACEEACECC",
+    "hub": "B012_800063D30",
+    "nri_model": 1.0,
+    "metrics": {
+     "n_links": 4,
+     "n_sources": 1,
+     "n_destinations": 3,
+     "hold_hours_median": 4.666666666666666,
+     "hold_hours_min": 0.8333333333333334,
+     "amount_ratio_median": 0.32531869737051355,
+     "usd_in": 5968.350115688649,
+     "usd_out": 10737.801710477526,
+     "repeated_source_destination_pairs": 1
+    },
+    "n_laundering_tx_validation_only": 2,
+    "dominant_pattern": "CYCLE",
+    "roles": {
+     "B012_800063D30": "intermediary",
+     "B013057_8019E0CE0": "destination",
+     "B010_8003EBFF0": "source",
+     "B01502_80063B6D0": "destination",
+     "B020_80020B840": "destination"
+    },
+    "transactions": [
+     {
+      "time": "2022-09-08 13:41:00",
+      "from": "B010_8003EBFF0",
+      "to": "B012_800063D30",
+      "usd": 5968.35,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 14:31:00",
+      "from": "B012_800063D30",
+      "to": "B013057_8019E0CE0",
+      "usd": 3502.17,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 18:11:00",
+      "from": "B012_800063D30",
+      "to": "B01502_80063B6D0",
+      "usd": 6569.66,
+      "channel": "ach"
+     },
+     {
+      "time": "2022-09-08 18:31:00",
+      "from": "B012_800063D30",
+      "to": "B020_80020B840",
+      "usd": 381.06,
+      "channel": "cheque"
+     },
+     {
+      "time": "2022-09-08 18:49:00",
+      "from": "B012_800063D30",
+      "to": "B020_80020B840",
+      "usd": 284.91,
+      "channel": "cash"
+     }
+    ]
+   }
+  ]
+ }
+}
