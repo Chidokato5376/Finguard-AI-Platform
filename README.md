@@ -1,117 +1,203 @@
-# FinGuard AI — Transaction Risk Management Platform
+# FinGuard AI — Intelligent Transaction Risk Management
 
-> **Nền tảng Quản trị Rủi ro Giao dịch dựa trên Biểu diễn Rủi ro Động (DRRE), Explainable AI và Tối ưu hóa Lượng tử cho Ngân hàng số**
+> **Nền tảng phát hiện và quản lý rủi ro rửa tiền cho ngân hàng số: mô hình học máy trên dữ liệu giao dịch, giải thích bằng SHAP, phân tích mạng lưới, quy trình nghiệp vụ phòng, chống rửa tiền (PCRT) và tối ưu phân bổ nguồn lực điều tra (QUBO / QAOA).**
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.4-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.2-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Qiskit](https://img.shields.io/badge/Qiskit-1.x-6929C4?style=flat-square&logo=qiskit&logoColor=white)](https://qiskit.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://finguard-ai-platform.streamlit.app/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.65-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white)](Finguard/tests)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Research%20Prototype-orange?style=flat-square)]()
 
-> Submission — **AI-Quantum Challenge 2026**
-> Tác giả: Phạm Tiến Dũng — Khoa Toán Kinh tế, Đại học Kinh tế Quốc dân (NEU)
+**AI-Quantum Challenge 2026** · Đội **CMET** (mã đội AQ2026-111) · Khoa Toán Kinh tế, Đại học Kinh tế Quốc dân · Trưởng nhóm: Phạm Tiến Dũng
 
-**🔗 Live Demo:** [finguard-ai-platform.streamlit.app](https://finguard-ai-platform.streamlit.app/)
+**🔗 Live demo:** [finguard-ai-platform.streamlit.app](https://finguard-ai-platform.streamlit.app/)
 
 ---
 
-## Nội dung repository
+## Mục lục
 
-| Đường dẫn | Mô tả |
+1. [FinGuard AI làm gì](#1-finguard-ai-làm-gì)
+2. [Kết quả chính](#2-kết-quả-chính)
+3. [Kiến trúc hệ thống](#3-kiến-trúc-hệ-thống)
+4. [Ứng dụng web](#4-ứng-dụng-web)
+5. [Dữ liệu](#5-dữ-liệu)
+6. [Cài đặt & chạy](#6-cài-đặt--chạy)
+7. [Cấu trúc repository](#7-cấu-trúc-repository)
+8. [Lộ trình FinGuard AI 2.0](#8-lộ-trình-finguard-ai-20)
+9. [Giới hạn & nguyên tắc sử dụng](#9-giới-hạn--nguyên-tắc-sử-dụng)
+
+---
+
+## 1. FinGuard AI làm gì
+
+FinGuard AI chấm điểm **100% giao dịch**, chọn ra số ít giao dịch đáng ngờ nhất cho cán bộ PCRT, **giải thích vì sao** từng giao dịch bị cảnh báo, chỉ ra **mạng lưới tài khoản** liên quan, và đưa cảnh báo vào **hồ sơ vụ việc** theo đúng quy trình nghiệp vụ của ngân hàng — tới bước dự thảo báo cáo giao dịch đáng ngờ (STR) để lãnh đạo phê duyệt.
+
+| Thành phần | Vai trò |
 |---|---|
-| [**`Finguard/`**](Finguard/) | **Dự án chính** — kiến trúc DRRE đầy đủ, QAPE/QAOA, nhánh lượng tử, training, bộ test. → [README chi tiết](Finguard/README.md) |
-| [**`Finguard-Demo/`**](Finguard-Demo/) | **Bản demo công khai** — dashboard Streamlit chạy ở chế độ Heuristic, kèm sẵn dữ liệu mô phỏng. → [README chi tiết](Finguard-Demo/README.md) |
-| `requirements.txt` · `.streamlit/` | Cấu hình triển khai của bản demo (Streamlit Cloud yêu cầu đặt ở gốc repository) |
-| `LICENSE` | Giấy phép MIT |
+| **GBDT 28 đặc trưng** | Bộ chấm điểm chính: 18 đặc trưng hành vi + 10 đặc trưng theo kịch bản rửa tiền (chuỗi trung gian, liên ngân hàng / đổi tiền, vòng tròn) |
+| **DRRE R7** (Dynamic Risk Representation Engine) | Mô hình học sâu: bộ nhớ hành vi (GRU, K-slot) + đồ thị giao dịch chỉ dùng quá khứ (BiEdge 3 lớp); trộn 5% theo thứ hạng |
+| **SHAP** | Giải thích từng giao dịch và toàn cục (TreeExplainer trên GBDT) |
+| **Phân tích mạng lưới** | Cụm tài khoản nối bởi giao dịch bị cảnh báo, đường đi của tiền |
+| **Nghiệp vụ PCRT** | 4 luồng tiếp nhận, hồ sơ vụ việc, phân quyền theo vai trò, nguyên tắc 4 mắt, nhật ký kiểm toán, dự thảo STR |
+| **QAPE** | Chọn cảnh báo cho ca trực dưới ràng buộc thời gian: Greedy, ILP chính xác, QUBO (ủ mô phỏng), QAOA (thử nghiệm) |
 
-### Khác biệt giữa hai thư mục
+FinGuard AI **hỗ trợ** cán bộ; quyết định cuối cùng (chặn, lập và gửi STR) luôn do con người đưa ra.
 
-| | `Finguard/` (chính) | `Finguard-Demo/` (demo) |
+## 2. Kết quả chính
+
+Đo trên **tập kiểm định (validation) IBM AMLWorld HI-Medium**: 4.603.545 giao dịch trong vũ trụ chấm điểm, 5.489 giao dịch rửa tiền (tỷ lệ nền 0,12%). Tập test chưa được dùng.
+
+| Mô hình | AUPRC | ROC-AUC | Bắt đúng trong 500 / 1.000 / 2.000 cảnh báo đầu |
+|---|---|---|---|
+| **GBDT 28 đặc trưng** | **0,594** | 0,988 | 485 / 982 / 1.914 |
+| GBDT 20 đặc trưng gốc | 0,516 | 0,986 | 480 / 967 / 1.859 |
+| DRRE R7 | 0,422 | 0,981 | 435 / 809 / 1.423 |
+| Random Forest 28 | 0,419 | 0,983 | 495 / 950 / 1.545 |
+| Logistic Regression 28 | 0,058 | 0,975 | 25 / 45 / 82 |
+| Ngẫu nhiên | 0,001 | 0,502 | 0 / 0 / 2 |
+
+- **Mức 🔴 Chặn ngay** (0,077% giao dịch): 79,5% là rửa tiền thật, bắt 51% số vụ. **Mức 🟡 Cần xác minh** (0,319%): bắt 70% số vụ.
+- **Đặc trưng theo kịch bản**: +0,079 AUPRC trên HI-Medium (KTC 95% [0,067; 0,088]); trên bộ ít rửa tiền LI-Small, AUPRC tăng từ 0,070 lên 0,165.
+- **DRRE bổ sung cho GBDT**: trộn thứ hạng 95/5 tăng +0,018 AUPRC (KTC 95% [0,010; 0,027]), trọng số chọn trên nửa đầu val, đo trên nửa sau.
+- **Phân bổ ca trực (QAPE)**, 20 cảnh báo / 2,5 giờ: ILP xử lý được 5 vụ thật so với 2 vụ khi làm theo thứ tự đến.
+- **Tốc độ**: GBDT ~150.000 giao dịch/giây trên CPU; 5.000 giao dịch kèm DRRE và SHAP trong ~17 giây.
+
+> **Lưu ý kiểm định (Phase 1–2 FA 2.0):** các con số trên là trên tập validation, đã được dùng để chọn cấu hình, một seed. Kiểm toán Phase 2 phát hiện 14 đặc trưng gốc phụ thuộc thứ tự ghi file của các giao dịch **cùng phút** trong AMLWorld; bản tính lại nghiêm ngặt (không phụ thuộc thứ tự) cho AUPRC thấp hơn — báo cáo Phase 2 sẽ công bố đầy đủ khi hoàn tất. Đánh giá độc lập trên tập test sẽ chạy **một lần** ở Phase 8.
+
+## 3. Kiến trúc hệ thống
+
+```
+Giao dịch ─► Kiểm tra dữ liệu ─► Đặc trưng (chỉ dùng quá khứ) ─► GBDT 28 (95%) ┐
+                                                              └► DRRE R7 (5%)  ├─► Điểm hệ thống ─► Hiệu chỉnh xác suất
+                                                                               ┘        │
+                                       ┌────────────────────────────────────────────────┘
+                                       ▼
+                     Mức 🔴 / 🟡 / 🟢 ─► Giải thích SHAP ─► Mạng lưới & đường đi của tiền
+                                       │
+                                       ▼
+        Hồ sơ vụ việc (4 luồng) ─► Điều tra ─► Kết luận ─► Phê duyệt 4 mắt ─► Dự thảo STR ─► Lưu trữ / học lại
+                                       ▲
+                             QAPE phân bổ ca trực (Greedy / ILP / QUBO / QAOA)
+```
+
+- **Đặc trưng nhân quả**: mọi cửa sổ có dạng `[t − W, t)`, bỏ cả giao dịch cùng phút; có kiểm thử "thêm dữ liệu tương lai không đổi giá trị cũ".
+- **DRRE v2**: đồ thị quá khứ 24 giờ, khối 2.048 giao dịch, BiEdge 3 lớp, fanout 10, nối trạng thái hành vi qua các epoch; hàm mất mát `L_pred + 0,5·L_contrast + 0,3·L_BCE`.
+- **Thang điểm**: phân vị trên toàn tập validation → trộn thứ hạng → hồi quy đẳng trương (isotonic) ra xác suất ước tính.
+
+## 4. Ứng dụng web
+
+Streamlit, giao diện Dark Navy / Cyan, 11 trang trong 3 nhóm; chạy thật trên **233.762 giao dịch** của val HI-Medium (09:00–12:00 ngày 13/09/2022, 376 vụ rửa tiền) bằng các mô hình đã huấn luyện — không huấn luyện lại, không dữ liệu giả lập kết quả.
+
+| Nhóm | Trang | Nội dung |
 |---|---|---|
-| Bộ chấm điểm | Heuristic **+ DRRE** (học sâu) | Heuristic Scorer |
-| Dependencies | Đầy đủ: PyTorch, PyTorch Geometric, Qiskit | 8 gói nhẹ (không torch/qiskit) |
-| Nhánh lượng tử (QAOA/VQC) | Có, kèm benchmark | Không (quá nặng cho hạ tầng miễn phí) |
-| Huấn luyện mô hình | Có (`src/drre/train.py`) | Không |
-| Dữ liệu kèm sẵn | Không (tải riêng, xem README) | `synthetic_vn` đã tiền xử lý |
+| **Giám sát** | Overview Dashboard | Chỉ số tổng quan, phân bố mức rủi ro |
+| | Alert Center | Hàng đợi cảnh báo 🔴/🟡, lọc, trạng thái điều tra, **mở hồ sơ Luồng 3** từ cảnh báo |
+| | Transaction Analysis | Tải tệp giao dịch, kiểm tra đầu vào, chấm GBDT + DRRE trực tiếp, SHAP từng dòng |
+| **Nghiệp vụ PCRT** | Quy trình nghiệp vụ | Bản đồ 4 luồng, số hồ sơ ở từng bước, ma trận phân quyền |
+| | Tiếp nhận hồ sơ | Biểu mẫu theo luồng, tra cứu nhanh tài khoản trên dữ liệu đã chấm điểm |
+| | Hồ sơ vụ việc | Tiến trình, bằng chứng (giao dịch, mạng lưới, SHAP), dự thảo STR, nhật ký; thao tác theo vai trò |
+| **Phân tích & mô hình** | Fraud Network Intelligence | 151 cụm tài khoản đáng ngờ, khám phá mạng lưới, lịch sử tài khoản |
+| | Explainable AI | SHAP toàn cục và từng giao dịch, đường đi của tiền |
+| | Model Insights | Bảng xếp hạng, đường học R2→R7, ma trận nhầm lẫn, kết quả theo kiểu rửa tiền |
+| | Quantum Optimization | Công thức QUBO, so sánh FIFO / Greedy / ILP / SA / QAOA |
+| | Data & Checkpoints | Tải checkpoint R2–R7, GBDT, dữ liệu mẫu, lệnh tái lập |
 
----
+**Bốn luồng nghiệp vụ PCRT** cùng đổ về một hồ sơ vụ việc:
 
-## Tổng quan
-
-FinGuard AI giải quyết bốn hạn chế của các hệ thống chống gian lận hiện hành: thiếu khả năng thích nghi với thủ đoạn mới, bỏ sót ngữ cảnh hành vi và quan hệ mạng lưới, thiếu tính minh bạch, và áp một ngưỡng rủi ro chung cho mọi khách hàng.
-
-Dự án định vị lại bài toán: **rủi ro không phải một nhãn tĩnh gán một lần, mà là một trạng thái embedding cập nhật liên tục** theo lịch sử hành vi và quan hệ mạng lưới của từng khách hàng.
-
-### Ba đóng góp kỹ thuật
-
-| # | Thành phần | Vai trò |
+| Luồng | Khởi phát | Chuỗi xử lý |
 |---|---|---|
-| 1 | **DRRE** (Dynamic Risk Representation Engine) | Hợp nhất Behavior Memory (GRU + K-slot), Context-aware Attention, Graph Encoder (GraphSAGE/GAT) và Adaptive Fusion thành một Risk Embedding động |
-| 2 | **QAPE** (Quantum Alert Prioritization Engine) | Hình thức hóa bài toán phân bổ nguồn lực xử lý cảnh báo thành QUBO, giải bằng QAOA — đặt lượng tử vào đúng lớp bài toán tối ưu tổ hợp |
-| 3 | **Explainable AI nội sinh** | Giải thích sinh trực tiếp từ trọng số attention (α) và gate (β) của kiến trúc |
+| 1 · Báo cáo nội bộ | Chi nhánh / Phòng giao dịch phát hiện tại quầy | Bộ phận PCRT tiếp nhận & phân công → điều tra → kết luận STR → lãnh đạo duyệt → gửi NHNN |
+| 2 · Yêu cầu từ cơ quan nhà nước | NHNN, Bộ Công an, Viện kiểm sát, Tòa án, cơ quan thuế… | Tiếp nhận văn bản → phân công → rà soát → lập kết quả → duyệt → phản hồi đúng hạn |
+| 3 · Giám sát tự động | Engine chấm điểm (mô hình / quy tắc) | Phân bổ hàng đợi (QAPE) → cán bộ đánh giá → điều tra / đóng báo động giả → STR → duyệt → NHNN |
+| 4 · Rà soát định kỳ | Danh sách khách hàng rủi ro cao | Rà soát tăng cường (EDD) → đề xuất xếp hạng / biện pháp → duyệt → cập nhật hồ sơ rủi ro |
 
-Triết lý xuyên suốt: FinGuard AI là một **AI Risk Officer** hỗ trợ ra quyết định, **không thay thế** con người ở khâu quyết định cuối cùng — yêu cầu bắt buộc về compliance trong ngành ngân hàng.
+Vai trò demo: Chi nhánh / PGD, Cán bộ PCRT, Lãnh đạo PCRT. Người kết luận không được tự phê duyệt; AI không có đường nào tự kết luận hay tự gửi báo cáo. Bước "gửi NHNN / phản hồi cơ quan" là **mô phỏng**; hồ sơ lưu theo phiên làm việc.
 
----
+## 5. Dữ liệu
 
-## Bắt đầu nhanh
+[IBM Transactions for Anti-Money Laundering (AMLWorld)](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) — dữ liệu giao dịch ngân hàng **mô phỏng**, có nhãn rửa tiền cấp giao dịch và nhóm giao dịch theo 8 kiểu rửa tiền (FAN-IN, FAN-OUT, GATHER-SCATTER, SCATTER-GATHER, STACK, CYCLE, BIPARTITE, RANDOM).
 
-### Chạy bản demo (nhanh nhất — dữ liệu đã kèm sẵn)
+| Bộ | Giao dịch | Rửa tiền | Dùng cho |
+|---|---|---|---|
+| HI-Medium | 31.898.238 | 35.230 | Mô hình chính, bảng xếp hạng, web |
+| HI-Small | 5.078.345 | 5.177 | Phát triển, chọn đặc trưng (R1), DRRE R2–R5 |
+| LI-Small | 6.924.049 | 3.565 | Kiểm tra độ bền khi rất ít rửa tiền |
+
+Chia theo thời gian 70 / 15 / 15; các ngày cuối file (bộ sinh dữ liệu đã tắt giao dịch hợp lệ) được tách riêng. Hai hình thức Wire và Reinvestment không có nhãn dương nào nên nằm ngoài vũ trụ chấm điểm. CSV gốc không nằm trong repository (tải từ Kaggle); web dùng gói đã dựng sẵn `Finguard/prototype/bundle/` (~35 MB).
+
+## 6. Cài đặt & chạy
+
+**Chạy web (chỉ cần gói prototype):**
 
 ```bash
 git clone https://github.com/Chidokato5376/FinGuard-AI-Platform.git
-```
-```bash
 cd FinGuard-AI-Platform
-```
-```bash
-pip install -r requirements.txt
-```
-```bash
-streamlit run Finguard-Demo/src/dashboard/app.py
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r Finguard/prototype/requirements.txt
+streamlit run Finguard/prototype/app.py
 ```
 
-### Chạy dự án chính (đầy đủ DRRE + lượng tử)
+**Môi trường nghiên cứu đầy đủ** (huấn luyện, kiểm thử, lượng tử): `pip install -r Finguard/requirements.txt` (Python 3.10; ghim `numpy<2` vì torch 2.2).
 
-```bash
-cd FinGuard-AI-Platform/Finguard
-```
-```bash
-pip install -r requirements.txt
-```
-```bash
-python -m src.data.synthetic_generator --output data/raw/synthetic_vn.csv
-```
-```bash
-python -m src.data.preprocessing --source synthetic_vn --raw-path data/raw/synthetic_vn.csv --output data/processed
-```
-```bash
-streamlit run src/dashboard/app.py
-```
-
-> 📖 Hướng dẫn đầy đủ — chuẩn bị dữ liệu PaySim / IEEE-CIS, huấn luyện DRRE, benchmark QAPE, và **cảnh báo quan trọng về phiên bản thư viện lượng tử** — xem [`Finguard/README.md`](Finguard/README.md).
-
----
-
-## Triển khai bản demo (Streamlit Community Cloud)
-
-| Thiết lập | Giá trị |
+| Việc | Lệnh (chạy trong `Finguard/`) |
 |---|---|
-| Repository | `Chidokato5376/FinGuard-AI-Platform` |
-| Branch | `main` |
-| **Main file path** | **`Finguard-Demo/src/dashboard/app.py`** |
-| Dependencies | `requirements.txt` (ở gốc repository) |
-| Secrets / biến môi trường | Không cần |
+| Kiểm thử | `python -m pytest tests -q` |
+| Tiền xử lý AMLWorld | `python -m src.data.preprocessing --source amlworld --raw-path <CSV> --output data/processed_hi_medium` |
+| Đặc trưng kịch bản | `python -X utf8 scripts/build_scenarios.py --processed-dir data/processed_hi_medium --raw-csv <CSV>` |
+| Bảng xếp hạng | `python -X utf8 scripts/leaderboard.py --processed-dir data/processed_hi_medium --drre R7=models/drre_r7_hi_medium.pt` |
+| Dựng lại gói web | `python -X utf8 scripts/build_prototype_bundle.py` |
+
+**Triển khai Streamlit Community Cloud:** Main file `Finguard/prototype/app.py`, Python 3.12; `requirements.txt` cạnh file chạy được ưu tiên (torch bản CPU cho Linux); `.streamlit/config.toml` ở gốc repository.
+
+## 7. Cấu trúc repository
+
+```
+FinGuard-AI-Platform/
+├── Finguard/                       # Dự án chính
+│   ├── prototype/                  # Web đang triển khai: app.py, core.py, inference.py, cases.py, ui.py, views/, bundle/
+│   ├── src/
+│   │   ├── data/                   # loader, tiền xử lý, đặc trưng, scenarios/ (12 mô-đun đặc trưng theo kịch bản)
+│   │   ├── drre/                   # DRRE v1/v2, đồ thị quá khứ, huấn luyện
+│   │   ├── evaluation/             # chỉ số, chấm điểm nối trạng thái
+│   │   ├── explainability/         # SHAP, giải thích α/β
+│   │   ├── qape/                   # QUBO, Greedy, ILP, SA, QAOA
+│   │   └── quantum/                # quantum kernel, VQC (thử nghiệm)
+│   ├── scripts/                    # bảng xếp hạng, R1–R7, dựng gói web
+│   ├── tests/                      # pytest
+│   ├── config/                     # config.yaml
+│   ├── reports/                    # kết quả R0–R7, kiểm toán Phase 1 (FA 2.0)
+│   └── docs/                       # kiến trúc, lộ trình, rà soát
+├── Finguard-Demo/                  # Bản demo vòng 1 (heuristic, dữ liệu tổng hợp) — lưu trữ
+├── .streamlit/config.toml          # chủ đề giao diện cho Streamlit Cloud
+└── LICENSE
+```
+
+## 8. Lộ trình FinGuard AI 2.0
+
+| Phase | Nội dung | Trạng thái |
+|---|---|---|
+| 1 · Kiểm toán dự án & dữ liệu | Repo, dữ liệu, mô hình, 28 đặc trưng, nhãn & kiểu hình, đánh giá — [`reports/phase_01_audit/`](Finguard/reports/phase_01_audit/) | ✅ Xong |
+| 2 · Data & Feature Engineering | Kiểm tra dữ liệu tự động, 21 đặc trưng Rapid Fund Dispersion (FAN-IN, FAN-OUT, chuyển tiếp, trung gian), sửa rò rỉ thứ tự cùng phút | 🔄 Đang làm |
+| 3 · Detection Engine | Benchmark M0–M4, ablation, đánh giá theo kiểu hình | ⏳ |
+| 4 · Rapid Fund Dispersion Engine | Đồ thị có hướng theo thời gian, phát hiện FAN-IN / FAN-OUT / chuỗi trung gian, mạng con có mã ổn định | ⏳ |
+| 5 · Investigation Workspace | Dòng thời gian, truy vết dòng tiền, tóm tắt bằng chứng | ⏳ (đã có một phần) |
+| 6 · Case Management & Human-in-the-loop | Cơ sở dữ liệu hồ sơ, máy trạng thái, RBAC, nhật ký kiểm toán | ⏳ (đã có một phần) |
+| 7 · STR Reporting & QAPE theo hồ sơ | Xuất DOCX/PDF, phiên bản, phân bổ hồ sơ cho cán bộ | ⏳ |
+| 8 · Kiểm định cuối | Tập test một lần, nhiều seed, kịch bản demo đầu-cuối | ⏳ |
+
+## 9. Giới hạn & nguyên tắc sử dụng
+
+- **Dữ liệu mô phỏng**: AMLWorld do IBM sinh ra; một số đặc tính (ACH chiếm ~87% nhãn dương, thứ tự giao dịch cùng phút, các ngày cuối file) là của bộ sinh, không suy rộng thành thực tế ngân hàng.
+- **Chưa kiểm định độc lập**: mọi kết quả là trên tập validation; tập test được giữ cho một lần đánh giá cuối.
+- **Không có số dư tài khoản** → các chỉ báo chuyển tiếp là tổng hợp tiền vào / ra, không khẳng định "đồng tiền vào chính là đồng tiền ra".
+- **Không phải bằng chứng pháp lý**: điểm rủi ro, SHAP và cụm mạng lưới là căn cứ hỗ trợ điều tra, không phải kết luận rửa tiền.
+- **Thời hạn xử lý** trong quy trình là tham số cấu hình nội bộ; khi triển khai cần đối chiếu Luật Phòng, chống rửa tiền số 14/2022/QH15 (văn bản hợp nhất mới nhất) và văn bản hướng dẫn hiện hành.
+- **QAOA** mới khả thi ở quy mô nhỏ (≈ 16 qubit) và chưa có lợi thế thực tế so với ILP — được trình bày như hướng thử nghiệm.
+- FinGuard AI là **research prototype**, chưa sẵn sàng triển khai tại ngân hàng thật.
 
 ---
 
-## Ghi chú về dữ liệu
-
-Dashboard demo dùng dữ liệu **tổng hợp** (`synthetic_vn`), hiệu chỉnh theo thống kê công khai của NHNN/Napas — **không phải giao dịch ngân hàng thật, không chứa dữ liệu khách hàng**. Dự án chính dùng thêm PaySim và IEEE-CIS (dữ liệu công khai trên Kaggle, không phân phối lại qua repository này).
-
-Lý do không dùng dữ liệu thật của Việt Nam: theo **Nghị định 13/2023/NĐ-CP** về bảo vệ dữ liệu cá nhân và quy định bảo mật thông tin khách hàng ngành ngân hàng, Việt Nam chưa có bộ dữ liệu giao dịch gian lận công khai ở cấp bản ghi. Chi tiết về nguồn, cách hiệu chỉnh và các giả định: xem [`Finguard/README.md` §4](Finguard/README.md).
-
----
-
-*Đại học Kinh tế Quốc dân, Hà Nội*
+Giấy phép [MIT](LICENSE).
