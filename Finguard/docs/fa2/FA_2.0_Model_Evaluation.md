@@ -150,7 +150,7 @@ Xem `FA_2.0_Limitations.md` §3 và `reports/phase_08_validation/robustness_simu
    - Ở mức vụ, M2s phát hiện **94,9%** số vụ có kiểu hình.
 2. **Đặc trưng mạng lưới FA 2.0 có giá trị thật:** +0,030 AUPRC test so với M0s, KTC dương.
 3. **Mô hình web M0** cao hơn trên AMLWorld nhờ thứ tự dòng cùng phút — thứ không tồn tại khi chạy thời gian thực. Với vụ hoàn toàn mới, M0 kém hơn M2s.
-   - **Khuyến nghị:** chuyển web sang M2s ở bản tích hợp tiếp theo (cần dựng lại gói web và SHAP 42 cột). Phase 8 **chưa** đổi mô hình web.
+   - **Đã làm:** web chuyển sang M2s ngày 29/11/2026, sau khi Phase 8 hoàn tất (`scripts/build_prototype_bundle.py`, `build_network_bundle.py`).
 4. **Điểm yếu còn lại:**
    - UNSPECIFIED (recall 27%);
    - ngưỡng lệch theo thời gian (recall 🟡 70% → 64,5%);

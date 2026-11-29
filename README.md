@@ -37,8 +37,8 @@ FinGuard AI chấm điểm **100% giao dịch**, chọn ra số ít giao dịch 
 
 | Thành phần | Vai trò |
 |---|---|
-| **GBDT 28 đặc trưng** | Bộ chấm điểm chính: 18 đặc trưng hành vi + 10 đặc trưng theo kịch bản rửa tiền (chuỗi trung gian, liên ngân hàng / đổi tiền, vòng tròn) |
-| **DRRE R7** (Dynamic Risk Representation Engine) | Mô hình học sâu: bộ nhớ hành vi (GRU, K-slot) + đồ thị giao dịch chỉ dùng quá khứ (BiEdge 3 lớp); trộn 5% theo thứ hạng |
+| **GBDT M2s** (42 đặc trưng) | Bộ chấm điểm của web: 18 đặc trưng hành vi (bản không phụ thuộc thứ tự dòng cùng phút) + 10 đặc trưng kịch bản (chuỗi trung gian, liên ngân hàng / đổi tiền, vòng tròn) + 14 đặc trưng mạng lưới FAN-IN / FAN-OUT / trung gian |
+| **DRRE R7** (Dynamic Risk Representation Engine) | Mô hình học sâu nghiên cứu: bộ nhớ hành vi (GRU, K-slot) + đồ thị giao dịch chỉ dùng quá khứ (BiEdge 3 lớp). Không còn trong điểm của web |
 | **SHAP** | Giải thích từng giao dịch và toàn cục (TreeExplainer trên GBDT) |
 | **Phân tích mạng lưới** | Cụm tài khoản nối bởi giao dịch bị cảnh báo, đường đi của tiền |
 | **Nghiệp vụ PCRT** | 4 luồng tiếp nhận, hồ sơ vụ việc, phân quyền theo vai trò, nguyên tắc nhiều mắt, nhật ký kiểm toán, báo cáo STR có phiên bản (rà soát → phê duyệt, xuất DOCX / PDF / ZIP, nộp mô phỏng) |
@@ -48,7 +48,20 @@ FinGuard AI **hỗ trợ** cán bộ; quyết định cuối cùng (chặn, lậ
 
 ## 2. Kết quả chính
 
-Đo trên **tập kiểm định (validation) IBM AMLWorld HI-Medium**: 4.603.545 giao dịch trong vũ trụ chấm điểm, 5.489 giao dịch rửa tiền (tỷ lệ nền 0,12%). Tập test chưa được dùng.
+**Kiểm định độc lập trên tập test IBM AMLWorld HI-Medium** (chạy một lần theo giao thức đăng ký trước, 5 seed; 4.601.640 giao dịch, 4.580 rửa tiền):
+
+| Mô hình | AUPRC test | ROC-AUC | Precision@1000 | 🔴 Precision / Recall |
+|---|---|---|---|---|
+| **GBDT M2s (web)** | **0,523 ± 0,005** | 0,986 | 94,8% | 69,5% / 44,1% |
+| GBDT M0s (bỏ mạng lưới) | 0,493 ± 0,006 | 0,985 | 92,9% | 70,0% / 41,2% |
+| GBDT 18 cột gốc | 0,309 ± 0,010 | 0,983 | 70,4% | 43,2% / 27,4% |
+| GBDT 28 (M0, web cũ, có rò rỉ thứ tự) | 0,555 ± 0,014 | 0,986 | 97,7% | 84,6% / 43,4% |
+
+- M2s phát hiện **94,9%** số vụ có kiểu hình; với 71 vụ hoàn toàn mới, 91,5% so với 85,9% của M0.
+- Đặc trưng mạng lưới FA 2.0: +0,030 AUPRC test, KTC 95% [+0,020; +0,042].
+- Chi tiết: [`Finguard/docs/fa2/FA_2.0_Model_Evaluation.md`](Finguard/docs/fa2/FA_2.0_Model_Evaluation.md).
+
+**Kết quả nghiên cứu đợt 2** (validation HI-Medium: 4.603.545 giao dịch, 5.489 rửa tiền; dùng để chọn cấu hình, một seed; các mô hình 28 cột dưới đây có rò rỉ thứ tự dòng cùng phút):
 
 | Mô hình | AUPRC | ROC-AUC | Bắt đúng trong 500 / 1.000 / 2.000 cảnh báo đầu |
 |---|---|---|---|
@@ -59,25 +72,25 @@ FinGuard AI **hỗ trợ** cán bộ; quyết định cuối cùng (chặn, lậ
 | Logistic Regression 28 | 0,058 | 0,975 | 25 / 45 / 82 |
 | Ngẫu nhiên | 0,001 | 0,502 | 0 / 0 / 2 |
 
-- **Mức 🔴 Chặn ngay** (0,077% giao dịch): 79,5% là rửa tiền thật, bắt 51% số vụ. **Mức 🟡 Cần xác minh** (0,319%): bắt 70% số vụ.
+- **Ngưỡng của web cũ** — Mức 🔴 Chặn ngay (0,077% giao dịch): 79,5% là rửa tiền thật, bắt 51% số vụ. Mức 🟡 Cần xác minh (0,319%): bắt 70% số vụ. Ngưỡng hiện tại của M2s chọn trên val-chọn: xem bảng test ở trên.
 - **Đặc trưng theo kịch bản**: +0,079 AUPRC trên HI-Medium (KTC 95% [0,067; 0,088]); trên bộ ít rửa tiền LI-Small, AUPRC tăng từ 0,070 lên 0,165.
 - **DRRE bổ sung cho GBDT**: trộn thứ hạng 95/5 tăng +0,018 AUPRC (KTC 95% [0,010; 0,027]), trọng số chọn trên nửa đầu val, đo trên nửa sau.
 - **Phân bổ ca trực (QAPE)**, 20 cảnh báo / 2,5 giờ: ILP xử lý được 5 vụ thật so với 2 vụ khi làm theo thứ tự đến.
-- **Tốc độ**: GBDT ~150.000 giao dịch/giây trên CPU; 5.000 giao dịch kèm DRRE và SHAP trong ~17 giây.
+- **Tốc độ** (đo Phase 8, cắm sạc): GBDT M2s ~2 µs / giao dịch theo lô; phân tích mạng lưới 4,7 triệu giao dịch ~40 giây.
 
 > **Lưu ý kiểm định (Phase 1–2 FA 2.0):** các con số trên là trên tập validation, đã được dùng để chọn cấu hình, một seed. Kiểm toán Phase 2 phát hiện 14 đặc trưng gốc phụ thuộc thứ tự ghi file của các giao dịch **cùng phút** trong AMLWorld; bản tính lại nghiêm ngặt (không phụ thuộc thứ tự) cho AUPRC thấp hơn: trên nửa đầu val HI-Medium, 0,612 → 0,558; thêm 21 đặc trưng Rapid Fund Dispersion nâng lại lên 0,573. Chi tiết: [`Finguard/reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/). Phase 3 chọn cấu hình không rò rỉ **M2s**: AUPRC nửa sau val HI-Medium 0,537 so với 0,526 của bản không rò rỉ gốc (+0,011, KTC 95% [+0,003; +0,020]) — [`Finguard/reports/phase_03_detection/`](Finguard/reports/phase_03_detection/). **Kiểm định độc lập (Phase 8):** tập test HI-Medium (4,6 triệu giao dịch, 4.580 dương) chạy **một lần** theo giao thức đăng ký trước, 5 seed. Kết quả:
 > - **M2s:** AUPRC **0,523 ± 0,005**, ROC-AUC 0,986; 🔴 precision 69,5% / recall 44,1%; phát hiện 94,9% số vụ có kiểu hình.
 > - **M2s − M0s:** +0,030, KTC 95% [+0,020; +0,042].
-> - **Mô hình web M0:** 0,555 ± 0,014, cao hơn nhờ thứ tự dòng cùng phút; với 71 vụ hoàn toàn mới, M0 phát hiện 85,9% so với 91,5% của M2s.
+> - **Mô hình web cũ M0:** 0,555 ± 0,014, cao hơn nhờ thứ tự dòng cùng phút; với 71 vụ hoàn toàn mới, M0 phát hiện 85,9% so với 91,5% của M2s.
+> - **Web đã chuyển sang M2s** (29/11/2026).
 >
 > Chi tiết: [`Finguard/docs/fa2/FA_2.0_Model_Evaluation.md`](Finguard/docs/fa2/FA_2.0_Model_Evaluation.md).
 
 ## 3. Kiến trúc hệ thống
 
 ```
-Giao dịch ─► Kiểm tra dữ liệu ─► Đặc trưng (chỉ dùng quá khứ) ─► GBDT 28 (95%) ┐
-                                                              └► DRRE R7 (5%)  ├─► Điểm hệ thống ─► Hiệu chỉnh xác suất
-                                                                               ┘        │
+Giao dịch ─► Kiểm tra dữ liệu ─► Đặc trưng (chỉ dùng quá khứ) ─► GBDT M2s (42 cột) ─► Điểm hệ thống ─► Hiệu chỉnh xác suất
+                                                                                        │
                                        ┌────────────────────────────────────────────────┘
                                        ▼
                      Mức 🔴 / 🟡 / 🟢 ─► Giải thích SHAP ─► Mạng lưới & đường đi của tiền
@@ -100,7 +113,7 @@ Streamlit, giao diện Dark Navy / Cyan, 12 trang trong 3 nhóm; chạy thật t
 |---|---|---|
 | **Giám sát** | Overview Dashboard | Chỉ số tổng quan, phân bố mức rủi ro |
 | | Alert Center | Hàng đợi cảnh báo 🔴/🟡, lọc, trạng thái điều tra, **mở hồ sơ Luồng 3** từ cảnh báo |
-| | Transaction Analysis | Tải tệp giao dịch, kiểm tra đầu vào, chấm GBDT + DRRE trực tiếp, SHAP từng dòng |
+| | Transaction Analysis | Tải tệp giao dịch, kiểm tra đầu vào, chấm GBDT M2s trực tiếp, SHAP từng dòng |
 | **Nghiệp vụ PCRT** | Quy trình nghiệp vụ | Vòng đời 13 trạng thái, 4 nguồn, quy tắc chuyển trạng thái, ma trận phân quyền |
 | | Tiếp nhận hồ sơ | Biểu mẫu theo 4 nguồn, tra cứu nhanh tài khoản; chặn tạo trùng hồ sơ cho cùng cảnh báo |
 | | Hồ sơ vụ việc | Tiến trình, bằng chứng (giao dịch, mạng lưới, SHAP), quyết định & phê duyệt, báo cáo STR, nhật ký; chỉ hiện thao tác hợp lệ với vai trò; chuyển cán bộ, gộp, tách hồ sơ |

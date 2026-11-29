@@ -14,7 +14,7 @@ desc = {
     "R2": ("HI-Small", "DRRE v1 + 28 đặc trưng"), "R3": ("HI-Small", "+ tầng chấm điểm v2"),
     "R4": ("HI-Small", "+ đồ thị chỉ dùng quá khứ"), "R5": ("HI-Small", "+ đồ thị hai chiều có đặc trưng cạnh"),
     "R6": ("HI-Small", "R6b + học lại đầu chấm điểm"), "R6a": ("HI-Small", "R5 + học lại đầu chấm điểm"),
-    "R6b": ("HI-Small", "R5 + chống sụp embedding"), "R7": ("HI-Medium", "Cấu hình R5, 4 epoch — **mô hình nộp**"),
+    "R6b": ("HI-Small", "R5 + chống sụp embedding"), "R7": ("HI-Medium", "Cấu hình R5, 4 epoch (nghiên cứu, không còn trong điểm hệ thống)"),
 }
 rows = []
 for name, file in res["checkpoints"].items():
@@ -33,14 +33,16 @@ with c1:
     f = core.BUNDLE / "models" / res["checkpoints"][pick]
     st.download_button(f"Tải {f.name}", f.read_bytes(), f.name, "application/octet-stream",
                        icon=":material/download:")
-    g = core.GBDT_PATH
-    st.markdown("**GBDT 28 cột (HistGradientBoosting, scikit-learn 1.4.2)**")
-    st.download_button(f"Tải {g.name}", g.read_bytes(), g.name, "application/octet-stream",
-                       icon=":material/download:")
+    for g, label in ((core.GBDT_PATH, f"**{core.model_name()} — mô hình đang dùng (42 cột, scikit-learn 1.4.2)**"),
+                     (core.BUNDLE / "models/gbdt_28_hi_medium.joblib", "**GBDT 28 (M0) — mô hình web cũ, để so sánh**")):
+        if g.exists():
+            st.markdown(label)
+            st.download_button(f"Tải {g.name}", g.read_bytes(), g.name, "application/octet-stream",
+                               icon=":material/download:", key=f"dl_{g.name}")
 with c2:
     st.markdown("**Dữ liệu mẫu đã xử lý**")
     s = core.SAMPLE_PATH
-    st.caption(f"{core.fmt_num(len(core.sample()))} giao dịch val HI-Medium, 28 đặc trưng, nhãn, kiểu hình, "
+    st.caption(f"{core.fmt_num(len(core.sample()))} giao dịch val HI-Medium, 42 đặc trưng của M2s, nhãn, kiểu hình, "
                f"điểm của từng mô hình ({s.stat().st_size / 1e6:.1f} MB, Parquet).".replace(".", ",", 1))
     st.download_button(f"Tải {s.name}", s.read_bytes(), s.name, "application/octet-stream",
                        icon=":material/download:")

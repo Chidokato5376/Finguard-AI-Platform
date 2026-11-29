@@ -44,10 +44,10 @@
 
 | Mô hình | Cột | Ghi chú |
 |---|---|---|
-| **M0** (đang chạy trên web) | 28: 18 gốc + 10 kịch bản | HistGradientBoosting 200 vòng, `class_weight=balanced`, seed 42. **Có rò rỉ** thứ tự dòng cùng phút (Phase 2) |
-| **M2s** (được chọn ở Phase 3) | 42: 18 gốc strict + 10 kịch bản + 14 mạng lưới (FAN-IN 5, FAN-OUT 6, Intermediary 3) | Cùng siêu tham số; không có rò rỉ đã biết |
-| DRRE R7 | 28 cột (bản có rò rỉ) | Học sâu; trộn 5% trên web. Thử nghiệm, không đưa vào đánh giá test |
-| Hệ thống web | 95% phân vị GBDT M0 + 5% phân vị DRRE R7 | Hiệu chỉnh isotonic; 🔴 top 0,077%, 🟡 top 0,319% |
+| **M0** (web cũ, đến 29/11/2026) | 28: 18 gốc + 10 kịch bản | HistGradientBoosting 200 vòng, `class_weight=balanced`, seed 42. **Có rò rỉ** thứ tự dòng cùng phút (Phase 2) |
+| **M2s** (được chọn ở Phase 3, **đang chạy trên web**) | 42: 18 gốc strict + 10 kịch bản + 14 mạng lưới (FAN-IN 5, FAN-OUT 6, Intermediary 3) | Cùng siêu tham số; không có rò rỉ đã biết |
+| DRRE R7 | 28 cột (bản có rò rỉ) | Học sâu; nghiên cứu, không còn trong điểm web, không đưa vào đánh giá test |
+| Hệ thống web | Phân vị điểm GBDT M2s trên toàn val | Hiệu chỉnh isotonic; ngưỡng chọn trên val-chọn: 🔴 top 0,075%, 🟡 top 0,311% |
 
 ## 5. Lưu trữ
 

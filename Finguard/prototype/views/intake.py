@@ -124,7 +124,7 @@ with tabs[2]:  # INTERNAL_DETECTION
                        priority="Khẩn" if (g["level"] == "critical").any() else "Trung bình",
                        accounts=sorted(set(g["account_id"].astype(str)) | set(g["counterparty_id"].astype(str))),
                        tx_keys=[C.key_of(int(t)) for t in g["tx_id"]], alert_ids=ids, source_ref=ids[0],
-                       source_detail={"Nguồn": "Engine FinGuard (GBDT 28 + DRRE R7)", "Số cảnh báo": len(ids)})
+                       source_detail={"Nguồn": "Engine FinGuard (GBDT M2s)", "Số cảnh báo": len(ids)})
         except (C.PermissionDenied, C.WorkflowError) as exc:
             st.error(str(exc))
 

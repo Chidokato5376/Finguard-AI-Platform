@@ -10,13 +10,14 @@ import inference as inf
 import ui
 
 ui.header("Transaction Analysis", "Nhập một giao dịch hoặc tải tệp nhiều giao dịch → kiểm tra định dạng → chạy "
-          "mô hình đã huấn luyện (GBDT 28 + DRRE R7) → điểm rủi ro, mức cảnh báo, yếu tố SHAP.")
+          "mô hình đã huấn luyện (GBDT M2s, 42 đặc trưng) → điểm rủi ro, mức cảnh báo, yếu tố SHAP.")
 
 feats = core.features()
 with st.expander("Lược đồ đầu vào của mô hình (lấy từ checkpoint) và tệp mẫu", icon="📐"):
     st.markdown(
-        "Mô hình nhận **28 đặc trưng đã tiền xử lý** theo đúng pipeline huấn luyện (`src/data/preprocessing.py` + "
-        "`scripts/build_scenarios.py`): 18 đặc trưng hành vi tính từ lịch sử tài khoản + 3 mô-đun kịch bản. "
+        "Mô hình nhận **42 đặc trưng đã tiền xử lý** theo đúng pipeline huấn luyện (`src/data/preprocessing.py` + "
+        "`scripts/build_scenarios.py`): 18 đặc trưng hành vi (bản strict, không phụ thuộc thứ tự dòng cùng phút), "
+        "10 đặc trưng kịch bản và 14 đặc trưng mạng lưới FAN-IN / FAN-OUT / trung gian. "
         "Vì nhiều đặc trưng cần lịch sử giao dịch trước đó, ứng dụng nhận đầu vào ở dạng đặc trưng này "
         "(đúng như lúc train) chứ không tự suy ra từ một dòng giao dịch thô.")
     st.dataframe(inf.input_schema(), hide_index=True, use_container_width=True, height=300)
@@ -65,13 +66,11 @@ with tab_batch:
         st.dataframe(batch.head(10), hide_index=True, use_container_width=True)
 
         st.markdown("##### 3 · Chạy mô hình")
-        o = st.columns([1, 1, 2])
-        use_drre = o[0].toggle("DRRE R7 (đồ thị + bộ nhớ)", value=True,
-                               help="Cần lịch sử theo thời gian; ~800 giao dịch/giây trên CPU 8 nhân.")
-        explain = o[1].toggle("Giải thích SHAP", value=True)
+        o = st.columns([1, 3])
+        explain = o[0].toggle("Giải thích SHAP", value=True)
         if not rep["missing_columns"] and st.button("Run analysis", type="primary", icon="▶️"):
             with st.spinner("Đang chấm điểm bằng mô hình đã huấn luyện..."):
-                st.session_state["ta_result"] = inf.analyze(batch, use_drre=use_drre, explain=explain)
+                st.session_state["ta_result"] = inf.analyze(batch, explain=explain)
 
     if "ta_result" in st.session_state:
         scored, rep = st.session_state["ta_result"]
@@ -84,7 +83,7 @@ with tab_batch:
         r[1].metric("🔴 Chặn ngay", int(lv.get("critical", 0)))
         r[2].metric("🟡 Cần xác minh", int(lv.get("medium", 0)))
         r[3].metric("Thời gian mô hình", f"{sum(rep['timing'].values()):.1f} s")
-        r[4].metric("Tốc độ GBDT", f"{core.fmt_num(len(done) / max(rep['timing'].get('gbdt_28', 1e-9), 1e-9))} GD/s")
+        r[4].metric("Tốc độ GBDT", f"{core.fmt_num(len(done) / max(rep['timing'].get('gbdt', 1e-9), 1e-9))} GD/s")
         view = st.segmented_control("Hiển thị", ["Chỉ cảnh báo", "Tất cả", "Dòng lỗi"], default="Chỉ cảnh báo")
         show = table
         if view == "Chỉ cảnh báo":
@@ -101,15 +100,16 @@ with tab_batch:
                            icon="📄", type="primary")
         if "label" in done and done["label"].astype(bool).any():
             st.markdown("##### Đối chiếu với nhãn thật (có cột `label`)")
-            cols = {"Hệ thống (chạy trực tiếp)": "live_he_thong", "GBDT 28": "live_gbdt_28"}
-            if "live_R7" in done:
-                cols["DRRE R7 (bộ nhớ khởi động lạnh)"] = "live_R7"
+            cols = {"GBDT M2s (chạy trực tiếp)": "live_gbdt"}
             if "score_he_thong" in done:
-                cols["Hệ thống (điểm đã chấm với đủ lịch sử)"] = "score_he_thong"
+                cols["M2s (điểm trong gói, đủ lịch sử)"] = "score_he_thong"
+            if "score_gbdt_28" in done:
+                cols["M0 cũ — GBDT 28 (chỉ để so sánh)"] = "score_gbdt_28"
             st.dataframe(core.evaluate(done, cols).style.format(
                 {"AUPRC": "{:.4f}", "ROC-AUC": "{:.4f}", "Độ chính xác @100": "{:.0%}", "Recall @ top 1%": "{:.0%}"}),
                 hide_index=True, use_container_width=True)
-            st.caption("DRRE chạy trực tiếp bắt đầu với bộ nhớ hành vi trống nên thấp hơn điểm đã chấm với đủ lịch sử.")
+            st.caption("M0 là mô hình web cũ, có rò rỉ thứ tự dòng cùng phút (Phase 2) — chỉ hiện để so sánh. "
+                       "Trên tập test (Phase 8), M0 cao hơn M2s về AUPRC nhưng kém hơn với vụ hoàn toàn mới.")
 
 # --------------------------------------------------------------------------
 with tab_single:
@@ -123,10 +123,11 @@ with tab_single:
         f"{df.iloc[i]['amount']:,.2f} {df.iloc[i]['currency']} · {core.LEVELS[df.iloc[i]['level']][1]}"))
     row = df.iloc[int(pick)]
     groups = {
-        "Hành vi người gửi": [f for f in feats if f[:3] not in ("mc_", "cb_", "cy_")],
+        "Hành vi người gửi": [f for f in feats if f[:3] not in ("mc_", "cb_", "cy_", "rfi", "rfo", "rim")],
         "Chuỗi trung gian (mule)": [f for f in feats if f.startswith("mc_")],
         "Liên ngân hàng / ngoại tệ": [f for f in feats if f.startswith("cb_")],
         "Dòng tiền vòng tròn": [f for f in feats if f.startswith("cy_")],
+        "Mạng lưới FAN-IN / FAN-OUT / trung gian (FA 2.0)": [f for f in feats if f[:3] in ("rfi", "rfo", "rim")],
     }
     with st.form("single"):
         ids = st.columns(3)
@@ -149,13 +150,8 @@ with tab_single:
         else:
             changed = any(abs(values[f] - float(row[f])) > 1e-6 for f in feats)
             g = core.score_gbdt(checked)
-            pct_g = core.to_percentile(g, core.reference()["gbdt_28"])
-            if not changed:
-                system = core.system_score(pct_g, np.array([row["pct_R7"]]))
-                mode = "GBDT 28 + DRRE R7 (điểm DRRE chấm với đủ lịch sử của tài khoản)"
-            else:
-                system = pct_g
-                mode = "Chỉ GBDT 28 — DRRE cần chuỗi lịch sử thật của tài khoản, không chấm được giá trị chỉnh tay"
+            system = core.system_score(core.to_percentile(g, core.reference()["gbdt"]))
+            mode = "GBDT M2s" + (" (giá trị đã chỉnh tay)" if changed else "")
             level = core.level_of(system)[0]
             prob = float(core.probability(system)[0])
             base, sv = inf.shap_values(checked)

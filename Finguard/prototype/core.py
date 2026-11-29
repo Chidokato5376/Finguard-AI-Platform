@@ -3,12 +3,14 @@
 Các trang (prototype/views/*.py) chỉ lo hiển thị; mọi phép tính nằm ở đây để kiểm thử được
 mà không cần chạy Streamlit.
 
-Gói prototype/bundle/ được dựng bởi scripts/build_prototype_bundle.py từ kết quả đợt 2:
-  * data/hi_medium_val_window.parquet: 3 giờ liên tục của val HI-Medium (AMLWorld) kèm điểm
-    đã chấm với ĐỦ lịch sử (bộ nhớ hành vi + đồ thị quá khứ nối từ đầu train);
-  * models/: GBDT 28 cột (joblib) và mọi checkpoint DRRE R2–R7;
+Gói prototype/bundle/ được dựng bởi scripts/build_prototype_bundle.py:
+  * data/hi_medium_val_window.parquet: 3 giờ liên tục của val HI-Medium (AMLWorld) kèm điểm GBDT M2s đã
+    chấm với ĐỦ lịch sử đặc trưng (tính từ đầu train);
+  * models/: GBDT M2s (42 cột, mô hình của web từ FA 2.0 Phase 8) + mô hình cũ / nghiên cứu để tham khảo;
   * reference.npz: phân vị điểm trên toàn val để đưa lô mới về cùng thang;
-  * results.json: bảng xếp hạng, đường học, P2, ngưỡng cảnh báo.
+  * results.json: ngưỡng (chọn trên val-chọn), hiệu chỉnh, kết quả test Phase 8, bảng xếp hạng.
+
+Điểm hệ thống = phân vị điểm M2s. DRRE R7 không còn trong điểm (học trên cột có rò rỉ thứ tự — Phase 3 / 8).
 """
 
 from __future__ import annotations
@@ -28,10 +30,10 @@ sys.path.insert(0, str(ROOT))
 
 BUNDLE = HERE / "bundle"
 SAMPLE_PATH = BUNDLE / "data/hi_medium_val_window.parquet"
-GBDT_PATH = BUNDLE / "models/gbdt_28_hi_medium.joblib"
+GBDT_PATH = BUNDLE / "models/gbdt_m2s_hi_medium.joblib"
 DRRE_R7_PATH = BUNDLE / "models/drre_r7_hi_medium.pt"
 
-# Tên dễ hiểu của 28 đặc trưng (18 đặc trưng nền + 3 mô-đun kịch bản đã chốt ở R1).
+# Tên dễ hiểu của đặc trưng: 18 nền (bản strict tiền tố bs_), 10 kịch bản (R1), 14 mạng lưới FA 2.0 (Phase 2).
 FEATURE_LABELS = {
     "amount_norm": "Số tiền (đã chuẩn hóa)",
     "channel_encoded": "Kênh thanh toán",
@@ -61,7 +63,23 @@ FEATURE_LABELS = {
     "cy_reciprocity_7d": "[Vòng tròn] Có giao dịch ngược chiều trong 7 ngày",
     "cy_log_n_reverse_7d": "[Vòng tròn] Số giao dịch ngược chiều trong 7 ngày",
     "cy_log_min_since_reverse": "[Vòng tròn] Phút kể từ giao dịch ngược chiều",
+    "rfi_r_log_n_src_w": "[FAN-IN] Số nguồn khác nhau đổ tiền vào người nhận (7 ngày)",
+    "rfi_r_log_n_in_w": "[FAN-IN] Số lần người nhận đã nhận tiền (7 ngày)",
+    "rfi_r_log_in_usd_w": "[FAN-IN] Tổng tiền đổ vào người nhận (7 ngày)",
+    "rfi_r_src_diversity_w": "[FAN-IN] Độ đa dạng nguồn của người nhận",
+    "rfi_r_recent_share": "[FAN-IN] Tỷ lệ tiền vào dồn trong 24 giờ gần nhất",
+    "rfo_s_log_n_dst_w": "[FAN-OUT] Số đích khác nhau người gửi đã chuyển tới (7 ngày)",
+    "rfo_s_log_n_out_w": "[FAN-OUT] Số lần người gửi đã chuyển đi (7 ngày)",
+    "rfo_s_log_out_usd_w": "[FAN-OUT] Tổng tiền người gửi đã chuyển đi (7 ngày)",
+    "rfo_s_dst_diversity_w": "[FAN-OUT] Độ đa dạng đích của người gửi",
+    "rfo_s_log_amt_std_w": "[FAN-OUT] Độ đều số tiền các khoản chi (thấp = chia nhỏ đều)",
+    "rfo_s_recent_share": "[FAN-OUT] Tỷ lệ tiền ra dồn trong 24 giờ gần nhất",
+    "rim_r_is_forwarder_w": "[Trung gian] Người nhận vừa nhận vừa chuyển tiền (7 ngày)",
+    "rim_s_log_n_in_from_intermediary_w": "[Trung gian] Số khoản người gửi nhận qua ≥ 2 tầng",
+    "rim_s_chain_depth_w": "[Trung gian] Số tầng chuyển tiếp phía trước người gửi",
 }
+# 14 đặc trưng gốc bản strict (không phụ thuộc thứ tự dòng cùng phút) — cùng ý nghĩa với bản gốc.
+FEATURE_LABELS.update({f"bs_{k}": v for k, v in list(FEATURE_LABELS.items()) if not k.startswith(("mc_", "cb_", "cy_", "r"))})
 
 PATTERN_LABELS = {
     "FAN-OUT": "Tỏa ra (một tài khoản chia tiền cho nhiều nơi)",
@@ -135,9 +153,13 @@ def to_percentile(values: np.ndarray, quantiles: np.ndarray) -> np.ndarray:
     return np.searchsorted(quantiles, np.asarray(values, dtype=np.float64), side="right") / len(quantiles)
 
 
-def system_score(pct_gbdt: np.ndarray, pct_drre: np.ndarray) -> np.ndarray:
-    w = float(results()["w_drre"])
-    return (1 - w) * pct_gbdt + w * pct_drre
+def model_name() -> str:
+    return results().get("model", {}).get("name", "GBDT")
+
+
+def system_score(pct_gbdt: np.ndarray) -> np.ndarray:
+    """Điểm hệ thống = phân vị điểm GBDT M2s trên toàn val (0..1)."""
+    return np.asarray(pct_gbdt, dtype=np.float64)
 
 
 def level_of(system: np.ndarray) -> np.ndarray:
@@ -165,44 +187,15 @@ def score_gbdt(df: pd.DataFrame) -> np.ndarray:
     return gbdt_model().predict_proba(df[features()].to_numpy(np.float32))[:, 1]
 
 
-def score_drre_live(df: pd.DataFrame, checkpoint: str = str(DRRE_R7_PATH)) -> np.ndarray:
-    """Chấm DRRE thật trên `df` (đã sắp theo thời gian), bộ nhớ hành vi bắt đầu TRỐNG.
-
-    Khác với điểm trong gói (nối trạng thái từ đầu train), đây là "khởi động lạnh": tài khoản
-    chưa có lịch sử trong lô sẽ được chấm như tài khoản mới.
-    """
-    import torch
-
-    from src.drre.past_graph import make_buffer
-    from src.drre.train import BehaviorStateStore
-    from src.evaluation.stateful_scoring import required_capacity, score_split, stream_columns
-
-    model, engine = drre_model(checkpoint)
-    frame = df[stream_columns(model)].reset_index(drop=True)
-    store = BehaviorStateStore(model.behavior_memory.hidden_dim, model.behavior_memory.num_slots,
-                               capacity=required_capacity([frame]))
-    with torch.no_grad():
-        return score_split(model, engine, frame, store, window=32768, graph_buffer=make_buffer(model))
-
-
-def run_live(df: pd.DataFrame, use_drre: bool = True) -> tuple[pd.DataFrame, dict]:
-    """Chấm cả hệ thống trên một lô; trả về bảng điểm và thời gian chạy từng bước."""
+def run_live(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Chấm hệ thống (GBDT M2s) trên một lô; trả về bảng điểm và thời gian chạy."""
     df = df.sort_values("timestamp", kind="stable").reset_index(drop=True)
     ref = reference()
-    timing = {}
     t = time.perf_counter()
     g = score_gbdt(df)
-    timing["gbdt_28"] = time.perf_counter() - t
-    out = pd.DataFrame({"live_gbdt_28": g, "live_pct_gbdt_28": to_percentile(g, ref["gbdt_28"])})
-    if use_drre:
-        t = time.perf_counter()
-        d = score_drre_live(df)
-        timing["R7"] = time.perf_counter() - t
-        out["live_R7"] = d
-        out["live_pct_R7"] = to_percentile(d, ref["R7"])
-        out["live_he_thong"] = system_score(out["live_pct_gbdt_28"].to_numpy(), out["live_pct_R7"].to_numpy())
-    else:
-        out["live_he_thong"] = out["live_pct_gbdt_28"]
+    timing = {"gbdt": time.perf_counter() - t}
+    out = pd.DataFrame({"live_gbdt": g, "live_pct_gbdt": to_percentile(g, ref["gbdt"])})
+    out["live_he_thong"] = system_score(out["live_pct_gbdt"].to_numpy())
     out["live_level"] = level_of(out["live_he_thong"].to_numpy())
     return pd.concat([df, out], axis=1), timing
 

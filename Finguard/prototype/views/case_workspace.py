@@ -164,7 +164,7 @@ with left:
                                    y=[inf.factor_text(feats[j], float(x.iloc[0][feats[j]]), float(sv[0][j])) for j in order],
                                    marker_color=[ui.RED if v > 0 else ui.GREEN for v in sv[0][order]]))
             st.plotly_chart(ui.style(fig, 380, legend=False), use_container_width=True)
-            st.caption("SHAP trên GBDT 28 đặc trưng (log-odds). Căn cứ hỗ trợ, không phải kết luận.")
+            st.caption("SHAP trên GBDT M2s, 42 đặc trưng (log-odds). Căn cứ hỗ trợ, không phải kết luận.")
     with tabs[4]:
         notes = case["notes"]
         st.markdown(f"**{len(notes)} ghi chú · {len(case['evidence'])} tệp bằng chứng**")

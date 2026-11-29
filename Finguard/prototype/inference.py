@@ -1,7 +1,7 @@
 """Lớp ứng dụng / Inference Interface của FINGUARD AI.
 
 Luồng: USER INPUT → kiểm tra đầu vào → đặc trưng đã tiền xử lý đúng pipeline train → mô hình đã
-huấn luyện (GBDT 28 cột + DRRE R7, nạp từ prototype/bundle/models, không train lại) → chấm điểm
+huấn luyện (GBDT M2s 42 cột, nạp từ prototype/bundle/models, không train lại) → chấm điểm
 rủi ro → giải thích SHAP thật → hiển thị.
 
 Mọi hàm ở đây chỉ gọi lại core.py (nạp mô hình, chấm điểm) và src/ của dự án.
@@ -23,7 +23,7 @@ OPTIONAL_COLUMNS = ["tx_ref", "tx_id", "amount", "currency", "channel", "label",
 
 
 def input_schema() -> pd.DataFrame:
-    """Lược đồ đầu vào lấy đúng từ checkpoint (tên + thứ tự 28 đặc trưng)."""
+    """Lược đồ đầu vào lấy đúng từ mô hình (tên + thứ tự 42 đặc trưng của M2s)."""
     ref = core.reference()
     meaning = {"account_id": "Tài khoản gửi", "counterparty_id": "Tài khoản nhận",
                "timestamp": "Thời điểm giao dịch"}
@@ -70,8 +70,8 @@ def validate(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 @lru_cache(maxsize=1)
 def shap_explainer():
-    """SHAP TreeExplainer trên GBDT 28 cột (thành phần 95% của điểm hệ thống). Giá trị ở thang
-    log-odds; nền + tổng đóng góp = đúng đầu ra mô hình (kiểm tra: sai số 1e-14)."""
+    """SHAP TreeExplainer trên GBDT M2s (toàn bộ điểm hệ thống). Giá trị ở thang log-odds;
+    nền + tổng đóng góp = đúng đầu ra mô hình."""
     import shap
 
     return shap.TreeExplainer(core.gbdt_model())
@@ -93,10 +93,27 @@ def shap_values(df: pd.DataFrame) -> tuple[float, np.ndarray]:
 
 # Mã kênh của tiền xử lý (data/processed_hi_medium/amlworld_categorical_mappings.json).
 CHANNELS = {0: "ACH", 1: "Bitcoin", 2: "Tiền mặt", 3: "Séc", 4: "Thẻ tín dụng", 5: "Tái đầu tư", 6: "Chuyển khoản wire"}
-BINARY = {"new_counterparty", "cb_cross_bank", "cy_reciprocity_7d"}
+BINARY = {"new_counterparty", "cb_cross_bank", "cy_reciprocity_7d", "rim_r_is_forwarder_w"}
+RFD_COUNTS = {"rfi_r_log_n_src_w", "rfi_r_log_n_in_w", "rfo_s_log_n_dst_w", "rfo_s_log_n_out_w",
+              "rim_s_log_n_in_from_intermediary_w"}
+RFD_USD = {"rfi_r_log_in_usd_w", "rfo_s_log_out_usd_w"}
+RFD_SHARE = {"rfi_r_src_diversity_w", "rfo_s_dst_diversity_w", "rfi_r_recent_share", "rfo_s_recent_share"}
 
 
 def value_text(feature: str, value: float) -> str:
+    if feature == "bs_log_gap" and value < 0:
+        return "chưa có giao dịch trước"
+    feature = feature.removeprefix("bs_")   # bản strict: cùng đơn vị với bản gốc
+    if feature in RFD_COUNTS:
+        return f"{core.fmt_num(np.expm1(value))} lần"
+    if feature in RFD_USD:
+        return f"≈ {core.fmt_num(np.expm1(value))} USD"
+    if feature in RFD_SHARE:
+        return "chưa có" if value < 0 else core.fmt_pct(value, 0)
+    if feature == "rfo_s_log_amt_std_w":
+        return "chưa đủ 2 khoản" if value < 0 else core.dec(value, 2)
+    if feature == "rim_s_chain_depth_w":
+        return f"{int(round(value))} tầng"
     if feature == "channel_encoded":
         return CHANNELS.get(int(round(value)), str(value))
     if feature in BINARY:
@@ -137,15 +154,15 @@ def key_factors(values: np.ndarray, x: pd.DataFrame, k: int = 3) -> list[str]:
     return out
 
 
-def analyze(df: pd.DataFrame, use_drre: bool = True, explain: bool = True) -> tuple[pd.DataFrame, dict]:
-    """Phân tích một lô: kiểm tra → GBDT + DRRE thật → điểm, mức, xác suất → yếu tố SHAP."""
+def analyze(df: pd.DataFrame, explain: bool = True) -> tuple[pd.DataFrame, dict]:
+    """Phân tích một lô: kiểm tra → GBDT M2s thật → điểm, mức, xác suất → yếu tố SHAP."""
     checked, report = validate(df)
     ok = checked[checked["_status"] == "Hợp lệ"].drop(columns="_status")
     bad = checked[checked["_status"] != "Hợp lệ"]
     if ok.empty:
         return checked.assign(**{"Analysis Status": checked["_status"]}), {**report, "timing": {}}
     try:
-        scored, timing = core.run_live(ok, use_drre=use_drre)
+        scored, timing = core.run_live(ok)
     except Exception as exc:  # noqa: BLE001 — báo lỗi suy luận thay vì trả kết quả sai
         return checked.assign(**{"Analysis Status": f"Lỗi suy luận: {exc}"}), {**report, "timing": {}}
     scored["fraud_probability"] = core.probability(scored["live_he_thong"].to_numpy())
@@ -156,7 +173,7 @@ def analyze(df: pd.DataFrame, use_drre: bool = True, explain: bool = True) -> tu
         _, sv = shap_values(scored)
         timing["SHAP"] = time.perf_counter() - t
         scored["key_factors"] = key_factors(sv, scored)
-    scored["Analysis Status"] = "Hoàn tất" if use_drre else "Hoàn tất (chỉ GBDT)"
+    scored["Analysis Status"] = "Hoàn tất"
     if not bad.empty:
         scored = pd.concat([scored, bad.assign(**{"Analysis Status": bad["_status"]})], ignore_index=True)
     return scored, {**report, "timing": timing}

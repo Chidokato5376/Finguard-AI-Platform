@@ -33,11 +33,11 @@
 
 ## Kịch bản B — Chuỗi nhiều tầng, chuyển tiếp nhanh, nhiều đường đi
 
-**Dữ liệu:** mạng con **`CH-CC1EEE91DF`** (CHAIN): 7 tầng, 20 tài khoản, 32 giao dịch, 7 giao dịch bị cảnh báo. Có thể thay bằng `CH-87E2D59734` (8 tầng, 34 tài khoản).
+**Dữ liệu:** mạng con **`CH-47ABE039E4`** (CHAIN): 7 tầng, 14 tài khoản, 33 giao dịch, 5 giao dịch bị cảnh báo. Có thể thay bằng `CH-8478C7F95B` (7 tầng, 29 tài khoản, 63 giao dịch). Mã mạng con là mã ổn định theo giao dịch; chúng đổi khi tập cảnh báo neo đổi, như khi web chuyển sang M2s.
 
 | # | Người dùng | Trang | Thao tác | Điểm cần chỉ ra |
 |---|---|---|---|---|
-| 1 | Trưởng phòng (hoặc cán bộ đã được giao hồ sơ) | Investigation Workspace | 🕸️ Mạng lưới, «Loại mẫu» = chuỗi nhiều tầng, chọn `CH-CC1EEE91DF`; tab «Truy vết dòng tiền»: hướng forward / backward, «Số tầng» 3 | Thời gian giữ tiền giữa các tầng; đường đi nhiều nhánh |
+| 1 | Trưởng phòng (hoặc cán bộ đã được giao hồ sơ) | Investigation Workspace | 🕸️ Mạng lưới, «Loại mẫu» = chuỗi nhiều tầng, chọn `CH-47ABE039E4`; tab «Truy vết dòng tiền»: hướng forward / backward, «Số tầng» 3 | Thời gian giữ tiền giữa các tầng; đường đi nhiều nhánh |
 | 2 | (như trên) | Investigation Workspace | Tab «Mạng lưới»: lọc «Mức tối thiểu», chọn nút → «➕ Mở rộng mạng lưới quanh tài khoản này» | Tương tác chọn / lọc / mở rộng |
 | 3 | — | — | Đi tiếp như kịch bản A, bước 3–6 | |
 | 4 | Cán bộ được giao | Báo cáo STR | Sau khi hồ sơ được duyệt: «Bắt đầu lập STR» → tạo bản nháp | 11 nhóm; trường KYC hiện **«⚠ CHƯA ĐẦY ĐỦ»** — hệ thống không tự điền |
