@@ -148,6 +148,66 @@ CREATE TABLE IF NOT EXISTS audit_log (
     reason     TEXT
 );
 
+-- FA 2.0 Phase 7 — báo cáo STR: hồ sơ báo cáo, phiên bản (chỉ ghi thêm), rà soát / phê duyệt, nhật ký xuất file.
+CREATE TABLE IF NOT EXISTS str_reports (
+    report_id       TEXT PRIMARY KEY,
+    case_id         TEXT NOT NULL REFERENCES cases(case_id),
+    status          TEXT NOT NULL,
+    current_version INTEGER NOT NULL,
+    created_by      TEXT NOT NULL REFERENCES users(user_id),
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    submitted_ref   TEXT                       -- mã nộp MÔ PHỎNG, không phải mã của NHNN
+);
+
+CREATE TABLE IF NOT EXISTS str_report_versions (
+    report_id   TEXT NOT NULL REFERENCES str_reports(report_id),
+    version     INTEGER NOT NULL,
+    content     TEXT NOT NULL,                 -- JSON: 11 nhóm thông tin + trường nhập tay
+    sha256      TEXT NOT NULL,                 -- băm nội dung, in lên mọi file xuất
+    edited_by   TEXT NOT NULL REFERENCES users(user_id),
+    change_note TEXT,
+    created_at  TEXT NOT NULL,
+    PRIMARY KEY (report_id, version)
+);
+
+CREATE TABLE IF NOT EXISTS str_report_reviews (
+    review_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    report_id   TEXT NOT NULL REFERENCES str_reports(report_id),
+    version     INTEGER NOT NULL,
+    stage       TEXT NOT NULL CHECK (stage IN ('investigator','reviewer','approver','submission')),
+    decision    TEXT NOT NULL,
+    user_id     TEXT NOT NULL REFERENCES users(user_id),
+    reason      TEXT,
+    created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS str_exports (
+    export_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    report_id   TEXT NOT NULL REFERENCES str_reports(report_id),
+    version     INTEGER NOT NULL,
+    format      TEXT NOT NULL,
+    sha256      TEXT NOT NULL,
+    size        INTEGER NOT NULL,
+    user_id     TEXT NOT NULL REFERENCES users(user_id),
+    created_at  TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_str_case ON str_reports(case_id);
+
+CREATE TRIGGER IF NOT EXISTS str_versions_no_update BEFORE UPDATE ON str_report_versions
+BEGIN SELECT RAISE(ABORT, 'str_report_versions chỉ được ghi thêm'); END;
+CREATE TRIGGER IF NOT EXISTS str_versions_no_delete BEFORE DELETE ON str_report_versions
+BEGIN SELECT RAISE(ABORT, 'str_report_versions chỉ được ghi thêm'); END;
+CREATE TRIGGER IF NOT EXISTS str_reviews_no_update BEFORE UPDATE ON str_report_reviews
+BEGIN SELECT RAISE(ABORT, 'str_report_reviews chỉ được ghi thêm'); END;
+CREATE TRIGGER IF NOT EXISTS str_reviews_no_delete BEFORE DELETE ON str_report_reviews
+BEGIN SELECT RAISE(ABORT, 'str_report_reviews chỉ được ghi thêm'); END;
+CREATE TRIGGER IF NOT EXISTS str_exports_no_change BEFORE UPDATE ON str_exports
+BEGIN SELECT RAISE(ABORT, 'str_exports chỉ được ghi thêm'); END;
+CREATE TRIGGER IF NOT EXISTS str_exports_no_delete BEFORE DELETE ON str_exports
+BEGIN SELECT RAISE(ABORT, 'str_exports chỉ được ghi thêm'); END;
+
 CREATE INDEX IF NOT EXISTS ix_cases_status ON cases(status);
 CREATE INDEX IF NOT EXISTS ix_cases_assignee ON cases(assignee_id);
 CREATE INDEX IF NOT EXISTS ix_audit_case ON audit_log(case_id);
@@ -169,7 +229,8 @@ BEGIN SELECT RAISE(ABORT, 'approval_records chỉ được ghi thêm'); END;
 
 TABLES = ["users", "cases", "alerts", "case_alerts", "case_accounts", "case_transactions", "case_assignments",
           "investigation_notes", "investigation_evidence", "case_decisions", "approval_records",
-          "case_status_history", "audit_log"]
+          "case_status_history", "audit_log", "str_reports", "str_report_versions", "str_report_reviews",
+          "str_exports"]
 
 
 def connect(path: str | Path) -> sqlite3.Connection:

@@ -1,0 +1,157 @@
+﻿n_cases,n_investigators,tightness,seed,solver,status,cases_total,cases_processed,high_risk_total,high_risk_prioritized,mandatory_total,mandatory_assigned,workload_hours,capacity_hours,utilization,capacity_violations,mandatory_violations,constraints_satisfied,objective,quality_vs_ilp,quality_vs_lp_bound,runtime_s,note,data
+6,2,1.2,1,FIFO / FCFS,ok,6,4,3,3,1,1,24.0,33.3,0.7207,0,0,True,386.0,0.8373,0.8283,0.0,,MÔ PHỎNG
+6,2,1.2,1,Ưu tiên (heuristic),ok,6,5,3,3,1,1,32.0,33.3,0.961,0,0,True,461.0,1.0,0.9893,0.0,,MÔ PHỎNG
+6,2,1.2,1,Greedy (giá trị/giờ),ok,6,5,3,3,1,1,32.0,33.3,0.961,0,0,True,461.0,1.0,0.9893,0.0,,MÔ PHỎNG
+6,2,1.2,1,ILP (PuLP/CBC),optimal,6,5,3,3,1,1,32.0,33.3,0.961,0,0,True,461.0,1.0,0.9893,0.014,,MÔ PHỎNG
+6,2,1.2,1,QUBO-SA (dwave-neal),ok,6,4,3,2,1,1,28.0,33.3,0.8408,0,0,True,386.0,0.8373,0.8283,0.291,"Bước 1 chọn 5 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+6,2,1.2,1,QAOA (thử nghiệm),ok,6,4,3,2,1,1,28.0,33.3,0.8408,0,0,True,386.0,0.8373,0.8283,4.1983,"Bước 1 chọn 5 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+6,2,1.2,2,FIFO / FCFS,ok,6,5,2,2,2,2,28.0,43.7,0.6407,0,0,True,427.5,1.0,0.955,0.0,,MÔ PHỎNG
+6,2,1.2,2,Ưu tiên (heuristic),ok,6,5,2,2,2,2,28.0,43.7,0.6407,0,0,True,427.5,1.0,0.955,0.0,,MÔ PHỎNG
+6,2,1.2,2,Greedy (giá trị/giờ),ok,6,5,2,2,2,2,28.0,43.7,0.6407,0,0,True,427.5,1.0,0.955,0.0,,MÔ PHỎNG
+6,2,1.2,2,ILP (PuLP/CBC),optimal,6,5,2,2,2,2,28.0,43.7,0.6407,0,0,True,427.5,1.0,0.955,0.0504,,MÔ PHỎNG
+6,2,1.2,2,QUBO-SA (dwave-neal),ok,6,5,2,2,2,2,38.5,43.7,0.881,0,0,True,427.5,1.0,0.955,0.0375,Bước 1 chọn 5 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+6,2,1.2,2,QAOA (thử nghiệm),ok,6,5,2,2,2,2,38.5,43.7,0.881,0,0,True,427.5,1.0,0.955,3.6337,Bước 1 chọn 5 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+6,2,1.2,3,FIFO / FCFS,ok,6,4,1,1,3,3,19.0,24.7,0.7692,0,0,True,297.5,0.9675,0.8152,0.0,,MÔ PHỎNG
+6,2,1.2,3,Ưu tiên (heuristic),ok,6,4,1,1,3,3,19.5,24.7,0.7895,0,0,True,307.5,1.0,0.8426,0.0,,MÔ PHỎNG
+6,2,1.2,3,Greedy (giá trị/giờ),ok,6,4,1,1,3,3,19.5,24.7,0.7895,0,0,True,307.5,1.0,0.8426,0.0,,MÔ PHỎNG
+6,2,1.2,3,ILP (PuLP/CBC),optimal,6,4,1,1,3,3,19.5,24.7,0.7895,0,0,True,307.5,1.0,0.8426,0.0429,,MÔ PHỎNG
+6,2,1.2,3,QUBO-SA (dwave-neal),ok,6,4,1,1,3,3,19.5,24.7,0.7895,0,0,True,307.5,1.0,0.8426,0.0356,"Bước 1 chọn 5 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+6,2,1.2,3,QAOA (thử nghiệm),ok,6,4,1,1,3,3,19.5,24.7,0.7895,0,0,True,307.5,1.0,0.8426,2.382,"Bước 1 chọn 5 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+6,2,1.6,1,FIFO / FCFS,ok,6,3,3,3,1,1,18.0,25.0,0.72,0,0,True,336.0,0.8705,0.8366,0.0,,MÔ PHỎNG
+6,2,1.6,1,Ưu tiên (heuristic),ok,6,3,3,3,1,1,18.0,25.0,0.72,0,0,True,336.0,0.8705,0.8366,0.0,,MÔ PHỎNG
+6,2,1.6,1,Greedy (giá trị/giờ),ok,6,3,3,3,1,1,18.0,25.0,0.72,0,0,True,336.0,0.8705,0.8366,0.0,,MÔ PHỎNG
+6,2,1.6,1,ILP (PuLP/CBC),optimal,6,4,3,3,1,1,24.0,25.0,0.96,0,0,True,386.0,1.0,0.9611,0.0138,,MÔ PHỎNG
+6,2,1.6,1,QUBO-SA (dwave-neal),ok,6,3,3,3,1,1,18.0,25.0,0.72,0,0,True,336.0,0.8705,0.8366,0.0345,Bước 1 chọn 3 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+6,2,1.6,1,QAOA (thử nghiệm),ok,6,4,3,2,1,1,24.0,25.0,0.96,0,0,True,371.0,0.9611,0.9237,2.2578,Bước 1 chọn 4 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+6,2,1.6,2,FIFO / FCFS,ok,6,4,2,2,2,2,19.0,32.8,0.5793,0,0,True,402.5,0.9415,0.9282,0.0,,MÔ PHỎNG
+6,2,1.6,2,Ưu tiên (heuristic),ok,6,4,2,2,2,2,19.0,32.8,0.5793,0,0,True,402.5,0.9415,0.9282,0.0,,MÔ PHỎNG
+6,2,1.6,2,Greedy (giá trị/giờ),ok,6,5,2,2,2,2,28.0,32.8,0.8537,0,0,True,427.5,1.0,0.9858,0.0,,MÔ PHỎNG
+6,2,1.6,2,ILP (PuLP/CBC),optimal,6,5,2,2,2,2,28.0,32.8,0.8537,0,0,True,427.5,1.0,0.9858,0.0319,,MÔ PHỎNG
+6,2,1.6,2,QUBO-SA (dwave-neal),ok,6,5,2,2,2,2,28.0,32.8,0.8537,0,0,True,427.5,1.0,0.9858,0.0378,Bước 1 chọn 5 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+6,2,1.6,2,QAOA (thử nghiệm),ok,6,5,2,2,2,2,28.0,32.8,0.8537,0,0,True,427.5,1.0,0.9858,3.5745,Bước 1 chọn 5 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+6,2,1.6,3,FIFO / FCFS,ok,6,4,1,1,3,2,17.5,18.5,0.9459,0,1,False,290.0,1.0,0.9814,0.0,,MÔ PHỎNG
+6,2,1.6,3,Ưu tiên (heuristic),ok,6,3,1,1,3,3,14.5,18.5,0.7838,0,0,True,247.5,0.8534,0.8376,0.0,,MÔ PHỎNG
+6,2,1.6,3,Greedy (giá trị/giờ),ok,6,4,1,1,3,3,18.5,18.5,1.0,0,0,True,290.0,1.0,0.9814,0.0,,MÔ PHỎNG
+6,2,1.6,3,ILP (PuLP/CBC),optimal,6,4,1,1,3,3,18.5,18.5,1.0,0,0,True,290.0,1.0,0.9814,0.036,,MÔ PHỎNG
+6,2,1.6,3,QUBO-SA (dwave-neal),ok,6,3,1,1,3,3,14.5,18.5,0.7838,0,0,True,247.5,0.8534,0.8376,0.0357,Bước 1 chọn 3 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+6,2,1.6,3,QAOA (thử nghiệm),ok,6,3,1,1,3,3,14.5,18.5,0.7838,0,0,True,247.5,0.8534,0.8376,2.5427,"Bước 1 chọn 4 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+20,3,1.2,1,FIFO / FCFS,ok,20,17,8,8,5,5,105.5,115.2,0.9158,0,0,True,1431.5,0.9408,0.93,0.0,,MÔ PHỎNG
+20,3,1.2,1,Ưu tiên (heuristic),ok,20,17,8,8,5,5,112.0,115.2,0.9722,0,0,True,1521.5,1.0,0.9885,0.0,,MÔ PHỎNG
+20,3,1.2,1,Greedy (giá trị/giờ),ok,20,17,8,8,5,5,112.0,115.2,0.9722,0,0,True,1521.5,1.0,0.9885,0.0,,MÔ PHỎNG
+20,3,1.2,1,ILP (PuLP/CBC),optimal,20,17,8,8,5,5,112.0,115.2,0.9722,0,0,True,1521.5,1.0,0.9885,0.0644,,MÔ PHỎNG
+20,3,1.2,1,QUBO-SA (dwave-neal),ok,20,17,8,8,5,5,106.5,115.2,0.9245,0,0,True,1431.5,0.9408,0.93,0.1034,Bước 1 chọn 17 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+20,3,1.2,2,FIFO / FCFS,ok,20,17,9,6,4,3,118.0,123.3,0.957,0,1,False,1302.5,0.8597,0.8498,0.0,,MÔ PHỎNG
+20,3,1.2,2,Ưu tiên (heuristic),ok,20,17,9,9,4,4,116.5,123.3,0.9448,0,0,True,1495.0,0.9868,0.9754,0.0,,MÔ PHỎNG
+20,3,1.2,2,Greedy (giá trị/giờ),ok,20,17,9,9,4,4,109.5,123.3,0.8881,0,0,True,1455.0,0.9604,0.9493,0.0,,MÔ PHỎNG
+20,3,1.2,2,ILP (PuLP/CBC),optimal,20,17,9,9,4,4,121.5,123.3,0.9854,0,0,True,1515.0,1.0,0.9884,0.0811,,MÔ PHỎNG
+20,3,1.2,2,QUBO-SA (dwave-neal),ok,20,15,9,8,4,4,105.5,123.3,0.8556,0,0,True,1365.0,0.901,0.8905,0.1013,Bước 1 chọn 15 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+20,3,1.2,3,FIFO / FCFS,ok,20,17,7,7,7,6,106.0,110.5,0.9593,0,1,False,1331.5,0.9638,0.96,0.0,,MÔ PHỎNG
+20,3,1.2,3,Ưu tiên (heuristic),ok,20,17,7,7,7,7,104.0,110.5,0.9412,0,0,True,1356.5,0.9819,0.978,0.0,,MÔ PHỎNG
+20,3,1.2,3,Greedy (giá trị/giờ),ok,20,17,7,7,7,7,104.0,110.5,0.9412,0,0,True,1356.5,0.9819,0.978,0.0,,MÔ PHỎNG
+20,3,1.2,3,ILP (PuLP/CBC),optimal,20,18,7,7,7,7,109.5,110.5,0.991,0,0,True,1381.5,1.0,0.9961,0.074,,MÔ PHỎNG
+20,3,1.2,3,QUBO-SA (dwave-neal),ok,20,16,7,7,7,7,99.0,110.5,0.8959,0,0,True,1306.5,0.9457,0.942,0.1068,Bước 1 chọn 16 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+20,3,1.6,1,FIFO / FCFS,ok,20,12,8,6,5,3,83.0,86.4,0.9606,0,2,False,1070.0,0.8036,0.7871,0.0,,MÔ PHỎNG
+20,3,1.6,1,Ưu tiên (heuristic),ok,20,14,8,8,5,5,81.0,86.4,0.9375,0,0,True,1281.5,0.9624,0.9427,0.0,,MÔ PHỎNG
+20,3,1.6,1,Greedy (giá trị/giờ),ok,20,14,8,7,5,5,80.0,86.4,0.9259,0,0,True,1306.5,0.9812,0.9611,0.0,,MÔ PHỎNG
+20,3,1.6,1,ILP (PuLP/CBC),time_limit,20,15,8,7,5,5,84.5,86.4,0.978,0,0,True,1331.5,1.0,0.9795,20.0464,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+20,3,1.6,1,QUBO-SA (dwave-neal),ok,20,13,8,7,5,5,82.5,86.4,0.9549,0,0,True,1156.5,0.8686,0.8508,0.1102,"Bước 1 chọn 14 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+20,3,1.6,2,FIFO / FCFS,ok,20,13,9,4,4,3,86.5,92.4,0.9361,0,1,False,972.5,0.7312,0.717,0.0,,MÔ PHỎNG
+20,3,1.6,2,Ưu tiên (heuristic),ok,20,14,9,9,4,4,86.0,92.4,0.9307,0,0,True,1280.0,0.9624,0.9437,0.0,,MÔ PHỎNG
+20,3,1.6,2,Greedy (giá trị/giờ),ok,20,15,9,7,4,4,85.0,92.4,0.9199,0,0,True,1305.0,0.9812,0.9621,0.0,,MÔ PHỎNG
+20,3,1.6,2,ILP (PuLP/CBC),optimal,20,15,9,8,4,4,90.0,92.4,0.974,0,0,True,1330.0,1.0,0.9805,8.8624,,MÔ PHỎNG
+20,3,1.6,2,QUBO-SA (dwave-neal),ok,20,13,9,8,4,4,76.5,92.4,0.8279,0,0,True,1250.0,0.9398,0.9216,0.1014,Bước 1 chọn 13 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+20,3,1.6,3,FIFO / FCFS,ok,20,16,7,5,7,5,76.5,82.9,0.9228,0,2,False,1117.5,0.9811,0.973,0.0,,MÔ PHỎNG
+20,3,1.6,3,Ưu tiên (heuristic),ok,20,12,7,7,7,7,80.0,82.9,0.965,0,0,True,1086.5,0.9539,0.946,0.0,,MÔ PHỎNG
+20,3,1.6,3,Greedy (giá trị/giờ),ok,20,13,7,6,7,7,81.5,82.9,0.9831,0,0,True,1131.5,0.9934,0.9851,0.0,,MÔ PHỎNG
+20,3,1.6,3,ILP (PuLP/CBC),optimal,20,13,7,6,7,7,82.0,82.9,0.9891,0,0,True,1139.0,1.0,0.9917,0.3335,,MÔ PHỎNG
+20,3,1.6,3,QUBO-SA (dwave-neal),ok,20,12,7,5,7,7,79.0,82.9,0.953,0,0,True,1049.0,0.921,0.9133,0.107,"Bước 1 chọn 13 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+50,5,1.2,1,FIFO / FCFS,ok,50,40,20,18,12,9,236.0,242.0,0.9752,0,3,False,3229.0,0.8642,0.8591,0.0001,,MÔ PHỎNG
+50,5,1.2,1,Ưu tiên (heuristic),ok,50,42,20,20,12,12,235.0,242.0,0.9711,0,0,True,3681.5,0.9853,0.9795,0.0002,,MÔ PHỎNG
+50,5,1.2,1,Greedy (giá trị/giờ),ok,50,45,20,20,12,12,236.0,242.0,0.9752,0,0,True,3716.5,0.9946,0.9888,0.0001,,MÔ PHỎNG
+50,5,1.2,1,ILP (PuLP/CBC),optimal,50,44,20,20,12,12,238.5,242.0,0.9855,0,0,True,3736.5,1.0,0.9941,0.1378,,MÔ PHỎNG
+50,5,1.2,1,QUBO-SA (dwave-neal),ok,50,38,20,19,12,12,224.0,242.0,0.9256,0,0,True,3359.0,0.899,0.8937,0.3838,Bước 1 chọn 38 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+50,5,1.2,2,FIFO / FCFS,ok,50,44,21,20,11,11,301.0,313.0,0.9617,0,0,True,3740.0,0.9535,0.9473,0.0001,,MÔ PHỎNG
+50,5,1.2,2,Ưu tiên (heuristic),ok,50,42,21,21,11,11,299.5,313.0,0.9569,0,0,True,3847.5,0.9809,0.9745,0.0001,,MÔ PHỎNG
+50,5,1.2,2,Greedy (giá trị/giờ),ok,50,44,21,21,11,11,304.0,313.0,0.9712,0,0,True,3897.5,0.9936,0.9872,0.0001,,MÔ PHỎNG
+50,5,1.2,2,ILP (PuLP/CBC),time_limit,50,45,21,21,11,11,310.5,313.0,0.992,0,0,True,3922.5,1.0,0.9935,20.1113,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+50,5,1.2,2,QUBO-SA (dwave-neal),ok,50,36,21,19,11,11,269.5,313.0,0.861,0,0,True,3447.5,0.8789,0.8732,0.3968,Bước 1 chọn 36 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+50,5,1.2,3,FIFO / FCFS,ok,50,42,21,19,17,16,256.5,263.1,0.9749,0,1,False,3488.5,0.9035,0.9002,0.0001,,MÔ PHỎNG
+50,5,1.2,3,Ưu tiên (heuristic),ok,50,41,21,21,17,17,254.0,263.1,0.9654,0,0,True,3723.5,0.9644,0.9608,0.0001,,MÔ PHỎNG
+50,5,1.2,3,Greedy (giá trị/giờ),ok,50,44,21,21,17,17,256.5,263.1,0.9749,0,0,True,3836.0,0.9935,0.9898,0.0001,,MÔ PHỎNG
+50,5,1.2,3,ILP (PuLP/CBC),optimal,50,45,21,21,17,17,260.5,263.1,0.9901,0,0,True,3861.0,1.0,0.9963,0.1992,,MÔ PHỎNG
+50,5,1.2,3,QUBO-SA (dwave-neal),ok,50,36,21,20,17,17,239.0,263.1,0.9084,0,0,True,3338.5,0.8647,0.8614,0.4046,Bước 1 chọn 36 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+50,5,1.6,1,FIFO / FCFS,ok,50,30,20,13,12,8,175.0,181.4,0.9647,0,4,False,2491.5,0.7512,0.7432,0.0001,,MÔ PHỎNG
+50,5,1.6,1,Ưu tiên (heuristic),ok,50,34,20,20,12,12,177.0,181.4,0.9757,0,0,True,3254.0,0.9812,0.9707,0.0001,,MÔ PHỎNG
+50,5,1.6,1,Greedy (giá trị/giờ),ok,50,36,20,19,12,12,172.5,181.4,0.9509,0,0,True,3271.5,0.9864,0.9759,0.0001,,MÔ PHỎNG
+50,5,1.6,1,ILP (PuLP/CBC),time_limit,50,36,20,19,12,12,177.5,181.4,0.9785,0,0,True,3316.5,1.0,0.9893,20.1078,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+50,5,1.6,1,QUBO-SA (dwave-neal),ok,50,33,20,18,12,12,169.0,181.4,0.9316,0,0,True,3099.0,0.9344,0.9244,0.3683,Bước 1 chọn 33 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+50,5,1.6,2,FIFO / FCFS,ok,50,32,21,15,11,7,222.5,234.6,0.9484,0,4,False,2710.5,0.7834,0.7773,0.0001,,MÔ PHỎNG
+50,5,1.6,2,Ưu tiên (heuristic),ok,50,35,21,21,11,11,229.0,234.6,0.9761,0,0,True,3382.5,0.9776,0.97,0.0001,,MÔ PHỎNG
+50,5,1.6,2,Greedy (giá trị/giờ),ok,50,38,21,19,11,11,228.5,234.6,0.974,0,0,True,3450.0,0.9971,0.9894,0.0001,,MÔ PHỎNG
+50,5,1.6,2,ILP (PuLP/CBC),time_limit,50,38,21,18,11,11,231.5,234.6,0.9868,0,0,True,3460.0,1.0,0.9922,20.1171,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+50,5,1.6,2,QUBO-SA (dwave-neal),ok,50,31,21,14,11,11,228.5,234.6,0.974,0,0,True,3022.5,0.8736,0.8668,0.3922,"Bước 1 chọn 33 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 2 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+50,5,1.6,3,FIFO / FCFS,ok,50,31,21,10,17,12,194.0,197.3,0.9833,0,5,False,2394.0,0.7392,0.7308,0.0001,,MÔ PHỎNG
+50,5,1.6,3,Ưu tiên (heuristic),ok,50,31,21,21,17,17,193.5,197.3,0.9807,0,0,True,3088.5,0.9537,0.9428,0.0001,,MÔ PHỎNG
+50,5,1.6,3,Greedy (giá trị/giờ),ok,50,34,21,17,17,17,190.0,197.3,0.963,0,0,True,3196.0,0.9869,0.9757,0.0,,MÔ PHỎNG
+50,5,1.6,3,ILP (PuLP/CBC),time_limit,50,35,21,17,17,17,194.5,197.3,0.9858,0,0,True,3238.5,1.0,0.9886,20.0947,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+50,5,1.6,3,QUBO-SA (dwave-neal),ok,50,34,21,17,17,17,192.5,197.3,0.9757,0,0,True,3056.0,0.9436,0.9329,0.3683,"Bước 1 chọn 35 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+100,8,1.2,1,FIFO / FCFS,ok,100,88,38,34,29,28,525.0,532.9,0.9852,0,1,False,7375.0,0.9258,0.9211,0.0001,,MÔ PHỎNG
+100,8,1.2,1,Ưu tiên (heuristic),ok,100,90,38,38,29,29,519.0,532.9,0.9739,0,0,True,7896.5,0.9912,0.9862,0.0002,,MÔ PHỎNG
+100,8,1.2,1,Greedy (giá trị/giờ),ok,100,93,38,38,29,29,520.5,532.9,0.9767,0,0,True,7959.0,0.9991,0.994,0.0004,,MÔ PHỎNG
+100,8,1.2,1,ILP (PuLP/CBC),time_limit,100,93,38,38,29,29,528.5,532.9,0.9917,0,0,True,7966.5,1.0,0.995,20.1844,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+100,8,1.2,1,QUBO-SA (dwave-neal),ok,100,68,38,34,29,29,394.5,532.9,0.7403,0,0,True,6479.0,0.8133,0.8092,1.269,Bước 1 chọn 68 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+100,8,1.2,2,FIFO / FCFS,ok,100,86,41,35,21,19,611.5,623.3,0.9811,0,2,False,7050.0,0.9021,0.8978,0.0001,,MÔ PHỎNG
+100,8,1.2,2,Ưu tiên (heuristic),ok,100,89,41,41,21,21,613.5,623.3,0.9843,0,0,True,7757.5,0.9926,0.9879,0.0001,,MÔ PHỎNG
+100,8,1.2,2,Greedy (giá trị/giờ),ok,100,92,41,41,21,21,615.5,623.3,0.9875,0,0,True,7815.0,1.0,0.9952,0.0001,,MÔ PHỎNG
+100,8,1.2,2,ILP (PuLP/CBC),time_limit,100,92,41,41,21,21,615.5,623.3,0.9875,0,0,True,7815.0,1.0,0.9952,20.1269,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+100,8,1.2,2,QUBO-SA (dwave-neal),ok,100,75,41,35,21,21,537.5,623.3,0.8623,0,0,True,6672.5,0.8538,0.8497,1.2267,Bước 1 chọn 75 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+100,8,1.2,3,FIFO / FCFS,ok,100,82,43,34,31,25,529.5,549.6,0.9634,0,6,False,6604.5,0.8528,0.847,0.0001,,MÔ PHỎNG
+100,8,1.2,3,Ưu tiên (heuristic),ok,100,87,43,43,31,31,538.5,549.6,0.9798,0,0,True,7664.5,0.9897,0.983,0.0001,,MÔ PHỎNG
+100,8,1.2,3,Greedy (giá trị/giờ),ok,100,92,43,42,31,31,538.5,549.6,0.9798,0,0,True,7744.5,1.0,0.9932,0.0001,,MÔ PHỎNG
+100,8,1.2,3,ILP (PuLP/CBC),time_limit,100,91,43,42,31,31,540.5,549.6,0.9834,0,0,True,7744.5,1.0,0.9932,20.14,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+100,8,1.2,3,QUBO-SA (dwave-neal),ok,100,73,43,38,31,31,498.5,549.6,0.907,0,0,True,6602.0,0.8525,0.8467,1.2347,Bước 1 chọn 73 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+100,8,1.6,1,FIFO / FCFS,ok,100,65,38,22,29,19,388.5,399.6,0.9722,0,10,False,5185.5,0.7294,0.7236,0.0001,,MÔ PHỎNG
+100,8,1.6,1,Ưu tiên (heuristic),ok,100,69,38,38,29,29,389.0,399.6,0.9735,0,0,True,6861.5,0.9652,0.9575,0.0001,,MÔ PHỎNG
+100,8,1.6,1,Greedy (giá trị/giờ),ok,100,75,38,36,29,29,384.5,399.6,0.9622,0,0,True,7026.5,0.9884,0.9805,0.0001,,MÔ PHỎNG
+100,8,1.6,1,ILP (PuLP/CBC),time_limit,100,76,38,36,29,29,396.5,399.6,0.9922,0,0,True,7109.0,1.0,0.992,20.289,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+100,8,1.6,1,QUBO-SA (dwave-neal),ok,100,71,38,33,29,29,389.5,399.6,0.9747,0,0,True,6584.0,0.9261,0.9188,1.2145,"Bước 1 chọn 72 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+100,8,1.6,2,FIFO / FCFS,ok,100,69,41,28,21,13,458.0,467.5,0.9797,0,8,False,5565.0,0.8106,0.804,0.0002,,MÔ PHỎNG
+100,8,1.6,2,Ưu tiên (heuristic),ok,100,71,41,41,21,21,460.5,467.5,0.985,0,0,True,6677.5,0.9727,0.9648,0.0002,,MÔ PHỎNG
+100,8,1.6,2,Greedy (giá trị/giờ),ok,100,78,41,37,21,21,459.5,467.5,0.9829,0,0,True,6865.0,1.0,0.9919,0.0002,,MÔ PHỎNG
+100,8,1.6,2,ILP (PuLP/CBC),time_limit,100,78,41,37,21,21,459.5,467.5,0.9829,0,0,True,6865.0,1.0,0.9919,20.145,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+100,8,1.6,2,QUBO-SA (dwave-neal),ok,100,69,41,31,21,21,452.0,467.5,0.9668,0,0,True,6222.5,0.9064,0.899,1.2125,Bước 1 chọn 69 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+100,8,1.6,3,FIFO / FCFS,ok,100,68,43,29,31,22,405.0,412.4,0.9821,0,9,False,5558.5,0.8251,0.8209,0.0003,,MÔ PHỎNG
+100,8,1.6,3,Ưu tiên (heuristic),ok,100,69,43,42,31,31,406.5,412.4,0.9857,0,0,True,6622.0,0.9829,0.978,0.0002,,MÔ PHỎNG
+100,8,1.6,3,Greedy (giá trị/giờ),ok,100,73,43,37,31,31,403.5,412.4,0.9784,0,0,True,6682.0,0.9918,0.9869,0.0001,,MÔ PHỎNG
+100,8,1.6,3,ILP (PuLP/CBC),time_limit,100,74,43,38,31,31,409.0,412.4,0.9918,0,0,True,6737.0,1.0,0.995,20.1472,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu.",MÔ PHỎNG
+100,8,1.6,3,QUBO-SA (dwave-neal),ok,100,69,43,33,31,31,401.0,412.4,0.9724,0,0,True,6322.0,0.9384,0.9337,1.1988,Bước 1 chọn 69 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+200,12,1.2,1,FIFO / FCFS,ok,200,175,77,69,62,55,1059.5,1081.3,0.9798,0,7,False,14696.5,0.9258,0.9199,0.0004,,MÔ PHỎNG
+200,12,1.2,1,Ưu tiên (heuristic),ok,200,173,77,77,62,62,1062.0,1081.3,0.9822,0,0,True,15646.5,0.9857,0.9794,0.0004,,MÔ PHỎNG
+200,12,1.2,1,Greedy (giá trị/giờ),ok,200,183,77,77,62,62,1063.0,1081.3,0.9831,0,0,True,15874.0,1.0,0.9936,0.0003,,MÔ PHỎNG
+200,12,1.2,1,ILP (PuLP/CBC),time_limit,200,183,77,77,62,62,1063.0,1081.3,0.9831,0,0,True,15874.0,1.0,0.9936,20.1667,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu. CBC chưa vượt nghiệm khởi động greedy nên giữ nghiệm greedy.",MÔ PHỎNG
+200,12,1.2,1,QUBO-SA (dwave-neal),ok,200,139,77,69,62,62,860.5,1081.3,0.7958,0,0,True,13176.5,0.8301,0.8248,4.215,Bước 1 chọn 139 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+200,12,1.2,2,FIFO / FCFS,ok,200,165,85,69,60,50,1095.0,1117.7,0.9797,0,10,False,14011.5,0.8767,0.8712,0.0004,,MÔ PHỎNG
+200,12,1.2,2,Ưu tiên (heuristic),ok,200,168,85,85,60,60,1093.5,1117.7,0.9783,0,0,True,15865.5,0.9926,0.9865,0.0004,,MÔ PHỎNG
+200,12,1.2,2,Greedy (giá trị/giờ),ok,200,174,85,84,60,60,1100.0,1117.7,0.9842,0,0,True,15983.0,1.0,0.9938,0.0004,,MÔ PHỎNG
+200,12,1.2,2,ILP (PuLP/CBC),time_limit,200,174,85,84,60,60,1100.0,1117.7,0.9842,0,0,True,15983.0,1.0,0.9938,20.2039,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu. CBC chưa vượt nghiệm khởi động greedy nên giữ nghiệm greedy.",MÔ PHỎNG
+200,12,1.2,2,QUBO-SA (dwave-neal),ok,200,139,85,65,60,60,921.0,1117.7,0.824,0,0,True,13318.0,0.8333,0.8281,4.4307,Bước 1 chọn 139 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+200,12,1.2,3,FIFO / FCFS,ok,200,168,84,74,61,51,1052.5,1067.2,0.9862,0,10,False,14084.5,0.9026,0.8997,0.0004,,MÔ PHỎNG
+200,12,1.2,3,Ưu tiên (heuristic),ok,200,171,84,84,61,61,1056.5,1067.2,0.99,0,0,True,15414.5,0.9878,0.9847,0.0004,,MÔ PHỎNG
+200,12,1.2,3,Greedy (giá trị/giờ),ok,200,180,84,82,61,61,1058.0,1067.2,0.9914,0,0,True,15604.5,1.0,0.9968,0.0003,,MÔ PHỎNG
+200,12,1.2,3,ILP (PuLP/CBC),time_limit,200,180,84,82,61,61,1058.0,1067.2,0.9914,0,0,True,15604.5,1.0,0.9968,20.1178,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu. CBC chưa vượt nghiệm khởi động greedy nên giữ nghiệm greedy.",MÔ PHỎNG
+200,12,1.2,3,QUBO-SA (dwave-neal),ok,200,141,84,72,61,61,898.0,1067.2,0.8415,0,0,True,12954.5,0.8302,0.8275,4.3871,Bước 1 chọn 141 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit.,MÔ PHỎNG
+200,12,1.6,1,FIFO / FCFS,ok,200,138,77,56,62,43,800.0,811.1,0.9863,0,19,False,11666.0,0.831,0.8214,0.0003,,MÔ PHỎNG
+200,12,1.6,1,Ưu tiên (heuristic),ok,200,139,77,77,62,62,800.0,811.1,0.9863,0,0,True,13814.0,0.984,0.9726,0.0003,,MÔ PHỎNG
+200,12,1.6,1,Greedy (giá trị/giờ),ok,200,148,77,73,62,62,793.5,811.1,0.9783,0,0,True,14039.0,1.0,0.9884,0.0003,,MÔ PHỎNG
+200,12,1.6,1,ILP (PuLP/CBC),time_limit,200,148,77,73,62,62,793.5,811.1,0.9783,0,0,True,14039.0,1.0,0.9884,20.1399,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu. CBC chưa vượt nghiệm khởi động greedy nên giữ nghiệm greedy.",MÔ PHỎNG
+200,12,1.6,1,QUBO-SA (dwave-neal),ok,200,138,77,72,62,62,806.5,811.1,0.9943,0,0,True,13241.5,0.9432,0.9323,4.3275,"Bước 1 chọn 139 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 1 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+200,12,1.6,2,FIFO / FCFS,ok,200,125,85,52,60,29,823.5,838.0,0.9827,0,31,False,10474.0,0.7531,0.7435,0.0003,,MÔ PHỎNG
+200,12,1.6,2,Ưu tiên (heuristic),ok,200,123,85,85,60,60,826.5,838.0,0.9863,0,0,True,13115.5,0.943,0.931,0.0005,,MÔ PHỎNG
+200,12,1.6,2,Greedy (giá trị/giờ),ok,200,141,85,73,60,60,820.0,838.0,0.9785,0,0,True,13908.0,1.0,0.9872,0.0003,,MÔ PHỎNG
+200,12,1.6,2,ILP (PuLP/CBC),time_limit,200,141,85,73,60,60,820.0,838.0,0.9785,0,0,True,13908.0,1.0,0.9872,20.1222,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu. CBC chưa vượt nghiệm khởi động greedy nên giữ nghiệm greedy.",MÔ PHỎNG
+200,12,1.6,2,QUBO-SA (dwave-neal),ok,200,122,85,67,60,60,826.0,838.0,0.9857,0,0,True,12453.0,0.8954,0.8839,4.1924,"Bước 1 chọn 126 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 4 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG
+200,12,1.6,3,FIFO / FCFS,ok,200,130,84,53,61,37,790.5,800.3,0.9878,0,24,False,10477.0,0.7754,0.769,0.0003,,MÔ PHỎNG
+200,12,1.6,3,Ưu tiên (heuristic),ok,200,125,84,83,61,61,789.0,800.3,0.9859,0,0,True,12677.0,0.9382,0.9304,0.0003,,MÔ PHỎNG
+200,12,1.6,3,Greedy (giá trị/giờ),ok,200,144,84,72,61,61,789.0,800.3,0.9859,0,0,True,13512.0,1.0,0.9917,0.0003,,MÔ PHỎNG
+200,12,1.6,3,ILP (PuLP/CBC),time_limit,200,144,84,72,61,61,789.0,800.3,0.9859,0,0,True,13512.0,1.0,0.9917,20.179,"Dừng ở giới hạn 20 s — nghiệm khả thi tốt nhất (khởi động từ greedy), chưa chứng minh tối ưu. CBC chưa vượt nghiệm khởi động greedy nên giữ nghiệm greedy.",MÔ PHỎNG
+200,12,1.6,3,QUBO-SA (dwave-neal),ok,200,132,84,67,61,61,794.5,800.3,0.9928,0,0,True,12474.5,0.9232,0.9156,4.2831,"Bước 1 chọn 134 hồ sơ trên QUBO (ngân sách = tổng quỹ giờ); bước 2 xếp best-fit, 2 hồ sơ không vừa quỹ từng người.",MÔ PHỎNG

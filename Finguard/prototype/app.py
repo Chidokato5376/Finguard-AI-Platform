@@ -70,6 +70,8 @@ pages = {
         st.Page("views/intake.py", title="Tiếp nhận hồ sơ", icon="📨"),
         st.Page("views/case_workspace.py", title="Hồ sơ vụ việc", icon="📁"),
         st.Page("views/investigation.py", title="Investigation Workspace", icon="🕵️"),
+        st.Page("views/str_reports.py", title="Báo cáo STR", icon="📝"),
+        st.Page("views/case_allocation.py", title="Phân bổ hồ sơ (QAPE)", icon="🗓️"),
         st.Page("views/admin.py", title="Quản trị & nhật ký", icon="🛡️"),
     ],
     "Phân tích & mô hình": [

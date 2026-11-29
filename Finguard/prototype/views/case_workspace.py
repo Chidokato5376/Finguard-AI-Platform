@@ -6,6 +6,7 @@ import streamlit as st
 
 import cases as C
 import core
+import str_ui
 import inference as inf
 import ui
 
@@ -83,7 +84,7 @@ if case["parent_case_id"]:
 left, right = st.columns([2.3, 1])
 with left:
     tabs = st.tabs(["Tổng quan rủi ro", "Giao dịch", "Mạng lưới", "Giải thích AI", "Ghi chú & bằng chứng",
-                    "Quyết định & phê duyệt", "Dự thảo STR", "Lịch sử & nhật ký"])
+                    "Quyết định & phê duyệt", "Báo cáo STR", "Lịch sử & nhật ký"])
     with tabs[0]:
         m = st.columns(5)
         m[0].metric("Tài khoản", len(ev["accounts"]))
@@ -229,10 +230,7 @@ with left:
             else:
                 st.caption("Chưa có.")
     with tabs[6]:
-        draft = C.str_draft(svc, case, ev)
-        st.download_button("Tải dự thảo (.md)", draft, file_name=f"{cid}_du_thao_STR.md", mime="text/markdown")
-        with st.container(border=True, height=420):
-            st.markdown(draft)
+        str_ui.render(cid, key=f"str_{cid}")
     with tabs[7]:
         st.markdown("**Lịch sử trạng thái**")
         st.dataframe(pd.DataFrame([{
