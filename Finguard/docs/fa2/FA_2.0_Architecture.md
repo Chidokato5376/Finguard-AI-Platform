@@ -27,8 +27,8 @@ Dữ liệu là **IBM AMLWorld HI-Medium**: giao dịch ngân hàng **mô phỏn
                  │ đọc (gói dựng sẵn)             │ ghi qua dịch vụ (RBAC)         │
  ┌───────────────▼──────────────┐ ┌──────────────▼───────────────┐ ┌──────────────▼───────────────┐
  │ Phân tích & phát hiện        │ │ Quản lý hồ sơ (src/cases)    │ │ Báo cáo STR (src/reporting)  │
- │ GBDT (M0 web / M2s chọn)     │ │ CaseService · SQLite         │ │ builder · STRService · export│
- │ DRRE R7 (thử nghiệm)         │ │ 13 trạng thái · nhiều mắt    │ │ phiên bản · kiểm tra · ZIP   │
+ │ GBDT M2s (42 cột, web)       │ │ CaseService · SQLite         │ │ builder · STRService · export│
+ │ DRRE R7 (nghiên cứu)         │ │ 13 trạng thái · nhiều mắt    │ │ phiên bản · kiểm tra · ZIP   │
  │ SHAP · Network engine        │ │ nhật ký chỉ ghi thêm         │ │ nộp MÔ PHỎNG                 │
  │ (src/network)                │ └──────────────┬───────────────┘ └──────────────┬───────────────┘
  └───────────────┬──────────────┘                │                                │

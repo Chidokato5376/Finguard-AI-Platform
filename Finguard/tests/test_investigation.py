@@ -58,6 +58,10 @@ def test_dong_thoi_gian_loc_dung(alert):
 
 @pytest.mark.parametrize("direction", ["forward", "backward"])
 def test_truy_vet_dung_thu_tu_thoi_gian(alert, direction):
+    if direction == "backward":   # cần một cảnh báo 🔴 mà tài khoản gửi có khoản tiền vào quan sát được
+        df = core.sample()
+        crit = df[df["level"] == "critical"].sort_values("score_he_thong", ascending=False)
+        alert = next({**r.to_dict()} for _, r in crit.iterrows() if len(I._rows_of(r["account_id"], "counterparty_id")))
     tr = I.trace(alert["account_id"], direction, depth=3, max_hold_hours=72)
     assert len(tr) and tr["hop"].min() == 1
     first = tr[tr["hop"] == 1]

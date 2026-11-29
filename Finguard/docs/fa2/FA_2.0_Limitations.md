@@ -16,7 +16,7 @@ Tài liệu này liệt kê **mọi giới hạn đã biết**, kèm bằng ch�
 
 ## 2. Mô hình
 
-- **Mô hình đang chạy trên web vẫn là M0** (có rò rỉ thứ tự). M0 có AUPRC test cao hơn M2s (0,555 so với 0,523) nhờ rò rỉ này, nhưng với 71 vụ hoàn toàn mới chỉ phát hiện 85,9% so với 91,5% của M2s. M2s chưa thay trên web vì làm vậy phải dựng lại gói web, SHAP và luồng chạy thử trực tiếp với 42 cột. Đây là việc đề xuất đầu tiên.
+- **Web đã chuyển từ M0 sang M2s** (29/11/2026). M0 có AUPRC test cao hơn M2s (0,555 so với 0,523) nhờ rò rỉ thứ tự dòng cùng phút, nhưng với 71 vụ hoàn toàn mới chỉ phát hiện 85,9% so với 91,5% của M2s. Trên AMLWorld, các con số «đẹp» của web vì vậy thấp hơn trước; đó là cái giá của việc bỏ tín hiệu không tồn tại khi chạy thật.
 - **DRRE R7:**
   - kém GBDT (AUPRC val 0,42 so với 0,59);
   - học trên cột có rò rỉ;

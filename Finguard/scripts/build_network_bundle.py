@@ -1,7 +1,7 @@
 """FA 2.0 Phase 5 — dựng gói mạng lưới cho web (prototype/bundle/network/).
 
 Chạy Rapid Fund Dispersion Engine (Phase 4) trên TOÀN BỘ val HI-Medium với ĐÚNG điểm hệ thống
-mà web đang hiển thị (95% phân vị GBDT 28 + 5% phân vị DRRE R7, như build_prototype_bundle.py),
+mà web đang hiển thị (phân vị điểm GBDT M2s trên toàn val, như build_prototype_bundle.py),
 neo vào giao dịch có mức 🟡 trở lên theo ngưỡng của web. Ghi:
 
   network/subgraphs.parquet   — một dòng mỗi mạng con (mã ổn định, loại, vai trò, số đo, chỉ báo)
@@ -36,7 +36,7 @@ from src.network.graph import TemporalGraph, load_config  # noqa: E402
 from src.network.scoring import noisy_or  # noqa: E402
 
 MEDIUM = ROOT / "data/processed_hi_medium"
-SCORES = ROOT / "reports/r7/leaderboard/processed_hi_medium_val/scores"
+SCORES = ROOT / "reports/phase_03_detection/scores/HI-Medium"
 BUNDLE = ROOT / "prototype/bundle"
 OUT = BUNDLE / "network"
 
@@ -51,10 +51,8 @@ def main() -> int:
     universe = val["eval_universe"].fillna(True).astype(bool).to_numpy()
 
     # Điểm hệ thống y hệt web (build_prototype_bundle.py)
-    g28, r7 = np.load(SCORES / "gbdt_28.npy"), np.load(SCORES / "R7.npy")
-    pct = lambda s: np.searchsorted(np.sort(s[universe]), s, side="right") / universe.sum()  # noqa: E731
-    w = float(results["w_drre"])
-    system = (1 - w) * pct(g28) + w * pct(r7)
+    m2s = np.load(SCORES / "G_M2s.npy").astype(np.float64)
+    system = np.searchsorted(np.sort(m2s[universe]), m2s, side="right") / universe.sum()
     th = results["thresholds"]
     level = np.where(system >= th["critical"], "critical", np.where(system >= th["medium"], "medium", "low"))
     cal = results["calibration"]
@@ -106,7 +104,7 @@ def main() -> int:
     (OUT / "fx_rates.json").write_text(json.dumps(rates, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "meta.json").write_text(json.dumps({
         "source": "AMLWorld HI-Medium, toàn bộ tập validation (bỏ tự chuyển)",
-        "score": "điểm hệ thống của web: 95% phân vị GBDT 28 + 5% phân vị DRRE R7",
+        "score": "điểm hệ thống của web: phân vị GBDT M2s (42 cột) trên toàn val",
         "anchor": "mạng con cấu trúc chỉ giữ khi có ≥ 1 giao dịch mức 🟡 trở lên",
         "config": cfg, "graph": {"accounts": len(g.nodes), "transactions": len(g.edges)},
         "subgraphs": subgraphs["type"].value_counts().to_dict(), "edges_exported": len(edges),

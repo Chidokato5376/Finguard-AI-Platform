@@ -16,18 +16,17 @@ ui.header("Model Insights", "Kết quả đánh giá đã lưu của các mô h�
 st.subheader("Model version")
 v = st.columns(3)
 with v[0]:
-    ui.card("DRRE R7 · drre_r7_hi_medium.pt",
-            "DRRE v2: bộ nhớ hành vi GRU + đồ thị giao dịch hai chiều chỉ dùng 24 giờ quá khứ (3 lớp, fanout 10), "
-            "28 đặc trưng. Train 4 epoch trên HI-Medium (seed 42, CPU, ~20 giờ); checkpoint chọn theo điểm làm mượt = "
-            "<b>epoch 3</b>.")
+    ui.card(f"{res['model']['name']} · {res['model']['file']} — đang dùng",
+            res["model"]["description"] + " Điểm hệ thống = phân vị điểm M2s; 3 mức cảnh báo, ngưỡng chọn trên "
+            "val-chọn. Giải thích: SHAP TreeExplainer.")
 with v[1]:
-    ui.card("GBDT 28 · gbdt_28_hi_medium.joblib",
-            "HistGradientBoosting (scikit-learn 1.4.2), 200 cây, cân bằng lớp, không dừng sớm, seed 42. "
-            "Học lại đúng cấu hình bảng xếp hạng — điểm khớp tới sai số 3×10⁻⁸.")
+    ui.card("GBDT 28 (M0) · gbdt_28_hi_medium.joblib — mô hình web cũ",
+            "28 cột, cùng siêu tham số. Có rò rỉ thứ tự dòng cùng phút của bộ sinh dữ liệu (Phase 2); trên test cao "
+            "hơn M2s về AUPRC nhưng kém hơn với vụ hoàn toàn mới. Thay bằng M2s ngày 29/11/2026.")
 with v[2]:
-    ui.card("Hệ thống FINGUARD · v2026.11",
-            f"Trộn thứ hạng {100 * (1 - res['w_drre']):.0f}% GBDT + {100 * res['w_drre']:.0f}% DRRE (trọng số chọn trên "
-            "nửa đầu val). 3 mức cảnh báo, ngưỡng chọn trên val. Giải thích: SHAP TreeExplainer.")
+    ui.card("DRRE R7 · drre_r7_hi_medium.pt — nghiên cứu",
+            "Bộ nhớ hành vi GRU + đồ thị giao dịch hai chiều chỉ dùng quá khứ, 28 cột (bản có rò rỉ). Không còn trong "
+            "điểm hệ thống; giữ để tham khảo và tái lập (bảng dưới).")
 
 st.subheader("Dataset information")
 data = pd.DataFrame([
@@ -54,8 +53,35 @@ if split == "Train":
     st.plotly_chart(ui.style(fig, 380), use_container_width=True)
     st.stop()
 if split == "Test":
-    st.warning("Chưa đánh giá trên tập test. Tập test được giữ nguyên, chỉ chạy MỘT lần sau khi chốt mô hình "
-               "(bước R10) để tránh chọn mô hình theo test. Trang này không hiển thị số nào cho test.", icon="🔒")
+    te = res.get("test_eval", {})
+    if not te:
+        st.warning("Chưa có kết quả tập test trong gói.", icon="🔒")
+        st.stop()
+    st.info(f"Tập test HI-Medium chạy **một lần** ({te['ran_at'].replace('T', ' ')}) theo giao thức đăng ký trước "
+            "(reports/phase_08_validation/test_protocol.md): mô hình, ngưỡng, chỉ số chốt trên val; 5 seed; khóa "
+            "sau khi chạy. Không chỉnh mô hình sau khi xem số dưới đây.", icon="🔒")
+    names = {"G_M2s": "M2s (đang dùng)", "G_M4s": "M4s (đầy đủ RFD)", "G_M0s": "M0s (bỏ mạng lưới)",
+             "G_M0s+RT": "M0s + Rapid Transfer", "G_base18s": "GBDT only (18 cột)", "G_M0": "M0 (web cũ, rò rỉ)"}
+    st.dataframe(pd.DataFrame([{
+        "Mô hình": names.get(m, m), "AUPRC (TB 5 seed)": d["auprc_mean"], "± độ lệch chuẩn": d["auprc_std"],
+        "ROC-AUC": d["roc_auc_mean"], "Precision@1000": d["precision@1000_mean"], "F1 🔴": d["critical_f1_mean"],
+        "Precision 🔴 (seed 42)": d["seed42"]["critical_precision"], "Recall 🔴": d["seed42"]["critical_recall"],
+        "Recall 🟡": d["seed42"]["medium_recall"],
+        "Vụ trọn trong test": te["case_recall"].get(m, {}).get("trọn trong test")}
+        for m, d in sorted(te["models"].items(), key=lambda kv: -kv[1]["auprc_mean"])]).style.format(
+        {c: "{:.3f}" for c in ["AUPRC (TB 5 seed)", "± độ lệch chuẩn", "ROC-AUC", "Precision@1000", "F1 🔴",
+                               "Precision 🔴 (seed 42)", "Recall 🔴", "Recall 🟡", "Vụ trọn trong test"]}),
+        hide_index=True, use_container_width=True)
+    d = te["deltas_seed42"]
+    c = st.columns(2)
+    c[0].metric("M2s − M0s (AUPRC, seed 42)", core.dec(d["G_M2s − G_M0s"]["delta"], 3, sign=True),
+                "KTC 95% [" + "; ".join(core.dec(x, 3, sign=True) for x in d["G_M2s − G_M0s"]["ci95"]) + "]")
+    c[1].metric("M2s − M0 (AUPRC, seed 42)", core.dec(d["G_M2s − G_M0"]["delta"], 3, sign=True),
+                "KTC 95% [" + "; ".join(core.dec(x, 3, sign=True) for x in d["G_M2s − G_M0"]["ci95"]) + "]",
+                delta_color="off")
+    st.caption(f"{core.fmt_num(te['rows'])} giao dịch, {core.fmt_num(te['positives'])} rửa tiền. Đặc trưng mạng lưới "
+               "giúp ích có ý nghĩa (M2s − M0s); M0 cao hơn nhờ thứ tự dòng cùng phút của bộ sinh, không có khi chạy "
+               "thật. Chi tiết: docs/fa2/FA_2.0_Model_Evaluation.md.")
     st.stop()
 
 which = st.radio("Bộ dữ liệu", list(boards), horizontal=True)
@@ -94,7 +120,7 @@ for col, (title, cm) in zip(cols, mats.items()):
     col.caption(f"Precision {core.fmt_pct(p, 1)} · Recall {core.fmt_pct(r, 1)} · cảnh báo "
                 f"{core.fmt_num(cm['TP'] + cm['FP'])}")
 
-st.subheader("DRRE bổ sung thông tin cho GBDT (P2, không rò rỉ)")
+st.subheader("Nghiên cứu: DRRE bổ sung thông tin cho GBDT 28 (P2) — không còn dùng trong điểm hệ thống")
 p2 = res["p2_hi_medium"]
 ci = p2["vs_base_ci95"]["tron_thu_hang"]
 k = st.columns(4)

@@ -1,6 +1,6 @@
 {
  "source": "AMLWorld HI-Medium, toàn bộ tập validation (bỏ tự chuyển)",
- "score": "điểm hệ thống của web: 95% phân vị GBDT 28 + 5% phân vị DRRE R7",
+ "score": "điểm hệ thống của web: phân vị GBDT M2s (42 cột) trên toàn val",
  "anchor": "mạng con cấu trúc chỉ giữ khi có ≥ 1 giao dịch mức 🟡 trở lên",
  "config": {
   "graph": {
@@ -33,7 +33,7 @@
    "max_depth": 4,
    "max_nodes": 60,
    "min_layers": 2,
-   "seed_min_score": 0.9966042473789221
+   "seed_min_score": 0.9966866838490772
   },
   "gather_scatter": {
    "max_gap_hours": 72
@@ -47,24 +47,24 @@
   "transactions": 4689430
  },
  "subgraphs": {
-  "RELAY": 4288,
-  "CHAIN": 3490,
-  "FAN_IN": 2692,
-  "FAN_OUT": 442,
+  "RELAY": 4551,
+  "CHAIN": 3717,
+  "FAN_IN": 2854,
+  "FAN_OUT": 439,
   "GATHER_SCATTER": 6
  },
- "edges_exported": 122594,
- "inferred_links": 76327,
+ "edges_exported": 130443,
+ "inferred_links": 80673,
  "timings_seconds": {
-  "fan_in": 9.99286260001827,
-  "fan_out": 17.883153799921274,
-  "relay": 11.900664400076494,
-  "gather_scatter": 0.006300900015048683,
-  "chain": 2.3046898000175133,
-  "extract": 3.653388599981554,
+  "fan_in": 19.13686789991334,
+  "fan_out": 19.170030700042844,
+  "relay": 11.91952290001791,
+  "gather_scatter": 0.0045053999638184905,
+  "chain": 2.330157299991697,
+  "extract": 3.538927700021304,
   "n_links": 2307036,
-  "n_alert_edges": 14579,
+  "n_alert_edges": 15174,
   "anchored": true
  },
- "build_seconds": 80.0
+ "build_seconds": 121.7
 }

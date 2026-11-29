@@ -127,7 +127,7 @@ def register_window_alert(svc: CaseService, user: str, tx_id: int) -> str:
     r = core.sample().iloc[int(tx_id)]
     return svc.register_alert(user, key_of(tx_id), account_id=str(r["account_id"]), counterparty_id=str(r["counterparty_id"]),
                               tx_time=r["timestamp"], amount=float(r["amount"]), currency=str(r["currency"]),
-                              score=float(r["score_he_thong"]), level=str(r["level"]), model="GBDT 28 + DRRE R7")
+                              score=float(r["score_he_thong"]), level=str(r["level"]), model=core.model_name())
 
 
 def known_accounts() -> set[str]:
@@ -204,7 +204,7 @@ def red_flags(ev: dict) -> list[str]:
 
 
 DATA_BASIS = ("AMLWorld HI-Medium (IBM — dữ liệu giao dịch MÔ PHỎNG), khung 3 giờ của tập validation, chấm điểm bằng "
-              "GBDT 28 đặc trưng + DRRE R7; mạng con từ Rapid Fund Dispersion Engine (Phase 4).")
+              "GBDT M2s (42 đặc trưng); mạng con từ Rapid Fund Dispersion Engine (Phase 4).")
 
 
 def str_evidence(case: dict, ev: dict | None = None, max_tx: int = 300) -> dict:
@@ -305,7 +305,7 @@ def seed_demo(svc: CaseService) -> None:
     c1 = svc.create_case("system", "INTERNAL_DETECTION", f"Cảnh báo 🔴 TX-{tx:06d} trong cụm {clusters.iloc[0]['cluster']}",
                          priority="Khẩn", accounts=[str(r["account_id"]), str(r["counterparty_id"])], tx_keys=[key_of(tx)],
                          alert_ids=[alert], source_ref=alert, is_demo=True,
-                         source_detail={"Nguồn": "Engine FinGuard (GBDT 28 + DRRE R7)", "Cảnh báo": alert})
+                         source_detail={"Nguồn": "Engine FinGuard (GBDT M2s)", "Cảnh báo": alert})
     svc.act("u_mgr", c1, "start_assessment")
     svc.act("u_mgr", c1, "assign", assignee="u_inv1", reason="Ưu tiên theo điểm AI")
     svc.act("u_inv1", c1, "start_investigation")
@@ -376,4 +376,4 @@ def seed_demo(svc: CaseService) -> None:
                         priority=["Khẩn", "Cao", "Trung bình", "Cao", "Thấp", "Trung bình"][i - 4],
                         accounts=[str(r["account_id"]), str(r["counterparty_id"])], tx_keys=[key_of(tx)], alert_ids=[alert],
                         source_ref=alert, is_demo=True,
-                        source_detail={"Nguồn": "Engine FinGuard (GBDT 28 + DRRE R7)", "Cảnh báo": alert})
+                        source_detail={"Nguồn": "Engine FinGuard (GBDT M2s)", "Cảnh báo": alert})

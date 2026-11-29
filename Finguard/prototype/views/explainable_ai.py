@@ -8,7 +8,7 @@ import inference as inf
 import ui
 
 ui.header("Explainable AI", "Giải thích bằng SHAP (TreeExplainer, giá trị chính xác — không xấp xỉ, không giả lập) "
-          "trên GBDT 28 đặc trưng, thành phần chiếm 95% điểm hệ thống.")
+          "trên GBDT M2s (42 đặc trưng) — toàn bộ điểm hệ thống.")
 
 if not inf.shap_available():
     st.error("Môi trường chưa cài `shap` — trang này không hiển thị giá trị thay thế. Cài: `pip install shap`.")
@@ -51,7 +51,8 @@ logit = base + sv.sum()
 m = st.columns([1.5, 1, 1, 1])
 m[0].metric("Risk Level", f"{core.LEVELS[r['level']][0]} {core.LEVELS[r['level']][1]}")
 m[1].metric("Risk Score (hệ thống)", core.dec(100 * r["score_he_thong"], 3))
-m[2].metric("Phân vị GBDT / DRRE", f"{100 * r['pct_gbdt_28']:.2f} / {100 * r['pct_R7']:.2f}".replace(".", ","))
+m[2].metric("Phân vị M2s / M0 cũ", f"{100 * r['pct_gbdt']:.2f} / {100 * r['pct_gbdt_28']:.2f}".replace(".", ","),
+            help="M0 = mô hình web cũ (GBDT 28 cột, có rò rỉ thứ tự dòng cùng phút) — chỉ để so sánh.")
 m[3].metric("Fraud Probability (ước tính)", core.fmt_pct(float(core.probability(np.array([r["score_he_thong"]]))[0]), 1))
 
 order = np.argsort(-np.abs(sv))[:12]
@@ -91,9 +92,7 @@ for x in up.head(3).itertuples():
     sentences.append(f"{name} = {inf.value_text(x.f, x.x)} (phân vị {pct[x.f]:.0f} trên val) khiến mô hình "
                      "thấy giao dịch giống các mẫu rửa tiền đã học")
 text = "; ".join(sentences) if sentences else "không có yếu tố nào đẩy rủi ro lên rõ rệt"
-st.info(f"Giao dịch TX-{tx:06d} được xếp **{core.LEVELS[r['level']][1]}** vì {text}. "
-        f"Ngoài ra, DRRE (đọc lịch sử hành vi và mạng lưới 24 giờ trước) xếp giao dịch ở phân vị "
-        f"{core.dec(100 * r['pct_R7'], 2)}, góp 5% vào điểm cuối.", icon="💬")
+st.info(f"Giao dịch TX-{tx:06d} được xếp **{core.LEVELS[r['level']][1]}** vì {text}.", icon="💬")
 if bool(r["label"]):
     st.caption(f"Kiểm chứng: nhãn AMLWorld = rửa tiền, kiểu {r['laundering_pattern'] or 'UNSPECIFIED'} — "
                f"{core.PATTERN_LABELS.get(r['laundering_pattern'] or 'UNSPECIFIED', '')}.")

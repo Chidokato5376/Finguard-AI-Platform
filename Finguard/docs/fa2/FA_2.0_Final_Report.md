@@ -11,7 +11,7 @@ FinGuard AI 2.0 là prototype hỗ trợ cán bộ PCRT, đi hết quy trình **
 | Kiểm định độc lập | Tập test HI-Medium (4,6 triệu GD, 4.580 dương) chạy **một lần** theo giao thức đăng ký trước, 5 seed |
 | Mô hình chính M2s | AUPRC test **0,523 ± 0,005**, ROC-AUC 0,986, Precision@1000 0,948; 🔴 P 69,5% / R 44,1%; phát hiện **94,9%** số vụ có kiểu hình |
 | Đặc trưng mạng lưới FA 2.0 | +0,030 AUPRC test, KTC 95% [+0,020; +0,042] |
-| Mô hình web M0 | AUPRC test 0,555, nhưng nhờ rò rỉ thứ tự dòng cùng phút; với vụ hoàn toàn mới, M0 85,9% so với M2s 91,5%. **Khuyến nghị chuyển web sang M2s** |
+| Mô hình web cũ M0 | AUPRC test 0,555, nhưng nhờ rò rỉ thứ tự dòng cùng phút; với vụ hoàn toàn mới, M0 85,9% so với M2s 91,5%. **Web đã chuyển sang M2s** (29/11/2026, sau Phase 8) |
 | Đầu-cuối | 14 bước, từ giao dịch thô đến đóng hồ sơ, chạy thông trên dữ liệu MÔ PHỎNG (có test) |
 | Bảo mật | RBAC ở tầng xử lý, nhiều mắt, nhật ký chỉ ghi thêm; 9 test bảo mật mới |
 | Độ bền engine | Rõ phạm vi phát hiện: ≥ 5 đối tác, giữ tiền < 72 giờ; chuỗi nhiều nhánh chỉ dựng lại một phần (giới hạn đã ghi) |
@@ -28,7 +28,7 @@ Chi tiết ở `FA_2.0_Model_Evaluation.md`.
 | M0s+RT | 0,517 ± 0,006 | 0,497 ± 0,006 | 0,520 |
 | **M2s (+ mạng lưới, chọn)** | **0,537 ± 0,006** | **0,523 ± 0,005** | **0,540** |
 | M4s (đầy đủ RFD) | 0,539 ± 0,003 | 0,526 ± 0,004 | 0,545 |
-| M0 (web, có rò rỉ) | 0,582 ± 0,012 | 0,555 ± 0,014 | 0,578 |
+| M0 (web cũ, có rò rỉ) | 0,582 ± 0,012 | 0,555 ± 0,014 | 0,578 |
 | M0s ⊕ DRRE R7 | 0,542 ± 0,003 | không đánh giá | — |
 
 **Phát hiện cần lưu ý:**
@@ -105,7 +105,7 @@ Xem `FA_2.0_Demo_Guide.md`.
 | Kịch bản | Dữ liệu | Ghi nhãn |
 |---|---|---|
 | A — gom rồi tỏa qua tài khoản trung gian | `GS-A8AC9F5977` (6 nguồn → trung gian → 7 đích) | AMLWorld — dữ liệu mô phỏng của IBM; bản tổng hợp `SP.fan_in_fan_out` là MÔ PHỎNG |
-| B — chuỗi nhiều tầng, chuyển tiếp nhanh, nhiều đường đi | `CH-CC1EEE91DF` (7 tầng, 20 tài khoản) | như trên; bản tổng hợp `SP.layered_chain` |
+| B — chuỗi nhiều tầng, chuyển tiếp nhanh, nhiều đường đi | `CH-47ABE039E4` (7 tầng, 14 tài khoản) | như trên; bản tổng hợp `SP.layered_chain` |
 | C — yêu cầu từ cơ quan bên ngoài → điều tra → trình phê duyệt | CASE-00003 (EXTERNAL_REQUEST, văn bản minh họa) | Hồ sơ demo |
 
 ## 7. Tiêu chí nghiệm thu FA 2.0
@@ -127,7 +127,7 @@ Xem `FA_2.0_Demo_Guide.md`.
 
 ## 8. Việc đề xuất tiếp theo (ưu tiên)
 
-1. **Chuyển web sang M2s:** dựng lại gói web, SHAP 42 cột, luồng chạy thử trực tiếp.
+1. ~~Chuyển web sang M2s~~: **đã làm** sau Phase 8. Gói web dựng lại với 42 cột, điểm hệ thống = phân vị M2s, ngưỡng chọn trên val-chọn, SHAP và chạy thử trực tiếp trên M2s, gói mạng lưới neo theo cảnh báo của M2s; DRRE R7 không còn trong điểm.
 2. **Engine mạng lưới:** nối khoản ra với mọi khoản vào trong cửa sổ giữ tiền (khớp số tiền) để dựng đủ chuỗi nhiều nhánh; đánh giá lại trên val.
 3. **Phân tích lỗi UNSPECIFIED** (40% dương).
 4. **Đánh giá độc lập** trên HI-Large / LI-Medium; hiệu chỉnh ngưỡng theo thời gian.

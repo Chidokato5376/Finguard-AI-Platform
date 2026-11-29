@@ -89,15 +89,22 @@ st.dataframe(pd.DataFrame({
     "Risk Score": (100 * recent["score_he_thong"]).round(3),
 }), hide_index=True, use_container_width=True)
 
-st.subheader("Hiệu năng mô hình (validation HI-Medium, 4,6 triệu giao dịch)")
-med = res["leaderboard_hi_medium"]["models"]
-p2 = res["p2_hi_medium"]
-k = st.columns(4)
-k[0].metric("PR-AUC hệ thống (nửa sau val)", core.dec(p2["auprc_b"]["tron_thu_hang"], 3),
-            f"+{core.dec(p2['auprc_b']['tron_thu_hang'] - p2['auprc_b']['gbdt_28'], 3)} nhờ DRRE", delta_color="normal")
-k[1].metric("Precision của 500 cảnh báo đầu", core.fmt_pct(med["gbdt_28"]["caught@500"] / 500, 0))
-k[2].metric("Mức Chặn ngay: Precision / Recall",
-            f"{core.fmt_pct(th['critical_precision'], 0)} / {core.fmt_pct(th['critical_recall'], 0)}")
-k[3].metric("Bắt 70% vụ khi chỉ xem", core.fmt_pct(th["medium_top_share"], 2) + " GD")
-ui.source_note("prototype/bundle/results.json (bảng xếp hạng reports/r7/leaderboard, P2 không rò rỉ). "
-               "Chi tiết ở trang Model Insights.")
+te = res.get("test_eval", {})
+st.subheader(f"Hiệu năng {core.model_name()} — kiểm định độc lập trên tập test HI-Medium "
+             f"({core.fmt_num(te.get('rows', 0))} giao dịch, chạy một lần)")
+mt = te.get("models", {}).get("G_M2s", {})
+k = st.columns(2)
+k2 = st.columns(2)
+if mt:
+    k[0].metric("PR-AUC test (5 seed)", f"{core.dec(mt['auprc_mean'], 3)} ± {core.dec(mt['auprc_std'], 3)}")
+    k[1].metric("Precision của 1.000 cảnh báo đầu (test)", core.fmt_pct(mt["precision@1000_mean"], 1))
+    s42 = mt["seed42"]
+    k2[0].metric("Mức Chặn ngay (test): Precision / Recall",
+                 f"{core.fmt_pct(s42['critical_precision'], 0)} / {core.fmt_pct(s42['critical_recall'], 0)}")
+    k2[1].metric("Vụ có kiểu hình được phát hiện (test, mức 🟡)",
+                 core.fmt_pct(te["case_recall"]["G_M2s"]["mọi vụ có nhãn kiểu hình"], 1))
+else:
+    k[0].metric("Mức Chặn ngay (val): Precision / Recall",
+                f"{core.fmt_pct(th['critical_precision'], 0)} / {core.fmt_pct(th['critical_recall'], 0)}")
+ui.source_note("prototype/bundle/results.json ← reports/phase_08_validation (giao thức đăng ký trước, 5 seed). "
+               "Ngưỡng chọn trên val-chọn. Chi tiết ở trang Model Insights.")

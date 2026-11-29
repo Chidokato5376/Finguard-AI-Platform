@@ -1,9 +1,9 @@
 """FINGUARD AI — Intelligent Transaction Risk Management (prototype vòng 2, AI-Quantum Challenge 2026).
 
 Ứng dụng cho người dùng cuối, chạy trên các mô hình ĐÃ HUẤN LUYỆN của dự án (không train lại):
-  * GBDT 28 đặc trưng kịch bản (prototype/bundle/models/gbdt_28_hi_medium.joblib)
-  * DRRE R7 — bộ nhớ hành vi + đồ thị giao dịch chỉ dùng quá khứ (drre_r7_hi_medium.pt)
-  * Điểm hệ thống = trộn thứ hạng 95% GBDT + 5% DRRE; giải thích bằng SHAP TreeExplainer
+  * GBDT M2s — 42 đặc trưng (18 gốc strict + 10 kịch bản + 14 mạng lưới), prototype/bundle/models/gbdt_m2s_hi_medium.joblib
+  * Điểm hệ thống = phân vị điểm M2s; giải thích bằng SHAP TreeExplainer
+  * DRRE R7 và GBDT 28 (M0, mô hình web cũ) chỉ giữ để tham khảo
   * QAPE — phân bổ ca trực bằng Greedy / ILP / QUBO (ủ mô phỏng, QAOA)
 Dữ liệu trình diễn: AMLWorld HI-Medium (IBM), tập val; tập test chưa chạm.
 
@@ -54,7 +54,7 @@ with st.sidebar:
     st.markdown("**Workspace**")
     st.caption(f"Dữ liệu: AMLWorld HI-Medium (IBM) · tập **validation** · {w[0][11:16]}–{w[1][11:16]} "
                "13/09/2022 · 233.762 giao dịch thật đã chấm điểm.")
-    st.caption("Mô hình: GBDT 28 đặc trưng (95%) + DRRE R7 (5%) · giải thích SHAP · QAPE.")
+    st.caption("Mô hình: GBDT M2s, 42 đặc trưng (kiểm định trên test: PR-AUC 0,523 ± 0,005) · giải thích SHAP · QAPE.")
     st.divider()
     st.caption("● DEMO ENVIRONMENT — dữ liệu mô phỏng công khai của IBM, không chứa khách hàng thật.")
     st.caption("Kết quả chỉ hỗ trợ rà soát. Quyết định chặn / báo cáo giao dịch đáng ngờ do chuyên viên đưa ra.")
