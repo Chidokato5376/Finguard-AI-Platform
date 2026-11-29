@@ -41,8 +41,8 @@ FinGuard AI chấm điểm **100% giao dịch**, chọn ra số ít giao dịch 
 | **DRRE R7** (Dynamic Risk Representation Engine) | Mô hình học sâu: bộ nhớ hành vi (GRU, K-slot) + đồ thị giao dịch chỉ dùng quá khứ (BiEdge 3 lớp); trộn 5% theo thứ hạng |
 | **SHAP** | Giải thích từng giao dịch và toàn cục (TreeExplainer trên GBDT) |
 | **Phân tích mạng lưới** | Cụm tài khoản nối bởi giao dịch bị cảnh báo, đường đi của tiền |
-| **Nghiệp vụ PCRT** | 4 luồng tiếp nhận, hồ sơ vụ việc, phân quyền theo vai trò, nguyên tắc 4 mắt, nhật ký kiểm toán, dự thảo STR |
-| **QAPE** | Chọn cảnh báo cho ca trực dưới ràng buộc thời gian: Greedy, ILP chính xác, QUBO (ủ mô phỏng), QAOA (thử nghiệm) |
+| **Nghiệp vụ PCRT** | 4 luồng tiếp nhận, hồ sơ vụ việc, phân quyền theo vai trò, nguyên tắc nhiều mắt, nhật ký kiểm toán, báo cáo STR có phiên bản (rà soát → phê duyệt, xuất DOCX / PDF / ZIP, nộp mô phỏng) |
+| **QAPE** | Chọn cảnh báo cho ca trực và phân bổ hồ sơ cho cán bộ theo ưu tiên, giờ ước tính, hạn, quỹ giờ: FIFO, ưu tiên, Greedy, ILP, QUBO (ủ mô phỏng), QAOA (thử nghiệm) |
 
 FinGuard AI **hỗ trợ** cán bộ; quyết định cuối cùng (chặn, lập và gửi STR) luôn do con người đưa ra.
 
@@ -98,8 +98,10 @@ Streamlit, giao diện Dark Navy / Cyan, 12 trang trong 3 nhóm; chạy thật t
 | | Transaction Analysis | Tải tệp giao dịch, kiểm tra đầu vào, chấm GBDT + DRRE trực tiếp, SHAP từng dòng |
 | **Nghiệp vụ PCRT** | Quy trình nghiệp vụ | Vòng đời 13 trạng thái, 4 nguồn, quy tắc chuyển trạng thái, ma trận phân quyền |
 | | Tiếp nhận hồ sơ | Biểu mẫu theo 4 nguồn, tra cứu nhanh tài khoản; chặn tạo trùng hồ sơ cho cùng cảnh báo |
-| | Hồ sơ vụ việc | Tiến trình, bằng chứng (giao dịch, mạng lưới, SHAP), quyết định & phê duyệt, dự thảo STR, nhật ký; chỉ hiện thao tác hợp lệ với vai trò; chuyển cán bộ, gộp, tách hồ sơ |
+| | Hồ sơ vụ việc | Tiến trình, bằng chứng (giao dịch, mạng lưới, SHAP), quyết định & phê duyệt, báo cáo STR, nhật ký; chỉ hiện thao tác hợp lệ với vai trò; chuyển cán bộ, gộp, tách hồ sơ |
 | | Investigation Workspace | Mở cảnh báo / mạng lưới / tài khoản / hồ sơ: tóm tắt bằng chứng, dòng thời gian, truy vết dòng tiền, mạng lưới tương tác (chọn, lọc, mở rộng), SHAP, ghi chú điều tra |
+| | Báo cáo STR | Bản nháp 11 nhóm tổng hợp từ hồ sơ (trường thiếu được đánh dấu, không tự điền), kiểm tra báo cáo, vòng cán bộ lập → rà soát → phê duyệt, phiên bản & so sánh, xuất DOCX / PDF / gói ZIP có manifest SHA-256, nộp **mô phỏng** |
+| | Phân bổ hồ sơ (QAPE) | Hàng đợi hồ sơ chưa phân công, quỹ giờ cán bộ, so sánh 6 phương pháp + cận LP; lãnh đạo bấm áp dụng phân công |
 | | Quản trị & nhật ký | Người dùng & vai trò, nhật ký kiểm toán toàn hệ thống (lọc, tải CSV), cấu hình quy trình, đặt lại dữ liệu minh họa |
 | **Phân tích & mô hình** | Fraud Network Intelligence | 151 cụm tài khoản đáng ngờ, khám phá mạng lưới, lịch sử tài khoản |
 | | Explainable AI | SHAP toàn cục và từng giao dịch, đường đi của tiền |
@@ -116,7 +118,7 @@ Streamlit, giao diện Dark Navy / Cyan, 12 trang trong 3 nhóm; chạy thật t
 | 3 · Giám sát tự động | Engine chấm điểm (mô hình / quy tắc) | Phân bổ hàng đợi (QAPE) → cán bộ đánh giá → điều tra / đóng báo động giả → STR → duyệt → NHNN |
 | 4 · Rà soát định kỳ | Danh sách khách hàng rủi ro cao | Rà soát tăng cường (EDD) → đề xuất xếp hạng / biện pháp → duyệt → cập nhật hồ sơ rủi ro |
 
-Vai trò demo (chọn ở thanh bên): Cán bộ Chi nhánh, Cán bộ điều tra, Cán bộ rà soát, Lãnh đạo PCRT, Quản trị hệ thống. Hồ sơ đi qua vòng **điều tra → rà soát → phê duyệt**; người điều tra không tự rà soát, người điều tra / rà soát không tự phê duyệt; AI chỉ tạo cảnh báo và hồ sơ ở trạng thái Mới, không có đường nào để kết luận, phê duyệt hay gửi báo cáo. Quyền được kiểm ở tầng xử lý (`src/cases/`), không chỉ ở giao diện. Hồ sơ lưu bền vững trong SQLite (`Finguard/prototype/data/cases.sqlite`); nhật ký kiểm toán ghi giá trị trước / sau / lý do và không sửa, xóa được. Bước "gửi NHNN / phản hồi cơ quan" là **mô phỏng**.
+Vai trò demo (chọn ở thanh bên): Cán bộ Chi nhánh, Cán bộ điều tra, Cán bộ rà soát, Lãnh đạo PCRT, Quản trị hệ thống. Hồ sơ đi qua vòng **điều tra → rà soát → phê duyệt**; người điều tra không tự rà soát, người điều tra / rà soát không tự phê duyệt; AI chỉ tạo cảnh báo và hồ sơ ở trạng thái Mới, không có đường nào để kết luận, phê duyệt hay gửi báo cáo. Quyền được kiểm ở tầng xử lý (`src/cases/`), không chỉ ở giao diện. Hồ sơ lưu bền vững trong SQLite (`Finguard/prototype/data/cases.sqlite`); nhật ký kiểm toán ghi giá trị trước / sau / lý do và không sửa, xóa được. Báo cáo STR chỉ lập được khi lãnh đạo đã phê duyệt kết luận STR, và hồ sơ chỉ chuyển «Đã báo cáo» khi báo cáo đã qua rà soát, phê duyệt rồi nộp. Bước "gửi NHNN / phản hồi cơ quan" là **mô phỏng**: hệ thống không có kết nối nào tới NHNN.
 
 ## 5. Dữ liệu
 
@@ -153,7 +155,7 @@ streamlit run Finguard/prototype/app.py
 | Bảng xếp hạng | `python -X utf8 scripts/leaderboard.py --processed-dir data/processed_hi_medium --drre R7=models/drre_r7_hi_medium.pt` |
 | Dựng lại gói web | `python -X utf8 scripts/build_prototype_bundle.py` |
 
-**Triển khai Streamlit Community Cloud:** Main file `Finguard/prototype/app.py`, Python 3.12; `requirements.txt` cạnh file chạy được ưu tiên (torch bản CPU cho Linux); `.streamlit/config.toml` ở gốc repository.
+**Triển khai Streamlit Community Cloud:** Main file `Finguard/prototype/app.py`, Python 3.12; `requirements.txt` cạnh file chạy được ưu tiên (torch bản CPU cho Linux); `.streamlit/config.toml` và `packages.txt` (phông DejaVu cho xuất PDF tiếng Việt) ở gốc repository.
 
 ## 7. Cấu trúc repository
 
@@ -168,12 +170,13 @@ FinGuard-AI-Platform/
 │   │   ├── evaluation/             # chỉ số, chấm điểm nối trạng thái
 │   │   ├── explainability/         # SHAP, giải thích α/β
 │   │   ├── network/                # Rapid Fund Dispersion Engine: đồ thị, phát hiện mẫu, chỉ báo rủi ro mạng lưới
-│   │   ├── qape/                   # QUBO, Greedy, ILP, SA, QAOA
+│   │   ├── qape/                   # QUBO, Greedy, ILP, SA, QAOA; case_allocation.py — phân bổ hồ sơ cho cán bộ
+│   │   ├── reporting/              # Báo cáo STR: dựng bản nháp, vòng duyệt & phiên bản, xuất DOCX / PDF / ZIP
 │   │   └── quantum/                # quantum kernel, VQC (thử nghiệm)
 │   ├── scripts/                    # bảng xếp hạng, R1–R7, dựng gói web, pipeline FA 2.0
 │   ├── tests/                      # pytest
-│   ├── config/                     # config.yaml, fa2_features.yaml, fa2_network.yaml, fa2_case_workflow.yaml
-│   ├── reports/                    # kết quả R0–R7, phase_01 … phase_06 của FA 2.0
+│   ├── config/                     # config.yaml, fa2_features.yaml, fa2_network.yaml, fa2_case_workflow.yaml, fa2_str_reporting.yaml, fa2_qape_cases.yaml
+│   ├── reports/                    # kết quả R0–R7, phase_01 … phase_07 của FA 2.0
 │   └── docs/                       # kiến trúc, lộ trình, rà soát
 ├── Finguard-Demo/                  # Bản demo vòng 1 (heuristic, dữ liệu tổng hợp) — lưu trữ
 ├── .streamlit/config.toml          # chủ đề giao diện cho Streamlit Cloud
@@ -190,7 +193,7 @@ FinGuard-AI-Platform/
 | 4 · Rapid Fund Dispersion Engine | `src/network/`: đồ thị có hướng theo thời gian, FAN-IN / FAN-OUT / chuyển tiếp / chuỗi nhiều tầng / gom-rồi-tỏa, mạng con có mã ổn định, chỉ báo rủi ro mạng lưới (AUPRC cấp mạng con 0,72) — [`reports/phase_04_network_engine/`](Finguard/reports/phase_04_network_engine/) | ✅ Xong |
 | 5 · Investigation Workspace | Trang mới: tóm tắt bằng chứng 8 mục, dòng thời gian, truy vết dòng tiền (quan sát được ↔ suy luận), mạng lưới tương tác, SHAP, ghi chú điều tra có đính kèm & xác minh — [`reports/phase_05_investigation/`](Finguard/reports/phase_05_investigation/) | ✅ Xong |
 | 6 · Case Management & Human-in-the-loop | `src/cases/`: CSDL SQLite 13 bảng, 4 nguồn tiếp nhận, 13 trạng thái điều khiển bằng cấu hình, RBAC ở tầng xử lý, nguyên tắc nhiều mắt, chuyển cán bộ / gộp / tách hồ sơ, nhật ký kiểm toán chỉ ghi thêm; trang Quản trị & nhật ký — [`reports/phase_06_case_management/`](Finguard/reports/phase_06_case_management/) | ✅ Xong |
-| 7 · STR Reporting & QAPE theo hồ sơ | Xuất DOCX/PDF, phiên bản, phân bổ hồ sơ cho cán bộ | ⏳ |
+| 7 · STR Reporting & QAPE theo hồ sơ | `src/reporting/`: bản nháp STR 11 nhóm từ hồ sơ (đánh dấu thiếu, không tự điền), 10 kiểm tra báo cáo, vòng cán bộ lập → rà soát → phê duyệt có phiên bản chỉ ghi thêm, xuất DOCX / PDF / ZIP, nộp mô phỏng; `src/qape/case_allocation.py`: phân bổ hồ sơ cho cán bộ, benchmark 6 phương pháp trên 30 lô mô phỏng (ILP đạt 98,4% cận LP, FIFO bỏ sót 162 hồ sơ bắt buộc, QAOA không có lợi thế) — [`reports/phase_07_str_qape/`](Finguard/reports/phase_07_str_qape/) | ✅ Xong |
 | 8 · Kiểm định cuối | Tập test một lần, nhiều seed, kịch bản demo đầu-cuối | ⏳ |
 
 ## 9. Giới hạn & nguyên tắc sử dụng

@@ -21,6 +21,7 @@ import core
 
 sys.path.insert(0, str(core.ROOT))
 from src.cases import CaseService, PermissionDenied, WorkflowError  # noqa: E402,F401
+from src.reporting import STRService  # noqa: E402
 
 DB_PATH = Path(os.environ.get("FINGUARD_CASE_DB") or (core.HERE / "data" / "cases.sqlite"))
 DEFAULT_USER = "u_mgr"
@@ -49,6 +50,17 @@ def service() -> CaseService:
         return _make_service()
 
     return _cached()
+
+
+def str_service() -> STRService:
+    """Dịch vụ báo cáo STR dùng chung CSDL / khóa / nhật ký với CaseService (Phase 7)."""
+    import streamlit as st
+
+    @st.cache_resource
+    def _cached(_svc_id: int) -> STRService:
+        return STRService(service())
+
+    return _cached(id(service()))
 
 
 def reset_demo(user: str) -> None:
@@ -191,31 +203,86 @@ def red_flags(ev: dict) -> list[str]:
     return out
 
 
-def str_draft(svc: CaseService, case: dict, ev: dict) -> str:
-    """Dự thảo nội bộ (Markdown). KHÔNG phải mẫu biểu chính thức của NHNN; bản đầy đủ thuộc Phase 7."""
-    src = "\n".join(f"- {k}: {v}" for k, v in case["source_detail"].items() if v)
-    rel = ev["related"]
-    top = rel[rel["level"] != "low"].sort_values("score_he_thong", ascending=False).head(15)
-    concl = svc.cfg["conclusions"].get(case["conclusion"] or "", "(chưa kết luận)")
-    inv = [d for d in case["decisions"] if d["stage"] == "investigator"]
-    rev = [d for d in case["decisions"] if d["stage"] == "reviewer"]
-    app = [a for a in case["approvals"] if a["decision"] == "approve"]
-    return "\n".join([
-        f"# Dự thảo báo cáo giao dịch đáng ngờ (STR) — {case['case_id']}",
-        f"*{svc.cfg['sources'][case['source_type']]['label']} · trạng thái: {case['status_label']}*", "",
-        "> Dự thảo nội bộ do FinGuard AI tổng hợp — KHÔNG phải mẫu biểu chính thức. Cán bộ PCRT kiểm tra và bổ sung KYC.",
-        "", "## 1. Nguồn hồ sơ", f"- Mã tham chiếu: {case['source_ref'] or '—'}", src or "", "",
-        "## 2. Đối tượng liên quan", *[f"- Tài khoản {a}" for a in ev["accounts"]], "",
-        "## 3. Giao dịch đáng ngờ (điểm cao nhất)", "| Thời điểm | Từ | Đến | Số tiền | Tiền tệ | Mức |", "|---|---|---|---|---|---|",
-        *[f"| {r.timestamp:%d/%m/%Y %H:%M} | {r.account_id} | {r.counterparty_id} | {r.amount:,.2f} | {r.currency} | "
-          f"{core.LEVELS[r.level][1]} |" for r in top.itertuples()], "",
-        "## 4. Dấu hiệu đáng ngờ", *([f"- {t}" for t in red_flags(ev)] or ["- (chưa có)"]), "",
-        "## 5. Kết quả điều tra", case["findings"] or "(chưa nhập)", "",
-        "## 6. Kết luận & phê duyệt", f"- Kết luận: {concl}",
-        f"- Cán bộ điều tra: {user_label(svc, inv[-1]['decided_by']) if inv else '—'}",
-        f"- Rà soát: {user_label(svc, rev[-1]['decided_by']) + ' — ' + (rev[-1]['rationale'] or '') if rev else '—'}",
-        f"- Phê duyệt: {user_label(svc, app[-1]['approver_id']) + ' — ' + app[-1]['reason'] if app else '(chờ phê duyệt)'}",
-    ])
+DATA_BASIS = ("AMLWorld HI-Medium (IBM — dữ liệu giao dịch MÔ PHỎNG), khung 3 giờ của tập validation, chấm điểm bằng "
+              "GBDT 28 đặc trưng + DRRE R7; mạng con từ Rapid Fund Dispersion Engine (Phase 4).")
+
+
+def str_evidence(case: dict, ev: dict | None = None, max_tx: int = 300) -> dict:
+    """Gói bằng chứng cho bản nháp STR (src/reporting/builder.py) — chỉ dữ liệu có thật trong gói đã chấm điểm.
+    KHÔNG đưa nhãn rửa tiền / kiểu hình của bộ dữ liệu (label, laundering_pattern) vào báo cáo."""
+    import investigation as I
+
+    ev = ev or evidence(case)
+    rel = ev["related"].copy()
+    keys = set(case["tx_keys"])
+    rel["key"] = [I.tx_key(a, c, t, m) for a, c, t, m in zip(rel["account_id"], rel["counterparty_id"], rel["timestamp"], rel["amount"])]
+    sel = rel[rel["key"].isin(keys) | (rel["level"] != "low")].sort_values("timestamp").head(max_tx)
+    bank = lambda a: str(a).split("_")[0] if "_" in str(a) else None  # noqa: E731
+    txs = [{"tx_key": r.key, "time": pd.Timestamp(r.timestamp).isoformat(), "from_account": str(r.account_id),
+            "to_account": str(r.counterparty_id), "from_bank": bank(r.account_id), "to_bank": bank(r.counterparty_id),
+            "amount": float(r.amount), "currency": str(r.currency), "score": float(r.score_he_thong), "level": str(r.level),
+            "in_case": r.key in keys} for r in sel.itertuples()]
+    at = ev["account_table"]
+    accounts = []
+    for a in ev["accounts"]:
+        row = at.loc[a] if a in at.index else None
+        ok = row is not None and not pd.isna(row.get("sent"))
+        accounts.append({"account_id": a, "bank": bank(a), "found": a in ev["found"],
+                         "n_tx": int(row["sent"] + row["received"]) if ok else None,
+                         "n_alerts": int(row["alerts"]) if ok else None, "max_score": float(row["max_score"]) if ok else None})
+    pairs = sel.groupby(["account_id", "counterparty_id"]).agg(amount=("amount", "sum"), count=("amount", "size")).reset_index()
+    edges = [{"src": str(r.account_id), "dst": str(r.counterparty_id), "amount": float(r.amount), "count": int(r.count)}
+             for r in pairs.itertuples()]
+    subs = []
+    if I.available():
+        sg = I.subgraphs_for(accounts=case["accounts"], keys=case["tx_keys"])
+        subs = [{"id": str(r.id), "pattern": str(r.type), "accounts": int(r.n_accounts), "nri": float(r.nri)}
+                for r in sg.head(10).itertuples()]
+    subs += [{"id": g, "pattern": "gắn thủ công", "accounts": None, "nri": None} for g in case.get("subgraph_ids", [])
+             if g not in {x["id"] for x in subs}]
+    clusters = [{"id": str(c.cluster), "accounts": int(c.accounts), "transactions": int(c.transactions),
+                 "total_amount": float(c.total_amount)} for c in ev["clusters"].itertuples()] if len(ev["clusters"]) else []
+    inds = []
+    for t in red_flags(ev):
+        src = "model" if t.startswith("Mô hình") else "network" if t.startswith("Thuộc cụm") else "rule"
+        inds.append({"source": src, "text": t.removeprefix("Mô hình (SHAP): ").replace("🔴 ", "").replace("🟡 ", "")})
+    for g in subs[:5]:
+        if g.get("nri") is not None:
+            inds.append({"source": "network", "text": f"Mạng con {g['id']} kiểu {g['pattern']} ({g['accounts']} tài khoản), "
+                                                     f"chỉ báo rủi ro mạng lưới {g['nri']:.2f} (không phải xác suất)."})
+    return {"transactions": txs, "accounts": accounts, "network": {"edges": edges, "subgraphs": subs, "clusters": clusters},
+            "indicators": inds, "data_basis": DATA_BASIS}
+
+
+def report_bundle(svc: CaseService, strs: STRService, report_id: str, user: str) -> tuple[dict, dict, dict]:
+    """(báo cáo, hồ sơ, tên người dùng) để xuất file."""
+    rep = strs.get(report_id, user)
+    return rep, svc.get_case(rep["case_id"], user), {u["user_id"]: u["name"] for u in svc.users()}
+
+
+# ---------------------------------------------------------------- QAPE theo hồ sơ (Phase 7)
+def allocation_inputs(svc: CaseService, qcfg: dict):
+    """Hồ sơ chưa phân công → CaseTask; cán bộ điều tra → quỹ giờ còn lại sau khi trừ hồ sơ đang xử lý."""
+    from src.qape.case_allocation import CaseTask, Investigator, capacity_of, enrich
+
+    rows = svc._q("SELECT * FROM cases ORDER BY received_at, case_id")   # toàn bộ hàng đợi (trang chỉ mở cho lãnh đạo / rà soát)
+
+    def task(c):
+        full = svc.get_case(c["case_id"])
+        return enrich(CaseTask(case_id=c["case_id"], priority=c["priority"], source_type=c["source_type"],
+                               received_at=c["received_at"], n_accounts=max(len(full["accounts"]), 1),
+                               n_transactions=len(full["tx_keys"]), n_alerts=len(full["alerts"]),
+                               has_network=bool(full["subgraph_ids"]) or bool(full["alerts"]), days_left=days_left(c)), qcfg)
+
+    queue = [task(c) for c in rows if c["status"] in qcfg["allocatable_statuses"]]
+    busy = [(c, task(c)) for c in rows if c["status"] in qcfg["busy_statuses"] and c["assignee_id"]]
+    cap = capacity_of(qcfg)
+    invs = []
+    for u in svc.users():
+        if u["role"] == "investigator" and u["active"]:
+            load = sum(t.hours for c, t in busy if c["assignee_id"] == u["user_id"]) * qcfg["capacity"]["in_progress_factor"]
+            invs.append(Investigator(u["user_id"], u["name"], round(max(cap - load, 0), 1)))
+    return queue, invs, busy
 
 
 # ---------------------------------------------------------------- hồ sơ minh họa (đi qua dịch vụ như người dùng thật)
@@ -276,3 +343,37 @@ def seed_demo(svc: CaseService) -> None:
             findings="Nhiều giao dịch bị cảnh báo, chuyển tiếp nhanh qua nhiều đích; đề xuất lập STR và giám sát đặc biệt.")
     svc.act("u_inv1", c4, "submit_review")
     svc.act("u_rev", c4, "review_pass", reason="Đủ căn cứ, trình phê duyệt")
+
+    # 5 — (Phase 7) đã được duyệt kết luận STR, đang lập báo cáo: bản nháp tự động còn thiếu trường KYC do cán bộ nhập
+    used |= {pick}
+    acc5 = [a for a in sorted(clusters.iloc[3]["members"]) if a not in used][:2]
+    tx5 = top_alert(clusters.iloc[3]["members"])
+    c5 = svc.create_case("u_inv2", "MANUAL_REFERRAL", f"Chuyển tiếp nhanh trong cụm {clusters.iloc[3]['cluster']}", priority="Cao",
+                         accounts=acc5, tx_keys=[key_of(tx5)] if tx5 is not None else [], is_demo=True,
+                         source_detail={"Tiêu chí": "Cụm cảnh báo có nhiều giao dịch chuyển tiếp"})
+    svc.act("u_mgr", c5, "start_assessment")
+    svc.act("u_mgr", c5, "assign", assignee="u_inv2", reason="")
+    svc.act("u_inv2", c5, "start_investigation")
+    svc.add_note("u_inv2", c5, "Tiền vào rồi chuyển đi phần lớn trong thời gian ngắn tới nhiều tài khoản", kind="Nhận định")
+    svc.act("u_inv2", c5, "complete_investigation", conclusion="STR",
+            findings="Chuỗi chuyển tiếp nhanh qua nhiều tài khoản trong cùng khung giờ; đề xuất lập STR.")
+    svc.act("u_inv2", c5, "submit_review")
+    svc.act("u_rev", c5, "review_pass", reason="Căn cứ giao dịch đầy đủ")
+    svc.act("u_mgr", c5, "approve", reason="Đồng ý lập STR")
+    svc.act("u_inv2", c5, "start_str_draft")
+    STRService(svc).create_report("u_inv2", c5, str_evidence(svc.get_case(c5)))
+
+    # 6–11 — (Phase 7) hàng đợi chưa phân công cho trang Phân bổ hồ sơ (QAPE): hệ thống tạo từ các cụm cảnh báo thật
+    for i in range(4, min(10, len(clusters))):
+        tx = top_alert(clusters.iloc[i]["members"])
+        if tx is None:
+            continue
+        alert = register_window_alert(svc, "system", tx)
+        if svc.open_case_of_alert(alert):
+            continue
+        r = df.iloc[tx]
+        svc.create_case("system", "INTERNAL_DETECTION", f"Cảnh báo TX-{tx:06d} trong cụm {clusters.iloc[i]['cluster']}",
+                        priority=["Khẩn", "Cao", "Trung bình", "Cao", "Thấp", "Trung bình"][i - 4],
+                        accounts=[str(r["account_id"]), str(r["counterparty_id"])], tx_keys=[key_of(tx)], alert_ids=[alert],
+                        source_ref=alert, is_demo=True,
+                        source_detail={"Nguồn": "Engine FinGuard (GBDT 28 + DRRE R7)", "Cảnh báo": alert})

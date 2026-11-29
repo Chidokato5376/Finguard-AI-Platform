@@ -1,0 +1,81 @@
+# FA 2.0 Phase 7 — cấu hình báo cáo STR (src/reporting/). Đổi bằng cách sửa file này hoặc trỏ
+# FINGUARD_STR_CONFIG sang file khác.
+#
+# Nguyên tắc cứng (mã luôn kiểm, không cấu hình được):
+#   * KHÔNG gửi báo cáo tới NHNN hay bất kỳ cơ quan nào — "Đã nộp" chỉ là trạng thái MÔ PHỎNG, không có kết nối mạng;
+#   * vai trò "system" không thực hiện được bất kỳ bước nào của vòng duyệt báo cáo;
+#   * người lập ≠ người rà soát ≠ người phê duyệt trên cùng báo cáo (và trên cùng hồ sơ);
+#   * bản nháp chỉ lấy dữ liệu có trong hồ sơ / dữ liệu đã chấm điểm — trường không có dữ liệu được đánh dấu THIẾU,
+#     không tự điền;
+#   * phiên bản, lượt rà soát / phê duyệt và nhật ký xuất file chỉ được GHI THÊM.
+#
+# Cấu trúc 11 nhóm thông tin theo đặc tả FA 2.0. Đây KHÔNG phải mẫu biểu chính thức của NHNN; khi triển khai cần
+# đối chiếu mẫu báo cáo giao dịch đáng ngờ theo văn bản hướng dẫn hiện hành.
+
+statuses:
+  DRAFT: "Bản nháp"
+  UNDER_REVIEW: "Đang rà soát"
+  PENDING_APPROVAL: "Chờ phê duyệt"
+  APPROVED: "Đã phê duyệt"
+  READY_FOR_SUBMISSION: "Sẵn sàng nộp"
+  SUBMITTED_SIM: "Đã nộp (mô phỏng)"
+  ARCHIVED: "Lưu trữ"
+
+# stage: ghi vào str_report_reviews; gate: phải qua kiểm tra báo cáo (không còn lỗi) trước khi chuyển;
+# requires_reason: bắt buộc ghi lý do / nhận xét; case_action: hành động hồ sơ chạy cùng giao dịch CSDL.
+transitions:
+  - {action: submit_for_review, from: [DRAFT], to: UNDER_REVIEW, roles: [investigator], assignee_only: true, stage: investigator, gate: true, requires_reason: true}
+  - {action: review_pass, from: [UNDER_REVIEW], to: PENDING_APPROVAL, roles: [reviewer], stage: reviewer, gate: true, requires_reason: true}
+  - {action: review_return, from: [UNDER_REVIEW], to: DRAFT, roles: [reviewer], stage: reviewer, requires_reason: true}
+  - {action: approve, from: [PENDING_APPROVAL], to: APPROVED, roles: [approver], stage: approver, gate: true, requires_reason: true}
+  - {action: approval_return, from: [PENDING_APPROVAL], to: DRAFT, roles: [approver], stage: approver, requires_reason: true}
+  - {action: mark_ready, from: [APPROVED], to: READY_FOR_SUBMISSION, roles: [approver], stage: submission, gate: true}
+  - {action: submit_simulated, from: [READY_FOR_SUBMISSION], to: SUBMITTED_SIM, roles: [approver], stage: submission, gate: true, requires_reason: true, case_action: mark_reported}
+  - {action: archive, from: [SUBMITTED_SIM], to: ARCHIVED, roles: [approver], stage: submission, case_action: archive}
+
+labels:
+  create: "Tạo bản nháp STR từ hồ sơ"
+  edit: "Lưu chỉnh sửa (phiên bản mới)"
+  refresh: "Cập nhật dữ liệu từ hồ sơ (phiên bản mới)"
+  submit_for_review: "Cán bộ lập đã kiểm tra — trình rà soát"
+  review_pass: "Rà soát đạt — trình phê duyệt"
+  review_return: "Yêu cầu bổ sung / sửa (trả về bản nháp)"
+  approve: "Phê duyệt báo cáo"
+  approval_return: "Trả lại để sửa (trả về bản nháp)"
+  mark_ready: "Chốt bản sẵn sàng nộp"
+  submit_simulated: "Nộp báo cáo (MÔ PHỎNG — không gửi đi đâu)"
+  archive: "Lưu trữ báo cáo & đóng hồ sơ"
+
+edit_roles: [investigator]          # chỉ cán bộ được phân công hồ sơ, chỉ khi báo cáo ở DRAFT
+view_roles_all: [reviewer, approver, admin]
+
+# Trường cán bộ nhập tay (hệ thống KHÔNG có dữ liệu KYC — AMLWorld không có tên, giấy tờ, địa chỉ).
+manual_fields:
+  - {key: subject_name, label: "Họ tên / tên tổ chức của đối tượng báo cáo", required: true}
+  - {key: subject_id, label: "Số định danh (CCCD / hộ chiếu / mã số doanh nghiệp)", required: true, pattern: "^[0-9A-Za-z]{6,20}$"}
+  - {key: subject_address, label: "Địa chỉ / quốc tịch", required: true}
+  - {key: relationship, label: "Quan hệ với ngân hàng (khách hàng, người hưởng, …)", required: false}
+  - {key: narrative, label: "Mô tả giao dịch / hành vi đáng ngờ", required: true, min_length: 50}
+  - {key: suspicion_reason, label: "Lý do nghi ngờ (căn cứ của cán bộ)", required: true, min_length: 30}
+  - {key: actions_taken, label: "Biện pháp đã / đề xuất áp dụng", required: false}
+
+sections:                           # 11 nhóm — tiêu đề hiển thị trên bản nháp và file xuất
+  case_information: "1. Thông tin hồ sơ"
+  reporting_source: "2. Nguồn báo cáo"
+  related_transactions: "3. Giao dịch liên quan"
+  related_accounts: "4. Tài khoản liên quan"
+  transaction_timeline: "5. Dòng thời gian giao dịch"
+  fund_flow_analysis: "6. Phân tích dòng tiền"
+  network_diagram: "7. Sơ đồ mạng lưới"
+  suspicious_indicators: "8. Dấu hiệu đáng ngờ"
+  investigation_findings: "9. Kết quả điều tra"
+  investigator_assessment: "10. Đánh giá của cán bộ"
+  supporting_evidence: "11. Bằng chứng hỗ trợ"
+
+audit:                              # kiểm tra báo cáo (Task 6) — "error" chặn chuyển bước, "warning" chỉ nhắc
+  min_transactions: 1               # giao dịch thuộc hồ sơ hoặc liên quan
+  require_attachment: warning       # error | warning | off — tệp bằng chứng đính kèm
+  account_pattern: "^[0-9A-Za-z_]{4,40}$"   # AMLWorld: <mã ngân hàng>_<số tài khoản>
+  currencies: ["US Dollar", "Euro", "Yuan", "Yen", "UK Pound", "Rupee", "Ruble", "Canadian Dollar", "Australian Dollar",
+               "Swiss Franc", "Mexican Peso", "Brazil Real", "Shekel", "Saudi Riyal", "Bitcoin", "VND"]
+  max_rows_report: 25               # số giao dịch trong thân báo cáo; đầy đủ ở Phụ lục A

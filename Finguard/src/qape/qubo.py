@@ -31,10 +31,13 @@ class Alert:
     risk_score: float      # r_i, 0-100 (từ Module 5)
     cost: float             # c_i — chi phí xử lý ước tính
     urgency: float           # u_i — tuổi cảnh báo / mức khẩn cấp
+    # Phase 7: bài toán theo HỒ SƠ đặt ràng buộc bắt buộc theo cấu hình (fa2_qape_cases.yaml) thay vì ngưỡng r_i >= 90.
+    # None = giữ quy tắc gốc của bài toán theo cảnh báo.
+    mandatory: bool | None = None
 
     @property
     def is_critical(self) -> bool:
-        return self.risk_score >= 90
+        return self.risk_score >= 90 if self.mandatory is None else bool(self.mandatory)
 
 
 def build_quadratic_program(

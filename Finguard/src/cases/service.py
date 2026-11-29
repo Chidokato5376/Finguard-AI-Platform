@@ -62,6 +62,8 @@ class CaseService:
         self.cfg = config or load_config()
         self.transitions = {t["action"]: t for t in self.cfg["transitions"]}
         self.terminal = {s for s, (_, end) in self.cfg["statuses"].items() if end}
+        # hành động hồ sơ chỉ hợp lệ khi báo cáo STR ở trạng thái tương ứng (Phase 7); {} để tắt (thử nghiệm riêng Phase 6)
+        self.report_gates = {"mark_reported": ["SUBMITTED_SIM"], "archive": ["ARCHIVED"]}
         self.lock = threading.RLock()
         self.conn = connect(self.db_path)
         if bootstrap_users and not self.conn.execute("SELECT 1 FROM users LIMIT 1").fetchone():
@@ -264,6 +266,13 @@ class CaseService:
         if action in ("approve", "reject", "return_for_investigation", "close_approved", "mark_reported") and \
                 user in self._investigators(case["case_id"]) | self._reviewers(case["case_id"]):
             raise PermissionDenied("Người điều tra / rà soát không được phê duyệt hồ sơ mình đã xử lý.")
+        # Phase 7: chỉ ghi nhận "đã báo cáo" / lưu trữ khi báo cáo STR tương ứng đã đi hết vòng duyệt (src/reporting).
+        if action in self.report_gates:
+            need = self.report_gates[action]
+            if not self._one(f"SELECT 1 x FROM str_reports WHERE case_id=? AND status IN ({','.join('?' * len(need))})",
+                             (case["case_id"], *need)):
+                raise WorkflowError("Thực hiện qua mô-đun Báo cáo STR: báo cáo của hồ sơ phải ở trạng thái "
+                                    f"{' / '.join(need)} trước.")
         return t
 
     def available_actions(self, user: str, case_id: str) -> list[dict]:
@@ -281,35 +290,41 @@ class CaseService:
     def act(self, user: str, case_id: str, action: str, *, reason: str | None = None, assignee: str | None = None,
             conclusion: str | None = None, findings: str | None = None) -> str:
         with self.lock, self.conn:
-            case = self._case(case_id)
-            t = self._check(user, case, action)
-            need = set(t.get("requires", []))
-            if "reason" in need and not (reason or "").strip():
-                raise WorkflowError("Cần ghi lý do / nhận xét.")
-            if "findings" in need and not (findings or "").strip():
-                raise WorkflowError("Cần ghi kết quả điều tra.")
-            if "conclusion" in need and conclusion not in self.cfg["conclusions"]:
-                raise WorkflowError(f"Kết luận phải là một trong {list(self.cfg['conclusions'])}.")
-            if "assignee" in need:
-                a = self.user(assignee) if assignee else None
-                if not a or a["role"] != "investigator":
-                    raise WorkflowError("Phải phân công cho một cán bộ điều tra đang hoạt động.")
-            fields = {"status": t["to"]}
-            if action == "assign":
-                self._assign(user, case_id, assignee, reason)
-            if action == "complete_investigation":
-                fields.update(conclusion=conclusion, findings=findings.strip())
-                self.conn.execute("INSERT INTO case_decisions (case_id,stage,decided_by,decision,rationale,created_at) "
-                                  "VALUES (?,?,?,?,?,?)", (case_id, "investigator", user, conclusion, findings, _now()))
-            if action in ("review_pass", "review_return"):
-                self.conn.execute("INSERT INTO case_decisions (case_id,stage,decided_by,decision,rationale,created_at) "
-                                  "VALUES (?,?,?,?,?,?)", (case_id, "reviewer", user, action, reason, _now()))
-            if action in ("approve", "reject", "return_for_investigation", "close_approved", "mark_reported"):
-                decision = {"return_for_investigation": "return"}.get(action, action)
-                self.conn.execute("INSERT INTO approval_records (case_id,approver_id,decision,reason,created_at) "
-                                  "VALUES (?,?,?,?,?)", (case_id, user, decision, reason, _now()))
-            self._set(user, case_id, action, reason, **fields)
-            self._history(case_id, case["status"], t["to"], action, user, reason)
+            return self._act(user, case_id, action, reason=reason, assignee=assignee, conclusion=conclusion,
+                             findings=findings)
+
+    def _act(self, user: str, case_id: str, action: str, *, reason: str | None = None, assignee: str | None = None,
+             conclusion: str | None = None, findings: str | None = None) -> str:
+        """Như act() nhưng chạy trong giao dịch CSDL của bên gọi (dùng khi một thao tác STR kéo theo đổi trạng thái hồ sơ)."""
+        case = self._case(case_id)
+        t = self._check(user, case, action)
+        need = set(t.get("requires", []))
+        if "reason" in need and not (reason or "").strip():
+            raise WorkflowError("Cần ghi lý do / nhận xét.")
+        if "findings" in need and not (findings or "").strip():
+            raise WorkflowError("Cần ghi kết quả điều tra.")
+        if "conclusion" in need and conclusion not in self.cfg["conclusions"]:
+            raise WorkflowError(f"Kết luận phải là một trong {list(self.cfg['conclusions'])}.")
+        if "assignee" in need:
+            a = self.user(assignee) if assignee else None
+            if not a or a["role"] != "investigator":
+                raise WorkflowError("Phải phân công cho một cán bộ điều tra đang hoạt động.")
+        fields = {"status": t["to"]}
+        if action == "assign":
+            self._assign(user, case_id, assignee, reason)
+        if action == "complete_investigation":
+            fields.update(conclusion=conclusion, findings=findings.strip())
+            self.conn.execute("INSERT INTO case_decisions (case_id,stage,decided_by,decision,rationale,created_at) "
+                              "VALUES (?,?,?,?,?,?)", (case_id, "investigator", user, conclusion, findings, _now()))
+        if action in ("review_pass", "review_return"):
+            self.conn.execute("INSERT INTO case_decisions (case_id,stage,decided_by,decision,rationale,created_at) "
+                              "VALUES (?,?,?,?,?,?)", (case_id, "reviewer", user, action, reason, _now()))
+        if action in ("approve", "reject", "return_for_investigation", "close_approved", "mark_reported"):
+            decision = {"return_for_investigation": "return"}.get(action, action)
+            self.conn.execute("INSERT INTO approval_records (case_id,approver_id,decision,reason,created_at) "
+                              "VALUES (?,?,?,?,?)", (case_id, user, decision, reason, _now()))
+        self._set(user, case_id, action, reason, **fields)
+        self._history(case_id, case["status"], t["to"], action, user, reason)
         return t["to"]
 
     def _assign(self, actor, case_id, assignee, reason) -> None:

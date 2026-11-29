@@ -66,6 +66,8 @@ dwave-neal>=0.6                # Simulated Annealing cổ điển cho QUBO (src/
 # --- Classical combinatorial baselines (QAPE benchmark) ---
 ortools>=9.9
 pulp>=2.8
+python-docx==1.1.2             # Phase 7: xuất báo cáo STR .docx
+fpdf2==2.8.1                   # Phase 7: xuất báo cáo STR .pdf (phông DejaVu Sans / Arial)
 
 # --- Explainability ---
 shap>=0.45                     # đầu dò bán giám sát phụ, không phải nguồn giải thích chính

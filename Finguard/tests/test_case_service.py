@@ -81,8 +81,19 @@ def test_D_E_F_G_dieu_tra_ra_soat_tra_lai_bo_sung_phe_duyet(svc):
     svc.act("u_mgr", cid, "approve", reason="Đồng ý lập STR")               # G
     assert _status(svc, cid) == "APPROVED"
     svc.act("u_inv1", cid, "start_str_draft")
-    svc.act("u_mgr", cid, "mark_reported", reason="Gửi qua cổng báo cáo (mô phỏng)")
-    svc.act("u_mgr", cid, "archive")
+    # Phase 7: không xác nhận "đã báo cáo" trực tiếp được — phải qua vòng duyệt báo cáo STR
+    with pytest.raises(WorkflowError, match="Báo cáo STR"):
+        svc.act("u_mgr", cid, "mark_reported", reason="Gửi qua cổng báo cáo (mô phỏng)")
+    from src.reporting import STRService
+    strs = STRService(svc)
+    rid = strs.create_report("u_inv1", cid, {"transactions": [{
+        "tx_key": "k", "time": "2022-09-13T10:00:00", "from_account": "B1_a", "to_account": "B2_b", "amount": 1000.0,
+        "currency": "US Dollar", "score": 0.99, "level": "critical", "in_case": True}]})
+    strs.edit("u_inv1", rid, {"subject_name": "Đối tượng A (minh họa)", "subject_id": "001200300400",
+                              "subject_address": "Hà Nội (minh họa)", "narrative": "x" * 60, "suspicion_reason": "y" * 40})
+    for user, action in [("u_inv1", "submit_for_review"), ("u_rev", "review_pass"), ("u_mgr", "approve"),
+                         ("u_mgr", "mark_ready"), ("u_mgr", "submit_simulated"), ("u_mgr", "archive")]:
+        strs.act(user, rid, action, "ok")
     c = svc.get_case(cid)
     assert c["status"] == "CLOSED"
     assert [h["to_status"] for h in c["history"]] == [

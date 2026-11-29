@@ -1,0 +1,52 @@
+# FA 2.0 Phase 7 — QAPE phân bổ HỒ SƠ cho cán bộ điều tra (src/qape/case_allocation.py).
+#
+# MỌI con số dưới đây là THAM SỐ GIẢ ĐỊNH để minh họa, không phải quy định SLA hay định mức thời gian thực tế của
+# ngân hàng. Khi triển khai: hiệu chỉnh bằng dữ liệu thời gian xử lý hồ sơ thật và quy định nội bộ.
+# Kết quả phân bổ chỉ là ĐỀ XUẤT; lãnh đạo PCRT quyết định và bấm phân công (ghi nhật ký kiểm toán).
+
+priority_score:        # r_c (0–100) theo mức ưu tiên của hồ sơ
+  "Khẩn": 95
+  "Cao": 75
+  "Trung bình": 50
+  "Thấp": 25
+
+high_risk_min_score: 75   # "hồ sơ rủi ro cao" khi đánh giá benchmark
+
+effort:                # giờ ước tính = (base theo nguồn + per_account·TK + per_transaction·GD + per_alert·CB) × hệ số phức tạp
+  base_hours:
+    BRANCH_REFERRAL: 3.0
+    EXTERNAL_REQUEST: 5.0
+    INTERNAL_DETECTION: 2.0
+    MANUAL_REFERRAL: 4.0
+  per_account: 0.5
+  per_transaction: 0.1
+  per_alert: 0.25
+  max_hours: 24
+  complexity:          # điểm phức tạp = số TK + 0,2·số GD + 2·(có mạng con) + 2·(yêu cầu cơ quan nhà nước)
+    levels:            # [ngưỡng điểm tối thiểu, nhãn, hệ số giờ]
+      - [0, "Đơn giản", 1.0]
+      - [4, "Trung bình", 1.3]
+      - [9, "Phức tạp", 1.7]
+
+urgency:               # u_c — tăng khi gần hạn; hồ sơ không có hạn: 1.0
+  horizon_days: 10     # ngày làm việc
+  max_boost: 1.0       # u = 1 + max_boost · clip((horizon − còn lại) / horizon, 0, 1)
+  overdue: 2.5         # quá hạn
+
+mandatory:             # hồ sơ BẮT BUỘC đưa vào kỳ phân bổ (ràng buộc cứng)
+  priorities: ["Khẩn"]
+  due_within_days: 1   # còn ≤ 1 ngày làm việc tới hạn (kể cả quá hạn)
+  sources: []          # ví dụ [EXTERNAL_REQUEST] nếu mọi yêu cầu của cơ quan nhà nước phải xử lý ngay
+
+capacity:              # quỹ giờ của mỗi cán bộ trong kỳ phân bổ
+  period_days: 5
+  hours_per_day: 6
+  in_progress_factor: 0.5   # hồ sơ đang xử lý chiếm 50% số giờ ước tính trong kỳ (giả định)
+
+allocatable_statuses: [NEW, INITIAL_ASSESSMENT]   # hồ sơ chưa phân công
+busy_statuses: [ASSIGNED, UNDER_INVESTIGATION, PENDING_INFO, INVESTIGATION_COMPLETED, RETURNED, STR_DRAFTING]
+
+solvers:
+  qaoa_max_cases: 6    # QAOA (mô phỏng statevector) chỉ chạy lô rất nhỏ — xem src/qape/solvers.py
+  sa_num_reads: 200
+  ilp_time_limit_s: 20   # CBC: quá giới hạn thì trả nghiệm khả thi tốt nhất và ghi rõ chưa chứng minh tối ưu
