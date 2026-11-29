@@ -1,0 +1,45 @@
+{
+ "data": "MÔ PHỎNG (src/simulation/patterns.py): nền + kịch bản A (gom-tỏa) + B (chuỗi nhiều tầng)",
+ "rows": 6028,
+ "validation_fail_checks": [],
+ "n_features": 42,
+ "alerts": {
+  "medium_or_above": 1132,
+  "critical": 441,
+  "injected_rows": 28,
+  "injected_flagged": 5
+ },
+ "subgraphs": {
+  "CHAIN": 318,
+  "FAN_IN": 151,
+  "FAN_OUT": 108,
+  "GATHER_SCATTER": 55,
+  "RELAY": 301
+ },
+ "case_id": "CASE-00001",
+ "report_id": "STR-00001-01",
+ "final_case_status": "CLOSED",
+ "final_report_status": "ARCHIVED",
+ "export_bytes": {
+  "docx": 105816,
+  "pdf": 130103,
+  "zip": 311500
+ },
+ "audit_rows": 26,
+ "timings_s": {
+  "1_ingestion": 0.073,
+  "2_validation": 0.053,
+  "3_features": 0.051,
+  "4_ai_detection": 0.024,
+  "5_graph_patterns": 1.125,
+  "6_alert_generation": 0.011,
+  "7_case_creation": 0.013,
+  "8_case_assignment": 0.001,
+  "9_investigation": 0.004,
+  "10_human_review": 0.001,
+  "11_approval": 0.001,
+  "12_str_draft": 0.029,
+  "13_report_export": 3.173,
+  "14_case_closure": 0.008
+ }
+}

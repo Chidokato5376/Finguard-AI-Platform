@@ -1,0 +1,130 @@
+{
+ "machine": {
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "python": "3.10.0",
+  "power": "cắm sạc",
+  "date": "2026-11-29 09:19"
+ },
+ "data_processing": {
+  "rows": 500000,
+  "modules": [
+   "base_strict",
+   "mule_chain",
+   "cross_bank_fx",
+   "cycle",
+   "rfd_fan_in",
+   "rfd_fan_out",
+   "rfd_intermediary"
+  ],
+  "n_features": 38,
+  "seconds": 3.57,
+  "us_per_tx": 7.14,
+  "reference_full_pipeline_hi_medium_s": 517.5,
+  "reference_note": "Phase 2: toàn bộ 17 mô-đun trên 31,9 triệu GD HI-Medium (manifest)"
+ },
+ "model_inference": {
+  "model": "GBDT M2s (42 cột)",
+  "batch_rows": 1000000,
+  "batch_seconds": 1.986,
+  "us_per_tx_batch": 1.986,
+  "single_tx_ms": 1.16
+ },
+ "graph_web_window_3h": {
+  "edges": 228959,
+  "build_seconds": 0.68,
+  "network_analysis_seconds": 0.36,
+  "subgraphs": 116,
+  "detail_s": {
+   "fan_in": 0.14,
+   "fan_out": 0.09,
+   "relay": 0.09,
+   "gather_scatter": 0.0,
+   "chain": 0.01,
+   "extract": 0.03
+  }
+ },
+ "graph_val_full": {
+  "edges": 4689430,
+  "build_seconds": 9.21,
+  "network_analysis_seconds": 30.3,
+  "subgraphs": 11455,
+  "detail_s": {
+   "fan_in": 6.61,
+   "fan_out": 11.43,
+   "relay": 8.14,
+   "gather_scatter": 0.0,
+   "chain": 1.53,
+   "extract": 2.52
+  }
+ },
+ "case_retrieval": {
+  "cases_in_db": 500,
+  "list_all_ms": 4.9,
+  "get_case_ms": 0.06
+ },
+ "report_generation": {
+  "transactions_in_report": 200,
+  "network_png_s": 0.02,
+  "docx_s": 0.622,
+  "pdf_s": 0.838,
+  "zip_s": 0.018,
+  "sizes_kb": {
+   "docx": 103,
+   "pdf": 128,
+   "zip": 304
+  }
+ },
+ "e2e_timings_s": {
+  "1_ingestion": 0.056,
+  "2_validation": 0.033,
+  "3_features": 0.033,
+  "4_ai_detection": 0.018,
+  "5_graph_patterns": 0.741,
+  "6_alert_generation": 0.008,
+  "7_case_creation": 0.031,
+  "8_case_assignment": 0.002,
+  "9_investigation": 0.003,
+  "10_human_review": 0.0,
+  "11_approval": 0.001,
+  "12_str_draft": 0.018,
+  "13_report_export": 2.063,
+  "14_case_closure": 0.005
+ },
+ "application_loading": {
+  "app.py": {
+   "first_s": 4.8,
+   "second_s": 0.38,
+   "errors": 0
+  },
+  "views/overview.py": {
+   "first_s": 0.38,
+   "second_s": 0.36,
+   "errors": 0
+  },
+  "views/alert_center.py": {
+   "first_s": 0.21,
+   "second_s": 0.22,
+   "errors": 0
+  },
+  "views/case_workspace.py": {
+   "first_s": 1.58,
+   "second_s": 1.49,
+   "errors": 0
+  },
+  "views/investigation.py": {
+   "first_s": 5.94,
+   "second_s": 0.68,
+   "errors": 0
+  },
+  "views/str_reports.py": {
+   "first_s": 0.2,
+   "second_s": 0.19,
+   "errors": 0
+  },
+  "views/case_allocation.py": {
+   "first_s": 0.95,
+   "second_s": 0.25,
+   "errors": 0
+  }
+ }
+}
