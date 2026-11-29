@@ -65,7 +65,12 @@ FinGuard AI **hỗ trợ** cán bộ; quyết định cuối cùng (chặn, lậ
 - **Phân bổ ca trực (QAPE)**, 20 cảnh báo / 2,5 giờ: ILP xử lý được 5 vụ thật so với 2 vụ khi làm theo thứ tự đến.
 - **Tốc độ**: GBDT ~150.000 giao dịch/giây trên CPU; 5.000 giao dịch kèm DRRE và SHAP trong ~17 giây.
 
-> **Lưu ý kiểm định (Phase 1–2 FA 2.0):** các con số trên là trên tập validation, đã được dùng để chọn cấu hình, một seed. Kiểm toán Phase 2 phát hiện 14 đặc trưng gốc phụ thuộc thứ tự ghi file của các giao dịch **cùng phút** trong AMLWorld; bản tính lại nghiêm ngặt (không phụ thuộc thứ tự) cho AUPRC thấp hơn: trên nửa đầu val HI-Medium, 0,612 → 0,558; thêm 21 đặc trưng Rapid Fund Dispersion nâng lại lên 0,573. Chi tiết: [`Finguard/reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/). Phase 3 chọn cấu hình không rò rỉ **M2s**: AUPRC nửa sau val HI-Medium 0,537 so với 0,526 của bản không rò rỉ gốc (+0,011, KTC 95% [+0,003; +0,020]) — [`Finguard/reports/phase_03_detection/`](Finguard/reports/phase_03_detection/). Đánh giá độc lập trên tập test sẽ chạy **một lần** ở Phase 8.
+> **Lưu ý kiểm định (Phase 1–2 FA 2.0):** các con số trên là trên tập validation, đã được dùng để chọn cấu hình, một seed. Kiểm toán Phase 2 phát hiện 14 đặc trưng gốc phụ thuộc thứ tự ghi file của các giao dịch **cùng phút** trong AMLWorld; bản tính lại nghiêm ngặt (không phụ thuộc thứ tự) cho AUPRC thấp hơn: trên nửa đầu val HI-Medium, 0,612 → 0,558; thêm 21 đặc trưng Rapid Fund Dispersion nâng lại lên 0,573. Chi tiết: [`Finguard/reports/phase_02_feature_engineering/`](Finguard/reports/phase_02_feature_engineering/). Phase 3 chọn cấu hình không rò rỉ **M2s**: AUPRC nửa sau val HI-Medium 0,537 so với 0,526 của bản không rò rỉ gốc (+0,011, KTC 95% [+0,003; +0,020]) — [`Finguard/reports/phase_03_detection/`](Finguard/reports/phase_03_detection/). **Kiểm định độc lập (Phase 8):** tập test HI-Medium (4,6 triệu giao dịch, 4.580 dương) chạy **một lần** theo giao thức đăng ký trước, 5 seed. Kết quả:
+> - **M2s:** AUPRC **0,523 ± 0,005**, ROC-AUC 0,986; 🔴 precision 69,5% / recall 44,1%; phát hiện 94,9% số vụ có kiểu hình.
+> - **M2s − M0s:** +0,030, KTC 95% [+0,020; +0,042].
+> - **Mô hình web M0:** 0,555 ± 0,014, cao hơn nhờ thứ tự dòng cùng phút; với 71 vụ hoàn toàn mới, M0 phát hiện 85,9% so với 91,5% của M2s.
+>
+> Chi tiết: [`Finguard/docs/fa2/FA_2.0_Model_Evaluation.md`](Finguard/docs/fa2/FA_2.0_Model_Evaluation.md).
 
 ## 3. Kiến trúc hệ thống
 
@@ -176,8 +181,8 @@ FinGuard-AI-Platform/
 │   ├── scripts/                    # bảng xếp hạng, R1–R7, dựng gói web, pipeline FA 2.0
 │   ├── tests/                      # pytest
 │   ├── config/                     # config.yaml, fa2_features.yaml, fa2_network.yaml, fa2_case_workflow.yaml, fa2_str_reporting.yaml, fa2_qape_cases.yaml
-│   ├── reports/                    # kết quả R0–R7, phase_01 … phase_07 của FA 2.0
-│   └── docs/                       # kiến trúc, lộ trình, rà soát
+│   ├── reports/                    # kết quả R0–R7, phase_01 … phase_08 của FA 2.0
+│   └── docs/                       # kiến trúc, lộ trình, rà soát; fa2/ — 7 tài liệu cuối FA 2.0
 ├── Finguard-Demo/                  # Bản demo vòng 1 (heuristic, dữ liệu tổng hợp) — lưu trữ
 ├── .streamlit/config.toml          # chủ đề giao diện cho Streamlit Cloud
 └── LICENSE
@@ -194,12 +199,12 @@ FinGuard-AI-Platform/
 | 5 · Investigation Workspace | Trang mới: tóm tắt bằng chứng 8 mục, dòng thời gian, truy vết dòng tiền (quan sát được ↔ suy luận), mạng lưới tương tác, SHAP, ghi chú điều tra có đính kèm & xác minh — [`reports/phase_05_investigation/`](Finguard/reports/phase_05_investigation/) | ✅ Xong |
 | 6 · Case Management & Human-in-the-loop | `src/cases/`: CSDL SQLite 13 bảng, 4 nguồn tiếp nhận, 13 trạng thái điều khiển bằng cấu hình, RBAC ở tầng xử lý, nguyên tắc nhiều mắt, chuyển cán bộ / gộp / tách hồ sơ, nhật ký kiểm toán chỉ ghi thêm; trang Quản trị & nhật ký — [`reports/phase_06_case_management/`](Finguard/reports/phase_06_case_management/) | ✅ Xong |
 | 7 · STR Reporting & QAPE theo hồ sơ | `src/reporting/`: bản nháp STR 11 nhóm từ hồ sơ (đánh dấu thiếu, không tự điền), 10 kiểm tra báo cáo, vòng cán bộ lập → rà soát → phê duyệt có phiên bản chỉ ghi thêm, xuất DOCX / PDF / ZIP, nộp mô phỏng; `src/qape/case_allocation.py`: phân bổ hồ sơ cho cán bộ, benchmark 6 phương pháp trên 30 lô mô phỏng (ILP đạt 98,4% cận LP, FIFO bỏ sót 162 hồ sơ bắt buộc, QAOA không có lợi thế) — [`reports/phase_07_str_qape/`](Finguard/reports/phase_07_str_qape/) | ✅ Xong |
-| 8 · Kiểm định cuối | Tập test một lần, nhiều seed, kịch bản demo đầu-cuối | ⏳ |
+| 8 · Kiểm định cuối | Tập test chạy **một lần** theo giao thức đăng ký trước, 5 seed (M2s AUPRC 0,523 ± 0,005), nhiều seed trên val, ablation; độ bền engine mạng lưới trên dữ liệu mô phỏng; quy trình đầu-cuối 14 bước; bảo mật & phân quyền; hiệu năng; 3 kịch bản demo; 7 tài liệu cuối — [`docs/fa2/`](Finguard/docs/fa2/), [`reports/phase_08_validation/`](Finguard/reports/phase_08_validation/) | ✅ Xong |
 
 ## 9. Giới hạn & nguyên tắc sử dụng
 
 - **Dữ liệu mô phỏng**: AMLWorld do IBM sinh ra; một số đặc tính (ACH chiếm ~87% nhãn dương, thứ tự giao dịch cùng phút, các ngày cuối file) là của bộ sinh, không suy rộng thành thực tế ngân hàng.
-- **Chưa kiểm định độc lập**: mọi kết quả là trên tập validation; tập test được giữ cho một lần đánh giá cuối.
+- **Kiểm định độc lập trong cùng bộ sinh**: tập test HI-Medium đã chạy một lần (Phase 8). Chưa có đánh giá trên dữ liệu ngân hàng thật hay bộ sinh khác. Toàn bộ giới hạn: [`Finguard/docs/fa2/FA_2.0_Limitations.md`](Finguard/docs/fa2/FA_2.0_Limitations.md).
 - **Không có số dư tài khoản** → các chỉ báo chuyển tiếp là tổng hợp tiền vào / ra, không khẳng định "đồng tiền vào chính là đồng tiền ra".
 - **Không phải bằng chứng pháp lý**: điểm rủi ro, SHAP và cụm mạng lưới là căn cứ hỗ trợ điều tra, không phải kết luận rửa tiền.
 - **Thời hạn xử lý** trong quy trình là tham số cấu hình nội bộ; khi triển khai cần đối chiếu Luật Phòng, chống rửa tiền số 14/2022/QH15 (văn bản hợp nhất mới nhất) và văn bản hướng dẫn hiện hành.
