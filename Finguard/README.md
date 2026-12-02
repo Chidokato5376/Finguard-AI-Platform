@@ -12,7 +12,7 @@
 > Submission — **AI-Quantum Challenge 2026**
 > Tác giả: Phạm Tiến Dũng — Khoa Toán Kinh tế, Đại học Kinh tế Quốc dân (NEU)
 
-**🔗 Live Demo:** [finguard-ai-platform.streamlit.app](https://finguard-ai-platform.streamlit.app/) · **Bản demo:** [Finguard-Demo/](../Finguard-Demo/)
+**🔗 Live Demo:** [finguard-ai-platform-hnjbpjzx27wchhtaraemjf.streamlit.app](https://finguard-ai-platform-hnjbpjzx27wchhtaraemjf.streamlit.app/) · **Bản demo:** [Finguard-Demo/](../Finguard-Demo/)
 
 
 > **Cập nhật 11/2026:** phần lớn nội dung bên dưới mô tả giai đoạn vòng 1 (PaySim / IEEE-CIS, DRRE v1). Hệ thống hiện tại chạy trên **IBM AMLWorld** với **GBDT 28 đặc trưng + DRRE R7**, web tại `prototype/`, quy trình nghiệp vụ PCRT và lộ trình FinGuard AI 2.0 — xem [README ở gốc repository](../README.md) và [báo cáo kiểm toán Phase 1](reports/phase_01_audit/phase_01_summary.md).

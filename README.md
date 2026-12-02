@@ -13,7 +13,7 @@
 
 **AI-Quantum Challenge 2026** · Đội **CMET** (mã đội AQ2026-111) · Khoa Toán Kinh tế, Đại học Kinh tế Quốc dân · Trưởng nhóm: Phạm Tiến Dũng
 
-**🔗 Live demo:** [finguard-ai-platform.streamlit.app](https://finguard-ai-platform.streamlit.app/)
+**🔗 Live demo:** [finguard-ai-platform-hnjbpjzx27wchhtaraemjf.streamlit.app](https://finguard-ai-platform-hnjbpjzx27wchhtaraemjf.streamlit.app/)
 
 ---
 
