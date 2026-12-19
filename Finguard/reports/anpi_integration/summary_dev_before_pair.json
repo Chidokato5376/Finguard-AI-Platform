@@ -1,0 +1,127 @@
+{
+ "slice": "dev",
+ "local_candidates": "before_pair",
+ "horizon_days": 3,
+ "scenarios": 50,
+ "beta": [
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "periods": [
+  {
+   "as_of": "2022-09-09T00:00:00Z",
+   "transactions_after": 23887,
+   "clusters": {
+    "n": 25,
+    "hits": 3,
+    "k": 10,
+    "base_rate": 0.12,
+    "anpi_ap": 1.0,
+    "baseline_ap": 0.6428571428571429,
+    "anpi_top_k": 3,
+    "baseline_top_k": 3
+   },
+   "accounts": {
+    "n": 21529,
+    "hits": 116,
+    "k": 100,
+    "base_rate": 0.005388081192809698,
+    "anpi_ap": 0.40012408394741994,
+    "baseline_ap": 0.3963945615233216,
+    "anpi_top_k": 49,
+    "baseline_top_k": 45
+   }
+  },
+  {
+   "as_of": "2022-09-10T00:00:00Z",
+   "transactions_after": 19183,
+   "clusters": {
+    "n": 39,
+    "hits": 5,
+    "k": 10,
+    "base_rate": 0.1282051282051282,
+    "anpi_ap": 1.0,
+    "baseline_ap": 0.6571428571428571,
+    "anpi_top_k": 5,
+    "baseline_top_k": 4
+   },
+   "accounts": {
+    "n": 22003,
+    "hits": 111,
+    "k": 100,
+    "base_rate": 0.005044766622733263,
+    "anpi_ap": 0.37305430380260335,
+    "baseline_ap": 0.4030826399589238,
+    "anpi_top_k": 42,
+    "baseline_top_k": 45
+   }
+  },
+  {
+   "as_of": "2022-09-11T00:00:00Z",
+   "transactions_after": 24807,
+   "clusters": {
+    "n": 47,
+    "hits": 4,
+    "k": 10,
+    "base_rate": 0.0851063829787234,
+    "anpi_ap": 0.8928571428571428,
+    "baseline_ap": 0.20625,
+    "anpi_top_k": 4,
+    "baseline_top_k": 2
+   },
+   "accounts": {
+    "n": 22574,
+    "hits": 119,
+    "k": 100,
+    "base_rate": 0.005271551342252149,
+    "anpi_ap": 0.33988793041332716,
+    "baseline_ap": 0.3930076759775646,
+    "anpi_top_k": 38,
+    "baseline_top_k": 48
+   }
+  },
+  {
+   "as_of": "2022-09-12T00:00:00Z",
+   "transactions_after": 30443,
+   "clusters": {
+    "n": 39,
+    "hits": 5,
+    "k": 10,
+    "base_rate": 0.1282051282051282,
+    "anpi_ap": 0.7233716475095785,
+    "baseline_ap": 0.21888888888888888,
+    "anpi_top_k": 4,
+    "baseline_top_k": 3
+   },
+   "accounts": {
+    "n": 23109,
+    "hits": 123,
+    "k": 100,
+    "base_rate": 0.00532260158379852,
+    "anpi_ap": 0.41414708165919534,
+    "baseline_ap": 0.3807755134388807,
+    "anpi_top_k": 50,
+    "baseline_top_k": 45
+   }
+  }
+ ],
+ "gate": {
+  "clusters": {
+   "anpi_ap_mean": 0.9040571975916804,
+   "baseline_ap_mean": 0.43128472222222225,
+   "wins": 4,
+   "periods": 4,
+   "passed": true
+  },
+  "accounts": {
+   "anpi_ap_mean": 0.3818033499556365,
+   "baseline_ap_mean": 0.39331509772467266,
+   "wins": 2,
+   "periods": 4,
+   "passed": false
+  }
+ },
+ "protocol_sha256": "76f27aa2c57389b635fac10374c18fbade427e39fab2526a363898647d7be89e"
+}

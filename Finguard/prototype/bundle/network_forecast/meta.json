@@ -1,0 +1,259 @@
+{
+ "source": "AMLWorld HI-Medium (IBM), phần train và val; một nhóm ngân hàng rút ngẫu nhiên",
+ "layer": "dự báo từ dữ liệu mô phỏng công khai; không phải giao dịch thật và không phải kết luận về rửa tiền",
+ "horizon_days": 3,
+ "min_new": 2,
+ "targets": {
+  "accounts": "Tài khoản sắp có thêm đối tác",
+  "clusters": "Cụm sắp chuyển tiền ra ngoài"
+ },
+ "baselines": {
+  "accounts": {
+   "new_7d": "số đối tác mới trong 7 ngày qua",
+   "new_days": "số ngày từng có đối tác mới"
+  },
+  "clusters": {
+   "recent_outflow": "số giao dịch gửi đi trong 7 ngày qua",
+   "past_forward": "số lần chuyển tiền ra ngoài cụm trong 7 ngày qua"
+  }
+ },
+ "gate": {
+  "accounts": {
+   "ap_mean": {
+    "anpi": 0.5017458402946755,
+    "new_7d": 0.4713713045962564,
+    "new_days": 0.49151589674772056
+   },
+   "wins": {
+    "new_7d": 4,
+    "new_days": 4
+   },
+   "periods": 4,
+   "passed": true,
+   "rank_by": "anpi"
+  },
+  "clusters": {
+   "ap_mean": {
+    "anpi": 0.621006901569607,
+    "recent_outflow": 0.5878973552475857,
+    "past_forward": 0.8388872924004911
+   },
+   "wins": {
+    "recent_outflow": 2,
+    "past_forward": 0
+   },
+   "periods": 4,
+   "passed": false,
+   "rank_by": "past_forward"
+  }
+ },
+ "periods": [
+  {
+   "as_of": "2022-09-09T00:00:00Z",
+   "until": "2022-09-12T00:00:00Z",
+   "finished": true,
+   "transactions": 80294,
+   "accounts": 21523,
+   "clusters": 46,
+   "metrics": {
+    "as_of": "2022-09-09T00:00:00Z",
+    "transactions_after": 23561,
+    "cluster_exits": 8,
+    "cluster_exits_new_partner": 1,
+    "clusters": {
+     "n": 46,
+     "hits": 7,
+     "k": 10,
+     "base_rate": 0.15217391304347827,
+     "ap": {
+      "anpi": 0.5031310974002003,
+      "recent_outflow": 0.5197278911564626,
+      "past_forward": 0.8788819875776397
+     },
+     "top_k": {
+      "anpi": 5,
+      "recent_outflow": 4,
+      "past_forward": 6
+     }
+    },
+    "accounts": {
+     "n": 21523,
+     "hits": 128,
+     "k": 100,
+     "base_rate": 0.005947126329972587,
+     "ap": {
+      "anpi": 0.5484338712915633,
+      "new_7d": 0.4991495257020488,
+      "new_days": 0.5437044351559455
+     },
+     "top_k": {
+      "anpi": 60,
+      "new_7d": 59,
+      "new_days": 59
+     }
+    }
+   },
+   "input_sha256": "56036d7a23eaa0ac5942a5b78cadeeaa5168d99a7325830733ca2d385cefbe17"
+  },
+  {
+   "as_of": "2022-09-10T00:00:00Z",
+   "until": "2022-09-13T00:00:00Z",
+   "finished": true,
+   "transactions": 95108,
+   "accounts": 21998,
+   "clusters": 48,
+   "metrics": {
+    "as_of": "2022-09-10T00:00:00Z",
+    "transactions_after": 18919,
+    "cluster_exits": 8,
+    "cluster_exits_new_partner": 0,
+    "clusters": {
+     "n": 48,
+     "hits": 7,
+     "k": 10,
+     "base_rate": 0.14583333333333334,
+     "ap": {
+      "anpi": 0.5550434527878136,
+      "recent_outflow": 0.45718820861678,
+      "past_forward": 0.6875
+     },
+     "top_k": {
+      "anpi": 5,
+      "recent_outflow": 5,
+      "past_forward": 6
+     }
+    },
+    "accounts": {
+     "n": 21998,
+     "hits": 125,
+     "k": 100,
+     "base_rate": 0.005682334757705246,
+     "ap": {
+      "anpi": 0.4849520098418185,
+      "new_7d": 0.4619582609769173,
+      "new_days": 0.4779151056453103
+     },
+     "top_k": {
+      "anpi": 52,
+      "new_7d": 54,
+      "new_days": 54
+     }
+    }
+   },
+   "input_sha256": "dfcc5f768061cdf8105a220399b60327d50e25b400a3364076fa8001d2cd59a3"
+  },
+  {
+   "as_of": "2022-09-11T00:00:00Z",
+   "until": "2022-09-14T00:00:00Z",
+   "finished": true,
+   "transactions": 99464,
+   "accounts": 22461,
+   "clusters": 49,
+   "metrics": {
+    "as_of": "2022-09-11T00:00:00Z",
+    "transactions_after": 24801,
+    "cluster_exits": 10,
+    "cluster_exits_new_partner": 0,
+    "clusters": {
+     "n": 49,
+     "hits": 9,
+     "k": 10,
+     "base_rate": 0.1836734693877551,
+     "ap": {
+      "anpi": 0.6551247647738876,
+      "recent_outflow": 0.6698852521433166,
+      "past_forward": 0.909297052154195
+     },
+     "top_k": {
+      "anpi": 5,
+      "recent_outflow": 6,
+      "past_forward": 8
+     }
+    },
+    "accounts": {
+     "n": 22461,
+     "hits": 118,
+     "k": 100,
+     "base_rate": 0.005253550598815725,
+     "ap": {
+      "anpi": 0.48042428748064286,
+      "new_7d": 0.4684148225250034,
+      "new_days": 0.4788550547527985
+     },
+     "top_k": {
+      "anpi": 53,
+      "new_7d": 53,
+      "new_days": 52
+     }
+    }
+   },
+   "input_sha256": "754218055fc6389f27d9953df57c3424007545c1ed338f3e1bb245c028d3f941"
+  },
+  {
+   "as_of": "2022-09-12T00:00:00Z",
+   "until": "2022-09-15T00:00:00Z",
+   "finished": true,
+   "transactions": 103855,
+   "accounts": 22943,
+   "clusters": 44,
+   "metrics": {
+    "as_of": "2022-09-12T00:00:00Z",
+    "transactions_after": 30575,
+    "cluster_exits": 9,
+    "cluster_exits_new_partner": 0,
+    "clusters": {
+     "n": 44,
+     "hits": 7,
+     "k": 10,
+     "base_rate": 0.1590909090909091,
+     "ap": {
+      "anpi": 0.7707282913165266,
+      "recent_outflow": 0.7047880690737833,
+      "past_forward": 0.8798701298701298
+     },
+     "top_k": {
+      "anpi": 6,
+      "recent_outflow": 5,
+      "past_forward": 7
+     }
+    },
+    "accounts": {
+     "n": 22943,
+     "hits": 106,
+     "k": 100,
+     "base_rate": 0.004620145578171991,
+     "ap": {
+      "anpi": 0.49317319256467745,
+      "new_7d": 0.45596260918105613,
+      "new_days": 0.4655889914368279
+     },
+     "top_k": {
+      "anpi": 54,
+      "new_7d": 55,
+      "new_days": 53
+     }
+    }
+   },
+   "input_sha256": "1be73fd6e4ece0a541ece44a144cb9b4974c0d5a461ac87a2ca334ed6abda3af"
+  },
+  {
+   "as_of": "2022-09-13T12:00:00Z",
+   "until": "2022-09-16T12:00:00Z",
+   "finished": false,
+   "transactions": 118275,
+   "accounts": 23709,
+   "clusters": 49,
+   "metrics": null,
+   "input_sha256": "4d4b237e0693a82a1a3d061252793b1215ab508ad96514306e77279da77004ce"
+  }
+ ],
+ "settings": {
+  "scenarios": 50,
+  "seed": 20261220,
+  "local_candidates": "as_of",
+  "feature_set": "log_days",
+  "train_windows": 2
+ },
+ "anpi_version": "1.1.0.dev0",
+ "protocol_sha256": "e8159d1949d8d1d3b604cac3c008d6abc24e9d0cd40125d50881272c76098ff6"
+}

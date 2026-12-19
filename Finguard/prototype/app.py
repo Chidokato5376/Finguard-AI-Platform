@@ -76,6 +76,7 @@ pages = {
     ],
     "Phân tích & mô hình": [
         st.Page("views/network.py", title="Fraud Network Intelligence", icon="🕸️"),
+        st.Page("views/network_forecast.py", title="Dự báo mạng lưới", icon="🔭"),
         st.Page("views/explainable_ai.py", title="Explainable AI", icon="🧠"),
         st.Page("views/model_insights.py", title="Model Insights", icon="📈"),
         st.Page("views/quantum.py", title="Quantum Optimization", icon="⚛️"),

@@ -1,0 +1,32 @@
+# Tích hợp ANPI 1.1: dự báo mạng lưới (giai đoạn 1-2). ANPI KHÔNG ghi vào điểm rủi ro.
+# ANPI chạy ở môi trường Python riêng, ngoài repo này; web chỉ đọc tệp kết quả trong prototype/bundle/network_forecast/.
+runtime:
+  # Đè bằng biến môi trường FINGUARD_ANPI_HOME nếu đặt ở chỗ khác. Bên trong cần: .venv/ và anpi-1.1-fg/
+  home: ../../anpi_runtime
+
+data:
+  processed_dir: data/processed_hi_medium
+  splits: [train, val]            # tập test khóa: cầu nối từ chối đọc
+  # Lát dữ liệu = mọi giao dịch có người gửi hoặc người nhận thuộc một nhóm ngân hàng rút ngẫu nhiên.
+  # Nhóm ngân hàng và cỡ lát chỉ tính trên dữ liệu trước kỳ dự báo đầu tiên.
+  target_transactions_before_first_origin: 100000
+  max_bank_share: 0.02            # bỏ ngân hàng chiếm hơn 2% giao dịch
+  max_account_transactions: 500   # tài khoản lớn hơn mức này (tính đến lúc lập dự báo) được tách riêng
+
+forecast:
+  horizon_days: 3
+  scenarios: 50
+  seed: 20261220
+  local_candidates: as_of         # chốt trên lát phát triển, xem reports/anpi_integration/PROTOCOL.md
+  feature_set: log_days           # chốt trên lát phát triển; "v1.1" = mô hình gốc của ANPI
+  train_windows: 2                # chỉ học từ 2 cửa sổ gần nhất (chốt trên lát phát triển)
+  origins:                        # kỳ đã có kết quả để đối chiếu
+    - 2022-09-09T00:00:00Z
+    - 2022-09-10T00:00:00Z
+    - 2022-09-11T00:00:00Z
+    - 2022-09-12T00:00:00Z
+  current: 2022-09-13T12:00:00Z   # cuối khung 3 giờ mà web đang hiển thị
+
+web:
+  top_clusters: 20
+  top_accounts: 100
