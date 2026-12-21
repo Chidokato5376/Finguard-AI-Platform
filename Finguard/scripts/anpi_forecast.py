@@ -29,7 +29,9 @@ for _stream in (sys.stdout, sys.stderr):
 from src.forecast import bridge, bundle, outcomes  # noqa: E402
 
 REPORT = ROOT / "reports/anpi_integration"
-SLICE_SEEDS = {"dev": 20261219, "confirm": 20261220}
+SLICE_SEEDS = {"dev": 20261219, "confirm": 20261220, "confirm2": 20261221,   # confirm2: giai đoạn 3–4
+               "confirm3": 20261222}                                          # confirm3, li: chạy lặp lại (vòng hai)
+OTHER_DATA = {"li": ("data/processed_li_medium", 20261223)}                   # bộ dữ liệu khác, cũng chỉ train và val
 
 
 def anpi_home(cfg: dict) -> Path:
@@ -45,13 +47,19 @@ def prepare(cfg: dict, name: str, work: Path) -> pd.DataFrame:
     if f.exists():
         return pd.read_parquet(f)
     d = cfg["data"]
-    df = bridge.load_transactions(ROOT / d["processed_dir"], d["splits"])
+    folder = ROOT / OTHER_DATA.get(name, (d["processed_dir"],))[0]
+    df = bridge.load_transactions(folder, d["splits"])
     first = min(cfg["forecast"]["origins"], key=str)
     banks: dict[str, set[str]] = {}
-    for s in ("dev", "confirm"):                       # hai lát không chung ngân hàng nào
+    if name in OTHER_DATA:
+        banks[name] = bridge.pick_banks(df, first, d["target_transactions_before_first_origin"], OTHER_DATA[name][1],
+                                        d["max_bank_share"])
+    for s in SLICE_SEEDS if name in SLICE_SEEDS else ():                              # các lát không chung ngân hàng nào
         banks[s] = bridge.pick_banks(df, first, d["target_transactions_before_first_origin"], SLICE_SEEDS[s],
-                                     d["max_bank_share"], exclude=banks.get("dev"))
-    rates = json.loads((ROOT / d["processed_dir"] / "scenarios/fx_rates.json").read_text(encoding="utf-8"))["rates"]
+                                     d["max_bank_share"], exclude=set().union(*banks.values()))
+        if s == name:
+            break
+    rates = json.loads((folder / "scenarios/fx_rates.json").read_text(encoding="utf-8"))["rates"]
     ev, labels = bridge.build_view(df, banks[name], rates)
     work.mkdir(parents=True, exist_ok=True)
     ev.to_parquet(f, index=False)

@@ -3,17 +3,20 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import cases
 import core
 import forecast as fc
+import forecast_ui
 import inference as inf
 import ui
+from src.forecast import feedback
 
 NODE = {"center": ("Tài khoản đang xem", "#F4FAFF", 22), "member": ("Thành viên cụm", "#F4FAFF", 16),
         "in": ("Đã gửi tiền tới", "#7C93AD", 10), "out": ("Đối tác đã có", ui.CYAN, 11),
         "new": ("Đối tác mới sau dự báo", ui.AMBER, 14)}
 
 ui.header("Dự báo mạng lưới", "ANPI đọc mạng giao dịch tới một thời điểm rồi dự báo 3 ngày tiếp theo: tài khoản nào sắp có "
-          "thêm đối tác mới, cụm nào sắp chuyển tiền ra ngoài.")
+          "thêm đối tác mới, cụm nào sắp chuyển tiền ra ngoài, và điều gì thay đổi nếu phong toả một tài khoản.")
 if not fc.available():
     st.error("Thiếu gói dự báo prototype/bundle/network_forecast/. Dựng lại: "
              "`python -X utf8 scripts/anpi_forecast.py --slice confirm --bundle`")
@@ -74,8 +77,8 @@ def draw(fig, height, key):
     st.plotly_chart(ui.style(fig, height).update_layout(margin=dict(l=40, r=40, t=30, b=8)), use_container_width=True, key=key)
 
 
-tab_acc, tab_clu, tab_check = st.tabs(["Tài khoản sắp có thêm đối tác", "Cụm sắp chuyển tiền ra ngoài",
-                                       "Đối chiếu với thực tế"])
+tab_acc, tab_clu, tab_frz, tab_check = st.tabs(["Tài khoản sắp có thêm đối tác", "Cụm sắp chuyển tiền ra ngoài",
+                                                "Kịch bản phong toả", "Đối chiếu với thực tế"])
 with tab_acc:
     acc = fc.accounts(pick)
     alerts = inf.account_risk()["alerts"]
@@ -160,6 +163,21 @@ with tab_clu:
             with st.expander("Danh sách thành viên"):
                 st.code("\n".join(sorted(members)), language=None)
 
+with tab_frz:
+    if not fc.freeze_available():
+        st.info("Chưa có gói kịch bản. Dựng bằng: `python -X utf8 scripts/anpi_simulate.py --bundle`")
+    else:
+        info, frz = fc.simulation(), fc.freeze_accounts()
+        st.markdown(f"**Nếu phong toả một tài khoản, ai mất nguồn tiền?** Có {core.fmt_num(len(frz))} tài khoản dính cảnh báo trong "
+                    "khung dữ liệu trên web, xếp theo số giao dịch sẽ bị chặn. Phần này không đổi theo kỳ dự báo ở trên.")
+        only = st.toggle("Chỉ tài khoản có tác động rõ", value=True, help="Tác động rõ: số giao dịch bị chặn lớn hơn dao động giữa các "
+                         "lần mô phỏng.")
+        pool = frz[frz["distinct"]] if only else frz
+        one = st.selectbox(f"Tài khoản ({core.fmt_num(len(pool))})", pool["account"], key="frz_pick",
+                           help="Gõ mã để tìm.")
+        if one:
+            forecast_ui.freeze_panel(one, "page")
+
 with tab_check:
     gate = meta["gate"]
     ga, gc = gate["accounts"], gate["clusters"]
@@ -181,7 +199,37 @@ with tab_check:
         f"**{core.dec(gc['ap_mean'][best_c])}** ({meta['baselines']['clusters'][best_c]}). Trong {exits} tài khoản ngoài cụm "
         f"nhận tiền, chỉ {fresh_exits} tài khoản là đối tác mới, nên danh sách này nói về cụm **còn hoạt động**, không phải "
         "mạng đang hình thành.")
-    st.warning("Kết quả đo trên dữ liệu mô phỏng HI-Medium dài 14 ngày, một nhóm ngân hàng, bốn kỳ chồng lên nhau. Dữ liệu thật "
-               "có thể khác.", icon="⚠️")
+    if fc.freeze_available():
+        sim = fc.simulation()
+        fz, name = sim["freeze_gate"], {"last_week": "đếm lại đúng các ngày đó tuần trước"}
+        st.markdown("#### Mô phỏng quy mô toàn mạng")
+        st.dataframe(fc.network_check(), hide_index=True, use_container_width=True)
+        st.markdown(("Đạt cả ba điều kiện." if sim["network_gate"]["passed"] else
+                     "Chưa đạt đủ ba điều kiện, nên web **không** hiện dự báo tổng số giao dịch hay số cặp mới của toàn mạng.")
+                    + " Đo trên một nhóm ngân hàng chưa từng dùng khi chỉnh mô hình.")
+        st.markdown("**Chạy lặp lại, không chỉnh mô hình:**")
+        st.dataframe(fc.network_repeats(), hide_index=True, use_container_width=True)
+        st.caption("Hai lần sau dùng để xem mức sai có ổn định không. Kết luận của lần chấm chính giữ nguyên. Cả ba nhóm cùng nằm trong "
+                   "những ngày 01–15/09/2022, nên chưa kiểm tra được với thời gian khác.")
+        st.markdown("#### Kịch bản phong toả")
+        st.markdown(
+            f"Số giao dịch một tài khoản sẽ gửi: mô phỏng sai trung bình **{core.dec(fz['mae']['anpi'], 2)}** giao dịch, cách đơn giản tốt "
+            f"nhất ({name[fz['point_by']]}) sai **{core.dec(fz['mae'][fz['point_by']], 2)}**, nên con số chính lấy theo cách đơn giản. "
+            f"Khoảng mô phỏng chứa số thật ở {core.dec(100 * fz['covered'], 0)}% tài khoản có gửi tiền trong 7 ngày trước đó.")
+        r2 = sim["round2"]["freeze"]
+        st.markdown(
+            f"Chấm riêng nhóm giống tài khoản bị cảnh báo (vừa mở đối tác mới, lập kịch bản lúc 12:00): khoảng đúng ở "
+            f"**{r2['covered']}/{r2['accounts']}** tài khoản. Nhưng phần lớn nhóm này không gửi thêm giao dịch nào; trong {r2['senders']} tài "
+            f"khoản có gửi, khoảng chỉ đúng **{r2['covered_senders']}**. Ở nhóm này mô phỏng sai {core.dec(r2['mae']['anpi'], 2)} giao dịch, "
+            f"cách đếm tuần trước sai {core.dec(r2['mae']['last_week'], 2)}, tức là con số chính **không còn** là cách tốt nhất, dù chênh lệch "
+            "nhỏ.")
+        st.markdown("Không ai quan sát được điều xảy ra sau một lần phong toả thật, nên phần phản ứng của khách hàng chưa kiểm chứng được.")
+    st.markdown("#### Phản hồi từ hồ sơ đã duyệt")
+    approved, demo = feedback.approved_accounts(cases.DB_PATH)
+    st.markdown(f"Có **{len(approved)}** tài khoản thuộc vụ đã được người có thẩm quyền duyệt (không tính {demo} tài khoản của hồ sơ minh "
+                f"họa). Cần ít nhất {feedback.MIN_CONFIRMED} để chấm riêng phần liên quan rửa tiền"
+                + ("." if len(approved) >= feedback.MIN_CONFIRMED else ", nên phần này **chưa chấm được**."))
+    st.warning("Kết quả đo trên dữ liệu mô phỏng HI-Medium dài 14 ngày, một nhóm ngân hàng, bốn kỳ chồng lên nhau. Trong bộ này mỗi tài "
+               "khoản giao dịch theo lịch tuần gần như cố định; dữ liệu thật biến động hơn, nên kết quả có thể khác.", icon="⚠️")
     ui.source_note("reports/anpi_integration/summary_confirm_as_of.json; giao thức khóa trước khi chạy: "
                    "reports/anpi_integration/PROTOCOL.md")

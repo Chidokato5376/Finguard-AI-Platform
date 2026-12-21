@@ -6,6 +6,8 @@ import streamlit as st
 
 import cases as C
 import core
+import forecast as fc
+import forecast_ui
 import str_ui
 import inference as inf
 import ui
@@ -149,6 +151,10 @@ with left:
             st.caption("Xem sâu (vai trò, truy vết, mở rộng): nút «Mở trong Investigation Workspace».")
         else:
             st.info("Không có giao dịch nào của các tài khoản này trong dữ liệu demo.")
+        if fc.freeze_available() and ev["accounts"]:
+            with st.expander("Nếu phong toả một tài khoản trong hồ sơ (mô phỏng)"):
+                who = st.selectbox("Tài khoản", sorted(ev["accounts"]), key=f"frz_{cid}")
+                forecast_ui.freeze_panel(who, f"case_{cid}", compact=True)
     with tabs[3]:
         top = ev["top"]
         if top is None or not inf.shap_available():

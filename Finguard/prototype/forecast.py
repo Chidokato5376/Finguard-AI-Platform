@@ -132,3 +132,74 @@ def account_layout(g: pd.DataFrame, account: str) -> dict[str, tuple[float, floa
             bend = 0.25 * math.cos(y * math.pi / 2) * (1 if x > 0 else -1)
             pos[a] = (x + bend, y, role)
     return pos
+
+
+# ---------------------------------------------------------------- kịch bản phong toả (mô phỏng)
+SIM_FILES = ("simulation.json", "freeze.parquet", "freeze_partners.parquet")
+
+
+def freeze_available() -> bool:
+    return all((FOLDER / f).exists() for f in SIM_FILES)
+
+
+@lru_cache(maxsize=1)
+def simulation() -> dict:
+    return json.loads((FOLDER / "simulation.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _freeze() -> tuple[pd.DataFrame, pd.DataFrame]:
+    return pd.read_parquet(FOLDER / "freeze.parquet"), pd.read_parquet(FOLDER / "freeze_partners.parquet")
+
+
+def freeze_accounts() -> pd.DataFrame:
+    return _freeze()[0]
+
+
+def freeze_row(account: str):
+    """Dòng kịch bản của một tài khoản, hoặc None nếu tài khoản không nằm trong gói."""
+    a = _freeze()[0]
+    r = a[a["account"] == account]
+    return next(r.itertuples()) if len(r) else None
+
+
+def freeze_partners(account: str) -> pd.DataFrame:
+    """Từng đối tác: nhận từ tài khoản này bao nhiêu giao dịch, còn lại bao nhiêu nếu phong toả."""
+    p = _freeze()[1]
+    p = p[(p["account"] == account) & (p["sent"] > 0)]
+    return p.assign(rest=p["received"] - p["sent"]).reset_index(drop=True)
+
+
+def freeze_verdict(r) -> tuple[str, str]:
+    """(mức, câu kết luận). Mức: "clear" tác động rõ, "unclear" không phân biệt được, "none" không có gì để chặn."""
+    if r.blocked_point == 0 and r.hi == 0:
+        return "none", "Tài khoản này không gửi đều cho đối tác nào, nên mô phỏng không thấy giao dịch nào để chặn."
+    if not r.distinct:
+        return "unclear", ("Tác động **không phân biệt được** với dao động giữa các lần mô phỏng: các đối tác của tài khoản này nhận "
+                           "tiền chủ yếu từ nơi khác, hoặc tài khoản gửi quá ít.")
+    if not r.lo <= r.blocked_point <= r.hi:
+        return "clear", (f"Tác động **lớn hơn dao động** giữa các lần mô phỏng, nhưng hai cách tính chưa khớp: tuần trước tài khoản gửi "
+                         f"{int(r.blocked_point)} giao dịch, mô phỏng cho khoảng {int(r.lo)}–{int(r.hi)}.")
+    return "clear", "Tác động **lớn hơn dao động** giữa các lần mô phỏng."
+
+
+def network_repeats() -> pd.DataFrame:
+    """Cùng một mô hình, không chỉnh lại, trên ba nhóm dữ liệu chưa dùng khi chỉnh."""
+    name = {"confirm2": "HI-Medium, lần chấm chính", "confirm3": "HI-Medium, ngân hàng khác", "li": "LI-Medium, bộ dữ liệu khác"}
+    return pd.DataFrame([{"Dữ liệu": name[r["slice"]], "Khoảng 80% chứa đúng": f"{core.dec(100 * r['coverage80'], 0)}%",
+                          "Số cặp mới lệch": f"{core.dec(100 * r['new_pair_error'], 1)}%",
+                          "Đủ ba điều kiện": "✅ Đạt" if r["passed"] else "❌ Không đạt"} for r in simulation()["round2"]["network"]])
+
+
+def network_check() -> pd.DataFrame:
+    """Kết quả ba điều kiện của phần mô phỏng toàn mạng trên lát xác nhận."""
+    g = simulation()["network_gate"]
+    ok = {True: "✅ Đạt", False: "❌ Không đạt"}
+    return pd.DataFrame([
+        {"Điều kiện": "Khoảng 80% chứa đúng 70–90% số lần", "ANPI gốc": f"{core.dec(100 * g['coverage80']['v11'], 0)}%",
+         "Bản theo lịch": f"{core.dec(100 * g['coverage80']['calendar'], 0)}%", "Kết luận": ok[g["checks"]["coverage"]]},
+        {"Điều kiện": "Số cặp mới lệch không quá 10%", "ANPI gốc": f"{core.dec(100 * g['new_pair_error']['v11'], 0)}%",
+         "Bản theo lịch": f"{core.dec(100 * g['new_pair_error']['calendar'], 1)}%", "Kết luận": ok[g["checks"]["new_pairs"]]},
+        {"Điều kiện": f"Hơn cách phát lại dữ liệu cũ (điểm {core.dec(g['energy']['replay'], 1)}, thấp hơn là tốt hơn)",
+         "ANPI gốc": core.dec(g["energy"]["v11"], 1), "Bản theo lịch": core.dec(g["energy"]["calendar"], 1),
+         "Kết luận": ok[g["checks"]["beats_replay"]]}])

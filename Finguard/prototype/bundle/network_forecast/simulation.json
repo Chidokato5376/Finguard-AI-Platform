@@ -1,0 +1,113 @@
+{
+ "as_of": "2022-09-13T12:00:00Z",
+ "until": "2022-09-16T12:00:00Z",
+ "horizon_days": 3,
+ "layer": "mô phỏng",
+ "scenarios": 100,
+ "accounts_alerted": 2020,
+ "accounts_listed": 1449,
+ "transactions": 91260,
+ "input_sha256": "35edc43c8634d824b225559731f17a11d446453e86b1379714db8a5d0e361c16",
+ "point_by": "last_week",
+ "freeze_gate": {
+  "mae": {
+   "anpi": 0.4585078932473238,
+   "last_3d": 1.6761724777078761,
+   "last_7d": 0.9829401887103988,
+   "last_week": 0.253436524101249
+  },
+  "wins": {
+   "last_3d": 4,
+   "last_7d": 4,
+   "last_week": 0
+  },
+  "periods": 4,
+  "covered": 0.9846584851249542,
+  "distinct_share": 0.42059472675939796,
+  "point_passed": false,
+  "range_passed": true,
+  "point_by": "last_week"
+ },
+ "network_gate": {
+  "coverage80": {
+   "calendar": 0.75,
+   "v11": 0.08333333333333333,
+   "replay": 0.875
+  },
+  "new_pair_error": {
+   "calendar": 0.10549832798264608,
+   "v11": 3.9560674531560656,
+   "replay": 0.21631170476876888
+  },
+  "energy": {
+   "calendar": 1.5280862860828137,
+   "v11": 38.10605392686723,
+   "replay": 10.86833181209154
+  },
+  "wins_over_replay": 8,
+  "cases": 8,
+  "covered_by_stat": {
+   "transfers": 1.0,
+   "new_pairs": 0.75,
+   "flows": 0.75,
+   "max_out_degree": 1.0,
+   "in_degree_gini": 0.125,
+   "mean_log_amount": 0.875
+  },
+  "last_week_error": {
+   "transfers": 0.038376661098839276,
+   "new_pairs": 1.7758964073651187
+  },
+  "calendar_error": {
+   "transfers": 0.0393053528790185,
+   "new_pairs": 0.08939084544753662
+  },
+  "checks": {
+   "coverage": true,
+   "new_pairs": false,
+   "beats_replay": true
+  },
+  "passed": false
+ },
+ "protocol_sha256": "a3d13a5c9170351bf9f0f211a9a08d936a6572a8a86af1efc195a58d6b493ce8",
+ "round2": {
+  "network": [
+   {
+    "slice": "confirm2",
+    "coverage80": 0.75,
+    "new_pair_error": 0.10549832798264608,
+    "energy": 1.5280862860828137,
+    "replay": 10.86833181209154,
+    "passed": false
+   },
+   {
+    "slice": "confirm3",
+    "coverage80": 0.7708333333333334,
+    "new_pair_error": 0.03199860757374959,
+    "energy": 1.1411264854450702,
+    "replay": 9.679911207372566,
+    "passed": true
+   },
+   {
+    "slice": "li",
+    "coverage80": 0.7291666666666666,
+    "new_pair_error": 0.06348338166190887,
+    "energy": 1.2131978473179375,
+    "replay": 9.733345569554066,
+    "passed": true
+   }
+  ],
+  "freeze": {
+   "accounts": 236,
+   "covered": 227,
+   "senders": 18,
+   "covered_senders": 10,
+   "mae": {
+    "anpi": 0.15597457627118644,
+    "last_week": 0.1694915254237288
+   },
+   "better_periods": 6,
+   "periods": 6
+  }
+ }
+}

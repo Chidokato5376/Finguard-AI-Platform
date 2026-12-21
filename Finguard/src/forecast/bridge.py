@@ -72,7 +72,19 @@ def build_view(df: pd.DataFrame, banks: set[str], rates: dict[str, float]) -> tu
     """(sự kiện gửi ANPI, nhãn để chấm kết quả). Hai bảng chỉ nối được với nhau qua ``txid``."""
     d = df[df["account_id"] != df["counterparty_id"]]
     m = (d["account_id"].str.partition("_")[0].isin(banks) | d["counterparty_id"].str.partition("_")[0].isin(banks))
-    d = d[m.to_numpy(dtype=bool)]
+    return _view(d[m.to_numpy(dtype=bool)], rates)
+
+
+def build_focal_view(df: pd.DataFrame, focal: set[str], as_of, rates: dict[str, float]) -> pd.DataFrame:
+    """Vùng quanh một nhóm tài khoản, chỉ tới ``as_of``: mọi khoản nhóm đó gửi đi, và mọi khoản các đối tác của nhóm nhận
+    được từ bất kỳ ai. Nhờ vậy tỷ trọng "đối tác nhận từ tài khoản này" được tính trên toàn bộ dòng tiền vào."""
+    d = df[(df["timestamp"] <= utc(as_of)) & (df["account_id"] != df["counterparty_id"])]
+    sent = d["account_id"].isin(focal)
+    partners = set(d.loc[sent.to_numpy(dtype=bool), "counterparty_id"])
+    return _view(d[(sent | d["counterparty_id"].isin(partners)).to_numpy(dtype=bool)], rates)[0]
+
+
+def _view(d: pd.DataFrame, rates: dict[str, float]) -> tuple[pd.DataFrame, pd.DataFrame]:
     cur = d["currency"].astype(str)
     missing = sorted(set(cur.unique()) - set(rates))
     if missing:

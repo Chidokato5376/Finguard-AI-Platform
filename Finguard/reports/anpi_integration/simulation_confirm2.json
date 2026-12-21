@@ -1,0 +1,1148 @@
+{
+ "slice": "confirm2",
+ "settings": {
+  "scenarios": 100,
+  "seed": 20261220,
+  "freeze_horizon": 3.0,
+  "model": {
+   "half_life_days": 14.0,
+   "kappa": 0.1,
+   "kappa_level": 1.0,
+   "new_days": 3,
+   "kappa_copy": 0.5,
+   "sd_volume": 0.12,
+   "sd_new": 0.12,
+   "sd_amount": 0.1
+  }
+ },
+ "anpi_version": "1.1.0.dev0",
+ "protocol_sha256": "a3d13a5c9170351bf9f0f211a9a08d936a6572a8a86af1efc195a58d6b493ce8",
+ "network_gate": {
+  "coverage80": {
+   "calendar": 0.75,
+   "v11": 0.08333333333333333,
+   "replay": 0.875
+  },
+  "new_pair_error": {
+   "calendar": 0.10549832798264608,
+   "v11": 3.9560674531560656,
+   "replay": 0.21631170476876888
+  },
+  "energy": {
+   "calendar": 1.5280862860828137,
+   "v11": 38.10605392686723,
+   "replay": 10.86833181209154
+  },
+  "wins_over_replay": 8,
+  "cases": 8,
+  "covered_by_stat": {
+   "transfers": 1.0,
+   "new_pairs": 0.75,
+   "flows": 0.75,
+   "max_out_degree": 1.0,
+   "in_degree_gini": 0.125,
+   "mean_log_amount": 0.875
+  },
+  "last_week_error": {
+   "transfers": 0.038376661098839276,
+   "new_pairs": 1.7758964073651187
+  },
+  "calendar_error": {
+   "transfers": 0.0393053528790185,
+   "new_pairs": 0.08939084544753662
+  },
+  "checks": {
+   "coverage": true,
+   "new_pairs": false,
+   "beats_replay": true
+  },
+  "passed": false
+ },
+ "freeze_gate": {
+  "mae": {
+   "anpi": 0.4585078932473238,
+   "last_3d": 1.6761724777078761,
+   "last_7d": 0.9829401887103988,
+   "last_week": 0.253436524101249
+  },
+  "wins": {
+   "last_3d": 4,
+   "last_7d": 4,
+   "last_week": 0
+  },
+  "periods": 4,
+  "covered": 0.9846584851249542,
+  "distinct_share": 0.42059472675939796,
+  "point_passed": false,
+  "range_passed": true,
+  "point_by": "last_week"
+ },
+ "network": [
+  {
+   "as_of": "2022-09-09T00:00:00Z",
+   "horizon_days": 1.0,
+   "actual": {
+    "transfers": 15319.0,
+    "new_pairs": 399.0,
+    "flows": 274.0,
+    "max_out_degree": 68.0,
+    "in_degree_gini": 0.7334488298925484,
+    "mean_log_amount": 6.910282625557133
+   },
+   "last_week": {
+    "transfers": 17579.0,
+    "new_pairs": 4317.0,
+    "flows": 414.0,
+    "max_out_degree": 84.0,
+    "in_degree_gini": 0.6563816029643634,
+    "mean_log_amount": 7.1906464612140155
+   },
+   "models": {
+    "calendar": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": false,
+      "max_out_degree": true,
+      "in_degree_gini": false,
+      "mean_log_amount": false
+     },
+     "median": {
+      "transfers": 17410.0,
+      "new_pairs": 405.5,
+      "flows": 365.5,
+      "max_out_degree": 81.0,
+      "in_degree_gini": 0.7634,
+      "mean_log_amount": 7.0898
+     },
+     "lo": {
+      "transfers": 15315.9,
+      "new_pairs": 341.0,
+      "flows": 310.6,
+      "max_out_degree": 67.0,
+      "in_degree_gini": 0.7565,
+      "mean_log_amount": 6.9719
+     },
+     "hi": {
+      "transfers": 19669.5,
+      "new_pairs": 473.4,
+      "flows": 432.7,
+      "max_out_degree": 96.1,
+      "in_degree_gini": 0.7703,
+      "mean_log_amount": 7.1978
+     },
+     "energy": 2.8814457881349003
+    },
+    "v11": {
+     "covered": {
+      "transfers": false,
+      "new_pairs": false,
+      "flows": false,
+      "max_out_degree": false,
+      "in_degree_gini": false,
+      "mean_log_amount": false
+     },
+     "median": {
+      "transfers": 6251.0,
+      "new_pairs": 1764.5,
+      "flows": 177.0,
+      "max_out_degree": 21.0,
+      "in_degree_gini": 0.8464,
+      "mean_log_amount": 6.8191
+     },
+     "lo": {
+      "transfers": 6144.9,
+      "new_pairs": 1711.9,
+      "flows": 156.7,
+      "max_out_degree": 15.9,
+      "in_degree_gini": 0.8443,
+      "mean_log_amount": 6.77
+     },
+     "hi": {
+      "transfers": 6335.5,
+      "new_pairs": 1815.0,
+      "flows": 193.3,
+      "max_out_degree": 28.0,
+      "in_degree_gini": 0.8483,
+      "mean_log_amount": 6.855
+     },
+     "energy": 34.7404216655249
+    },
+    "replay": {
+     "covered": {
+      "transfers": false,
+      "new_pairs": true,
+      "flows": false,
+      "max_out_degree": false,
+      "in_degree_gini": true,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 5699.0,
+      "new_pairs": 387.5,
+      "flows": 115.0,
+      "max_out_degree": 28.0,
+      "in_degree_gini": 0.7658,
+      "mean_log_amount": 6.7205
+     },
+     "lo": {
+      "transfers": 0.0,
+      "new_pairs": 0.0,
+      "flows": 0.0,
+      "max_out_degree": 0.0,
+      "in_degree_gini": 0.0,
+      "mean_log_amount": 0.0
+     },
+     "hi": {
+      "transfers": 13537.2,
+      "new_pairs": 4702.2,
+      "flows": 272.2,
+      "max_out_degree": 67.1,
+      "in_degree_gini": 0.87,
+      "mean_log_amount": 7.1335
+     },
+     "energy": 12.010750014815851
+    }
+   }
+  },
+  {
+   "as_of": "2022-09-09T00:00:00Z",
+   "horizon_days": 3.0,
+   "actual": {
+    "transfers": 25566.0,
+    "new_pairs": 1303.0,
+    "flows": 517.0,
+    "max_out_degree": 125.0,
+    "in_degree_gini": 0.7810633550677012,
+    "mean_log_amount": 6.8049841246718925
+   },
+   "last_week": {
+    "transfers": 27748.0,
+    "new_pairs": 5335.0,
+    "flows": 722.0,
+    "max_out_degree": 142.0,
+    "in_degree_gini": 0.7202809197638874,
+    "mean_log_amount": 6.994400899764934
+   },
+   "models": {
+    "calendar": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": false,
+      "max_out_degree": true,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 27427.0,
+      "new_pairs": 1207.5,
+      "flows": 643.5,
+      "max_out_degree": 135.5,
+      "in_degree_gini": 0.7754,
+      "mean_log_amount": 6.924
+     },
+     "lo": {
+      "transfers": 24254.6,
+      "new_pairs": 1019.1,
+      "flows": 550.8,
+      "max_out_degree": 114.0,
+      "in_degree_gini": 0.7722,
+      "mean_log_amount": 6.8022
+     },
+     "hi": {
+      "transfers": 30906.1,
+      "new_pairs": 1413.2,
+      "flows": 785.3,
+      "max_out_degree": 157.4,
+      "in_degree_gini": 0.7782,
+      "mean_log_amount": 7.0139
+     },
+     "energy": 1.8938027410322893
+    },
+    "v11": {
+     "covered": {
+      "transfers": false,
+      "new_pairs": false,
+      "flows": false,
+      "max_out_degree": false,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 18860.5,
+      "new_pairs": 5338.5,
+      "flows": 737.5,
+      "max_out_degree": 66.5,
+      "in_degree_gini": 0.7788,
+      "mean_log_amount": 6.8336
+     },
+     "lo": {
+      "transfers": 18715.8,
+      "new_pairs": 5233.8,
+      "flows": 708.0,
+      "max_out_degree": 57.8,
+      "in_degree_gini": 0.7776,
+      "mean_log_amount": 6.7919
+     },
+     "hi": {
+      "transfers": 19065.0,
+      "new_pairs": 5404.6,
+      "flows": 777.8,
+      "max_out_degree": 75.1,
+      "in_degree_gini": 0.7807,
+      "mean_log_amount": 6.8688
+     },
+     "energy": 31.00978919823738
+    },
+    "replay": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": true,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 22319.5,
+      "new_pairs": 1437.0,
+      "flows": 444.0,
+      "max_out_degree": 122.5,
+      "in_degree_gini": 0.7347,
+      "mean_log_amount": 6.7949
+     },
+     "lo": {
+      "transfers": 0.0,
+      "new_pairs": 0.0,
+      "flows": 0.0,
+      "max_out_degree": 0.0,
+      "in_degree_gini": 0.0,
+      "mean_log_amount": 0.0
+     },
+     "hi": {
+      "transfers": 33693.2,
+      "new_pairs": 11459.3,
+      "flows": 725.7,
+      "max_out_degree": 173.1,
+      "in_degree_gini": 0.8201,
+      "mean_log_amount": 7.1069
+     },
+     "energy": 12.158713670976361
+    }
+   }
+  },
+  {
+   "as_of": "2022-09-10T00:00:00Z",
+   "horizon_days": 1.0,
+   "actual": {
+    "transfers": 5144.0,
+    "new_pairs": 507.0,
+    "flows": 115.0,
+    "max_out_degree": 15.0,
+    "in_degree_gini": 0.9046398203796148,
+    "mean_log_amount": 6.687367686652038
+   },
+   "last_week": {
+    "transfers": 4951.0,
+    "new_pairs": 414.0,
+    "flows": 157.0,
+    "max_out_degree": 15.0,
+    "in_degree_gini": 0.8825046148714236,
+    "mean_log_amount": 6.629348221063783
+   },
+   "models": {
+    "calendar": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": false,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 4902.0,
+      "new_pairs": 401.0,
+      "flows": 116.0,
+      "max_out_degree": 18.0,
+      "in_degree_gini": 0.9118,
+      "mean_log_amount": 6.6535
+     },
+     "lo": {
+      "transfers": 4330.9,
+      "new_pairs": 336.9,
+      "flows": 97.0,
+      "max_out_degree": 14.0,
+      "in_degree_gini": 0.9084,
+      "mean_log_amount": 6.5169
+     },
+     "hi": {
+      "transfers": 5491.9,
+      "new_pairs": 468.3,
+      "flows": 138.4,
+      "max_out_degree": 22.1,
+      "in_degree_gini": 0.9146,
+      "mean_log_amount": 6.7805
+     },
+     "energy": 2.0613675465535106
+    },
+    "v11": {
+     "covered": {
+      "transfers": false,
+      "new_pairs": false,
+      "flows": false,
+      "max_out_degree": false,
+      "in_degree_gini": false,
+      "mean_log_amount": false
+     },
+     "median": {
+      "transfers": 7340.0,
+      "new_pairs": 1948.0,
+      "flows": 242.5,
+      "max_out_degree": 18.0,
+      "in_degree_gini": 0.8371,
+      "mean_log_amount": 6.8381
+     },
+     "lo": {
+      "transfers": 7165.3,
+      "new_pairs": 1922.7,
+      "flows": 223.9,
+      "max_out_degree": 15.9,
+      "in_degree_gini": 0.8349,
+      "mean_log_amount": 6.7906
+     },
+     "hi": {
+      "transfers": 7439.1,
+      "new_pairs": 2003.9,
+      "flows": 260.2,
+      "max_out_degree": 21.0,
+      "in_degree_gini": 0.8391,
+      "mean_log_amount": 6.8846
+     },
+     "energy": 29.7713423997862
+    },
+    "replay": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": true,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 5131.0,
+      "new_pairs": 407.5,
+      "flows": 111.5,
+      "max_out_degree": 19.0,
+      "in_degree_gini": 0.7988,
+      "mean_log_amount": 6.7614
+     },
+     "lo": {
+      "transfers": 0.0,
+      "new_pairs": 0.0,
+      "flows": 0.0,
+      "max_out_degree": 0.0,
+      "in_degree_gini": 0.0,
+      "mean_log_amount": 0.0
+     },
+     "hi": {
+      "transfers": 14135.7,
+      "new_pairs": 3967.9,
+      "flows": 283.2,
+      "max_out_degree": 46.0,
+      "in_degree_gini": 0.9167,
+      "mean_log_amount": 7.1131
+     },
+     "energy": 10.566533578630416
+    }
+   }
+  },
+  {
+   "as_of": "2022-09-10T00:00:00Z",
+   "horizon_days": 3.0,
+   "actual": {
+    "transfers": 21379.0,
+    "new_pairs": 1318.0,
+    "flows": 467.0,
+    "max_out_degree": 66.0,
+    "in_degree_gini": 0.8361896237507829,
+    "mean_log_amount": 6.724875710006728
+   },
+   "last_week": {
+    "transfers": 21256.0,
+    "new_pairs": 1450.0,
+    "flows": 558.0,
+    "max_out_degree": 66.0,
+    "in_degree_gini": 0.808424212430137,
+    "mean_log_amount": 6.73675776551238
+   },
+   "models": {
+    "calendar": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": true,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 21025.0,
+      "new_pairs": 1227.0,
+      "flows": 462.5,
+      "max_out_degree": 65.5,
+      "in_degree_gini": 0.835,
+      "mean_log_amount": 6.7201
+     },
+     "lo": {
+      "transfers": 18591.6,
+      "new_pairs": 1031.4,
+      "flows": 397.9,
+      "max_out_degree": 56.0,
+      "in_degree_gini": 0.8325,
+      "mean_log_amount": 6.5865
+     },
+     "hi": {
+      "transfers": 23681.3,
+      "new_pairs": 1399.0,
+      "flows": 575.0,
+      "max_out_degree": 77.1,
+      "in_degree_gini": 0.8367,
+      "mean_log_amount": 6.8279
+     },
+     "energy": 0.762977425243967
+    },
+    "v11": {
+     "covered": {
+      "transfers": false,
+      "new_pairs": false,
+      "flows": false,
+      "max_out_degree": false,
+      "in_degree_gini": false,
+      "mean_log_amount": false
+     },
+     "median": {
+      "transfers": 22164.5,
+      "new_pairs": 5929.5,
+      "flows": 984.0,
+      "max_out_degree": 48.0,
+      "in_degree_gini": 0.7715,
+      "mean_log_amount": 6.8343
+     },
+     "lo": {
+      "transfers": 21954.6,
+      "new_pairs": 5817.7,
+      "flows": 938.6,
+      "max_out_degree": 41.9,
+      "in_degree_gini": 0.7702,
+      "mean_log_amount": 6.8061
+     },
+     "hi": {
+      "transfers": 22392.3,
+      "new_pairs": 6021.4,
+      "flows": 1022.5,
+      "max_out_degree": 53.1,
+      "in_degree_gini": 0.7734,
+      "mean_log_amount": 6.8648
+     },
+     "energy": 36.08022688263221
+    },
+    "replay": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 24748.5,
+      "new_pairs": 1427.5,
+      "flows": 548.0,
+      "max_out_degree": 80.0,
+      "in_degree_gini": 0.743,
+      "mean_log_amount": 6.7976
+     },
+     "lo": {
+      "transfers": 0.0,
+      "new_pairs": 0.0,
+      "flows": 0.0,
+      "max_out_degree": 0.0,
+      "in_degree_gini": 0.0,
+      "mean_log_amount": 0.0
+     },
+     "hi": {
+      "transfers": 34038.1,
+      "new_pairs": 11563.3,
+      "flows": 804.3,
+      "max_out_degree": 106.1,
+      "in_degree_gini": 0.8217,
+      "mean_log_amount": 7.1022
+     },
+     "energy": 10.67066702719617
+    }
+   }
+  },
+  {
+   "as_of": "2022-09-11T00:00:00Z",
+   "horizon_days": 1.0,
+   "actual": {
+    "transfers": 5046.0,
+    "new_pairs": 397.0,
+    "flows": 124.0,
+    "max_out_degree": 15.0,
+    "in_degree_gini": 0.903924778004644,
+    "mean_log_amount": 6.6128893980350965
+   },
+   "last_week": {
+    "transfers": 5160.0,
+    "new_pairs": 604.0,
+    "flows": 147.0,
+    "max_out_degree": 15.0,
+    "in_degree_gini": 0.8909042094609365,
+    "mean_log_amount": 6.686777875882296
+   },
+   "models": {
+    "calendar": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 5108.5,
+      "new_pairs": 410.0,
+      "flows": 114.0,
+      "max_out_degree": 18.0,
+      "in_degree_gini": 0.9134,
+      "mean_log_amount": 6.6595
+     },
+     "lo": {
+      "transfers": 4484.6,
+      "new_pairs": 350.0,
+      "flows": 98.0,
+      "max_out_degree": 15.0,
+      "in_degree_gini": 0.9108,
+      "mean_log_amount": 6.526
+     },
+     "hi": {
+      "transfers": 5659.7,
+      "new_pairs": 478.3,
+      "flows": 142.0,
+      "max_out_degree": 22.0,
+      "in_degree_gini": 0.9168,
+      "mean_log_amount": 6.7992
+     },
+     "energy": 1.5295498609408433
+    },
+    "v11": {
+     "covered": {
+      "transfers": false,
+      "new_pairs": false,
+      "flows": false,
+      "max_out_degree": false,
+      "in_degree_gini": false,
+      "mean_log_amount": false
+     },
+     "median": {
+      "transfers": 7678.5,
+      "new_pairs": 2036.0,
+      "flows": 253.5,
+      "max_out_degree": 18.0,
+      "in_degree_gini": 0.8391,
+      "mean_log_amount": 6.8363
+     },
+     "lo": {
+      "transfers": 7573.8,
+      "new_pairs": 1974.3,
+      "flows": 231.7,
+      "max_out_degree": 15.9,
+      "in_degree_gini": 0.8371,
+      "mean_log_amount": 6.7852
+     },
+     "hi": {
+      "transfers": 7856.0,
+      "new_pairs": 2100.8,
+      "flows": 274.1,
+      "max_out_degree": 22.2,
+      "in_degree_gini": 0.8407,
+      "mean_log_amount": 6.8731
+     },
+     "energy": 41.38334861473753
+    },
+    "replay": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": true,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 7241.0,
+      "new_pairs": 409.5,
+      "flows": 158.0,
+      "max_out_degree": 22.0,
+      "in_degree_gini": 0.8117,
+      "mean_log_amount": 6.775
+     },
+     "lo": {
+      "transfers": 0.0,
+      "new_pairs": 0.0,
+      "flows": 0.0,
+      "max_out_degree": 0.0,
+      "in_degree_gini": 0.0,
+      "mean_log_amount": 0.0
+     },
+     "hi": {
+      "transfers": 13831.3,
+      "new_pairs": 4642.3,
+      "flows": 285.5,
+      "max_out_degree": 42.0,
+      "in_degree_gini": 0.905,
+      "mean_log_amount": 7.0808
+     },
+     "energy": 10.233977565231768
+    }
+   }
+  },
+  {
+   "as_of": "2022-09-11T00:00:00Z",
+   "horizon_days": 3.0,
+   "actual": {
+    "transfers": 27348.0,
+    "new_pairs": 1148.0,
+    "flows": 582.0,
+    "max_out_degree": 87.0,
+    "in_degree_gini": 0.8183018282422219,
+    "mean_log_amount": 6.758019593460951
+   },
+   "last_week": {
+    "transfers": 27420.0,
+    "new_pairs": 1433.0,
+    "flows": 624.0,
+    "max_out_degree": 88.0,
+    "in_degree_gini": 0.7897079707166157,
+    "mean_log_amount": 6.778901741520815
+   },
+   "models": {
+    "calendar": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 27203.0,
+      "new_pairs": 1244.0,
+      "flows": 552.5,
+      "max_out_degree": 85.0,
+      "in_degree_gini": 0.8249,
+      "mean_log_amount": 6.7747
+     },
+     "lo": {
+      "transfers": 24008.8,
+      "new_pairs": 1054.0,
+      "flows": 465.5,
+      "max_out_degree": 70.0,
+      "in_degree_gini": 0.8234,
+      "mean_log_amount": 6.6396
+     },
+     "hi": {
+      "transfers": 30513.2,
+      "new_pairs": 1458.9,
+      "flows": 667.9,
+      "max_out_degree": 99.1,
+      "in_degree_gini": 0.8271,
+      "mean_log_amount": 6.8759
+     },
+     "energy": 0.8959589470507978
+    },
+    "v11": {
+     "covered": {
+      "transfers": false,
+      "new_pairs": false,
+      "flows": false,
+      "max_out_degree": false,
+      "in_degree_gini": false,
+      "mean_log_amount": false
+     },
+     "median": {
+      "transfers": 23224.5,
+      "new_pairs": 6152.5,
+      "flows": 941.0,
+      "max_out_degree": 51.0,
+      "in_degree_gini": 0.7778,
+      "mean_log_amount": 6.8266
+     },
+     "lo": {
+      "transfers": 23024.0,
+      "new_pairs": 6037.8,
+      "flows": 899.3,
+      "max_out_degree": 44.8,
+      "in_degree_gini": 0.7763,
+      "mean_log_amount": 6.8002
+     },
+     "hi": {
+      "transfers": 23432.2,
+      "new_pairs": 6243.2,
+      "flows": 989.1,
+      "max_out_degree": 56.0,
+      "in_degree_gini": 0.7797,
+      "mean_log_amount": 6.8456
+     },
+     "energy": 43.50600331571182
+    },
+    "replay": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": true,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 27917.0,
+      "new_pairs": 1428.0,
+      "flows": 612.5,
+      "max_out_degree": 86.0,
+      "in_degree_gini": 0.7814,
+      "mean_log_amount": 6.8388
+     },
+     "lo": {
+      "transfers": 0.0,
+      "new_pairs": 0.0,
+      "flows": 0.0,
+      "max_out_degree": 0.0,
+      "in_degree_gini": 0.0,
+      "mean_log_amount": 0.0
+     },
+     "hi": {
+      "transfers": 34842.4,
+      "new_pairs": 11035.4,
+      "flows": 776.6,
+      "max_out_degree": 110.0,
+      "in_degree_gini": 0.8222,
+      "mean_log_amount": 7.1019
+     },
+     "energy": 10.75777269804265
+    }
+   }
+  },
+  {
+   "as_of": "2022-09-12T00:00:00Z",
+   "horizon_days": 1.0,
+   "actual": {
+    "transfers": 11189.0,
+    "new_pairs": 414.0,
+    "flows": 228.0,
+    "max_out_degree": 36.0,
+    "in_degree_gini": 0.8134337097183417,
+    "mean_log_amount": 6.7926229798561675
+   },
+   "last_week": {
+    "transfers": 11145.0,
+    "new_pairs": 432.0,
+    "flows": 254.0,
+    "max_out_degree": 36.0,
+    "in_degree_gini": 0.7811862934822101,
+    "mean_log_amount": 6.807612936894725
+   },
+   "models": {
+    "calendar": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 11025.0,
+      "new_pairs": 428.5,
+      "flows": 219.0,
+      "max_out_degree": 36.5,
+      "in_degree_gini": 0.8451,
+      "mean_log_amount": 6.7901
+     },
+     "lo": {
+      "transfers": 9729.8,
+      "new_pairs": 362.7,
+      "flows": 183.9,
+      "max_out_degree": 30.0,
+      "in_degree_gini": 0.8408,
+      "mean_log_amount": 6.6619
+     },
+     "hi": {
+      "transfers": 12466.7,
+      "new_pairs": 502.1,
+      "flows": 270.2,
+      "max_out_degree": 42.0,
+      "in_degree_gini": 0.8504,
+      "mean_log_amount": 6.9011
+     },
+     "energy": 0.7957366600689906
+    },
+    "v11": {
+     "covered": {
+      "transfers": false,
+      "new_pairs": false,
+      "flows": true,
+      "max_out_degree": false,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 8065.0,
+      "new_pairs": 2093.0,
+      "flows": 215.5,
+      "max_out_degree": 19.0,
+      "in_degree_gini": 0.8406,
+      "mean_log_amount": 6.8154
+     },
+     "lo": {
+      "transfers": 7885.5,
+      "new_pairs": 2031.2,
+      "flows": 198.2,
+      "max_out_degree": 16.0,
+      "in_degree_gini": 0.8383,
+      "mean_log_amount": 6.773
+     },
+     "hi": {
+      "transfers": 8186.5,
+      "new_pairs": 2164.2,
+      "flows": 233.0,
+      "max_out_degree": 23.0,
+      "in_degree_gini": 0.8427,
+      "mean_log_amount": 6.8546
+     },
+     "energy": 39.84469112252961
+    },
+    "replay": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": true,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": true,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 9482.0,
+      "new_pairs": 443.0,
+      "flows": 165.5,
+      "max_out_degree": 29.5,
+      "in_degree_gini": 0.8425,
+      "mean_log_amount": 6.8071
+     },
+     "lo": {
+      "transfers": 0.0,
+      "new_pairs": 0.0,
+      "flows": 0.0,
+      "max_out_degree": 0.0,
+      "in_degree_gini": 0.0,
+      "mean_log_amount": 0.0
+     },
+     "hi": {
+      "transfers": 14289.7,
+      "new_pairs": 5216.1,
+      "flows": 270.2,
+      "max_out_degree": 45.1,
+      "in_degree_gini": 0.9208,
+      "mean_log_amount": 7.1356
+     },
+     "energy": 9.199107644370422
+    }
+   }
+  },
+  {
+   "as_of": "2022-09-12T00:00:00Z",
+   "horizon_days": 3.0,
+   "actual": {
+    "transfers": 33406.0,
+    "new_pairs": 1084.0,
+    "flows": 695.0,
+    "max_out_degree": 108.0,
+    "in_degree_gini": 0.817017036017653,
+    "mean_log_amount": 6.791170307050905
+   },
+   "last_week": {
+    "transfers": 33463.0,
+    "new_pairs": 1297.0,
+    "flows": 702.0,
+    "max_out_degree": 108.0,
+    "in_degree_gini": 0.7902673878729116,
+    "mean_log_amount": 6.797721313233753
+   },
+   "models": {
+    "calendar": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": false,
+      "flows": true,
+      "max_out_degree": true,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 33098.5,
+      "new_pairs": 1296.5,
+      "flows": 671.5,
+      "max_out_degree": 102.5,
+      "in_degree_gini": 0.8252,
+      "mean_log_amount": 6.7897
+     },
+     "lo": {
+      "transfers": 29148.2,
+      "new_pairs": 1109.9,
+      "flows": 557.5,
+      "max_out_degree": 88.9,
+      "in_degree_gini": 0.8237,
+      "mean_log_amount": 6.6573
+     },
+     "hi": {
+      "transfers": 37164.2,
+      "new_pairs": 1503.6,
+      "flows": 817.5,
+      "max_out_degree": 120.2,
+      "in_degree_gini": 0.8268,
+      "mean_log_amount": 6.8915
+     },
+     "energy": 1.40385131963721
+    },
+    "v11": {
+     "covered": {
+      "transfers": false,
+      "new_pairs": false,
+      "flows": false,
+      "max_out_degree": false,
+      "in_degree_gini": false,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 24333.0,
+      "new_pairs": 6362.0,
+      "flows": 884.5,
+      "max_out_degree": 49.0,
+      "in_degree_gini": 0.7826,
+      "mean_log_amount": 6.8068
+     },
+     "lo": {
+      "transfers": 24122.5,
+      "new_pairs": 6261.2,
+      "flows": 846.7,
+      "max_out_degree": 43.0,
+      "in_degree_gini": 0.7806,
+      "mean_log_amount": 6.7767
+     },
+     "hi": {
+      "transfers": 24486.1,
+      "new_pairs": 6495.0,
+      "flows": 947.1,
+      "max_out_degree": 58.0,
+      "in_degree_gini": 0.7842,
+      "mean_log_amount": 6.832
+     },
+     "energy": 48.512608215778194
+    },
+    "replay": {
+     "covered": {
+      "transfers": true,
+      "new_pairs": false,
+      "flows": false,
+      "max_out_degree": true,
+      "in_degree_gini": true,
+      "mean_log_amount": true
+     },
+     "median": {
+      "transfers": 30270.0,
+      "new_pairs": 1556.0,
+      "flows": 568.5,
+      "max_out_degree": 90.0,
+      "in_degree_gini": 0.8077,
+      "mean_log_amount": 6.8362
+     },
+     "lo": {
+      "transfers": 11263.2,
+      "new_pairs": 1229.7,
+      "flows": 116.4,
+      "max_out_degree": 36.6,
+      "in_degree_gini": 0.7236,
+      "mean_log_amount": 6.7824
+     },
+     "hi": {
+      "transfers": 34197.3,
+      "new_pairs": 11084.2,
+      "flows": 679.0,
+      "max_out_degree": 110.0,
+      "in_degree_gini": 0.8327,
+      "mean_log_amount": 7.1229
+     },
+     "energy": 11.349132297468682
+    }
+   }
+  }
+ ],
+ "freeze": [
+  {
+   "as_of": "2022-09-09T00:00:00Z",
+   "accounts": 8650,
+   "mae": {
+    "anpi": 0.5786381502890172,
+    "last_3d": 1.8945664739884394,
+    "last_7d": 1.2604789430222956,
+    "last_week": 0.44520231213872835
+   },
+   "covered": 0.9671676300578035,
+   "distinct": 0.44809248554913295
+  },
+  {
+   "as_of": "2022-09-10T00:00:00Z",
+   "accounts": 8184,
+   "mae": {
+    "anpi": 0.3389809384164223,
+    "last_3d": 2.175097751710655,
+    "last_7d": 1.25,
+    "last_week": 0.1939149560117302
+   },
+   "covered": 0.9891251221896383,
+   "distinct": 0.3833088954056696
+  },
+  {
+   "as_of": "2022-09-11T00:00:00Z",
+   "accounts": 8387,
+   "mae": {
+    "anpi": 0.4313604387742936,
+    "last_3d": 0.6673423154882556,
+    "last_7d": 0.4955287945630142,
+    "last_week": 0.19053296768808872
+   },
+   "covered": 0.9911768212710147,
+   "distinct": 0.41778943603195423
+  },
+  {
+   "as_of": "2022-09-12T00:00:00Z",
+   "accounts": 8262,
+   "mae": {
+    "anpi": 0.4850520455095618,
+    "last_3d": 1.967683369644154,
+    "last_7d": 0.9257530172562853,
+    "last_week": 0.1840958605664488
+   },
+   "covered": 0.9911643669813605,
+   "distinct": 0.43318809005083514
+  }
+ ]
+}

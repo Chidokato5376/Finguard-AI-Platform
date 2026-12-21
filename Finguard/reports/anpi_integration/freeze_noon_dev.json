@@ -1,0 +1,126 @@
+{
+ "slice": "dev",
+ "protocol_sha256": null,
+ "mean": {
+  "midnight": {
+   "covered": 0.9783950617283951,
+   "covered_senders": 0.7222222222222222,
+   "point_outside": 0.0,
+   "interval_score": 0.7055953803265632,
+   "mae": {
+    "anpi": 0.16527279968140182,
+    "last_3d": 1.1955396256471527,
+    "last_7d": 0.6007708937816463,
+    "last_week": 0.1401831939466348
+   }
+  },
+  "as_of": {
+   "covered": 0.9876543209876543,
+   "covered_senders": 1.0,
+   "point_outside": 0.012345679012345678,
+   "interval_score": 2.037236160892075,
+   "mae": {
+    "anpi": 0.7067403424930306,
+    "last_3d": 1.1955396256471527,
+    "last_7d": 0.6007708937816463,
+    "last_week": 0.1401831939466348
+   }
+  }
+ },
+ "periods": {
+  "midnight": [
+   {
+    "as_of": "2022-09-09T12:00:00Z",
+    "accounts": 31,
+    "senders": 3,
+    "covered": 1.0,
+    "covered_senders": 1.0,
+    "point_outside": 0.0,
+    "interval_score": 0.7741935483870968,
+    "mae": {
+     "anpi": 0.2832258064516129,
+     "last_3d": 1.2903225806451613,
+     "last_7d": 0.7004608294930873,
+     "last_week": 0.16129032258064516
+    }
+   },
+   {
+    "as_of": "2022-09-10T12:00:00Z",
+    "accounts": 36,
+    "senders": 3,
+    "covered": 0.9722222222222222,
+    "covered_senders": 0.6666666666666666,
+    "point_outside": 0.0,
+    "interval_score": 0.6388888888888888,
+    "mae": {
+     "anpi": 0.11888888888888889,
+     "last_3d": 1.2222222222222223,
+     "last_7d": 0.5833333333333331,
+     "last_week": 0.1111111111111111
+    }
+   },
+   {
+    "as_of": "2022-09-11T12:00:00Z",
+    "accounts": 27,
+    "senders": 2,
+    "covered": 0.9629629629629629,
+    "covered_senders": 0.5,
+    "point_outside": 0.0,
+    "interval_score": 0.7037037037037037,
+    "mae": {
+     "anpi": 0.09370370370370372,
+     "last_3d": 1.0740740740740742,
+     "last_7d": 0.5185185185185185,
+     "last_week": 0.14814814814814814
+    }
+   }
+  ],
+  "as_of": [
+   {
+    "as_of": "2022-09-09T12:00:00Z",
+    "accounts": 31,
+    "senders": 3,
+    "covered": 1.0,
+    "covered_senders": 1.0,
+    "point_outside": 0.0,
+    "interval_score": 1.8709677419354838,
+    "mae": {
+     "anpi": 0.6822580645161289,
+     "last_3d": 1.2903225806451613,
+     "last_7d": 0.7004608294930873,
+     "last_week": 0.16129032258064516
+    }
+   },
+   {
+    "as_of": "2022-09-10T12:00:00Z",
+    "accounts": 36,
+    "senders": 3,
+    "covered": 1.0,
+    "covered_senders": 1.0,
+    "point_outside": 0.0,
+    "interval_score": 2.0555555555555554,
+    "mae": {
+     "anpi": 0.805,
+     "last_3d": 1.2222222222222223,
+     "last_7d": 0.5833333333333331,
+     "last_week": 0.1111111111111111
+    }
+   },
+   {
+    "as_of": "2022-09-11T12:00:00Z",
+    "accounts": 27,
+    "senders": 2,
+    "covered": 0.9629629629629629,
+    "covered_senders": 1.0,
+    "point_outside": 0.037037037037037035,
+    "interval_score": 2.185185185185185,
+    "mae": {
+     "anpi": 0.632962962962963,
+     "last_3d": 1.0740740740740742,
+     "last_7d": 0.5185185185185185,
+     "last_week": 0.14814814814814814
+    }
+   }
+  ]
+ }
+}

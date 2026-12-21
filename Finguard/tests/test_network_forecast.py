@@ -148,9 +148,10 @@ def test_gate_requires_beating_every_baseline():
 # ---------------------------------------------------------------- ranh giới và gói web
 def test_scoring_code_never_imports_the_forecast():
     files = [*(ROOT / "src").rglob("*.py"), *(ROOT / "prototype").rglob("*.py")]
-    allowed = {"bridge.py", "outcomes.py", "bundle.py", "network_forecast.py"}
+    # Chỉ phần hiển thị được đọc phần dự báo; mọi mã chấm điểm, cảnh báo, hồ sơ phía dưới thì không.
+    allowed = {"network_forecast.py", "case_workspace.py", "forecast_ui.py"}
     pat = re.compile(r"^\s*(from|import)\s+(src\.forecast|forecast|anpi)\b", re.M)
-    assert [str(f) for f in files if f.name not in allowed and pat.search(f.read_text(encoding="utf-8"))] == []
+    assert [str(f) for f in files if f.name not in allowed and f.parent.name != "forecast" and pat.search(f.read_text(encoding="utf-8"))] == []
 
 
 @pytest.fixture(scope="module")

@@ -30,3 +30,8 @@ forecast:
 web:
   top_clusters: 20
   top_accounts: 100
+
+simulation:                       # giai đoạn 3–4, xem reports/anpi_integration/PROTOCOL_SIMULATION.md
+  scenarios: 100
+  seed: 20261220
+  horizons: [1, 3]
