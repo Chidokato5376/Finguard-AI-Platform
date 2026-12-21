@@ -89,8 +89,8 @@ if quantum:
         t = time.perf_counter()
         sa = solve_simulated_annealing(alerts, budget, seed=42, cost_scale=10)
         results["QUBO — ủ mô phỏng"] = (sa.selected_alert_ids, time.perf_counter() - t)
-    except ImportError:
-        st.caption("Chưa cài dwave-neal — bỏ qua ủ mô phỏng.")
+    except ImportError as e:
+        st.caption(f"Thiếu thư viện cho ủ mô phỏng ({e.name or e}) — bỏ qua.")
     if len(alerts) <= 6:
         try:
             from src.qape.solvers import solve_qaoa
