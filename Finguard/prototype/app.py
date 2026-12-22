@@ -31,10 +31,8 @@ if not core.SAMPLE_PATH.exists():
              "`python -X utf8 Finguard/scripts/build_prototype_bundle.py`")
     st.stop()
 
+st.logo(ui.LOGO, size="large")
 with st.sidebar:
-    st.markdown('<div class="fg-brand">FINGUARD AI</div>'
-                '<div class="fg-tagline">Intelligent Transaction Risk Management</div>', unsafe_allow_html=True)
-    st.divider()
     import cases  # noqa: E402
 
     svc = cases.service()
@@ -46,41 +44,32 @@ with st.sidebar:
                  format_func=lambda u: f"{cases.user_label(svc, u)} · {svc.cfg['roles'][svc.role(u)].split(' — ')[0]}",
                  help="Quyền kiểm ở tầng xử lý (CaseService): mỗi bước chỉ đúng vai trò mới làm được; người kết luận, "
                       "người rà soát và người phê duyệt phải khác nhau; AI không được phê duyệt.")
+    me = st.session_state["user"]
+    st.session_state["fg_who"] = (cases.user_label(svc, me), svc.cfg["roles"][svc.role(me)].split(" — ")[0])
     mine = sum(bool(svc.available_actions(st.session_state["user"], c["case_id"]))
                for c in svc.list_cases(st.session_state["user"]))
-    st.caption(f"📥 {mine} hồ sơ đang chờ bạn xử lý.")
+    st.caption(f"{mine} hồ sơ đang chờ bạn xử lý.")
     st.divider()
     w = core.results()["window"]
     st.markdown("**Workspace**")
     st.caption(f"Dữ liệu: AMLWorld HI-Medium (IBM) · tập **validation** · {w[0][11:16]}–{w[1][11:16]} "
-               "13/09/2022 · 233.762 giao dịch thật đã chấm điểm.")
+               "13/09/2022 · 233.762 giao dịch (mô phỏng) đã chấm điểm.")
     st.caption("Mô hình: GBDT M2s, 42 đặc trưng (kiểm định trên test: PR-AUC 0,523 ± 0,005) · giải thích SHAP · QAPE.")
     st.divider()
-    st.caption("● DEMO ENVIRONMENT — dữ liệu mô phỏng công khai của IBM, không chứa khách hàng thật.")
+    st.caption("Môi trường demo: dữ liệu mô phỏng công khai của IBM, không chứa khách hàng thật.")
     st.caption("Kết quả chỉ hỗ trợ rà soát. Quyết định chặn / báo cáo giao dịch đáng ngờ do chuyên viên đưa ra.")
 
-pages = {
-    "Giám sát": [
-        st.Page("views/overview.py", title="Overview Dashboard", icon="📊", default=True),
-        st.Page("views/alert_center.py", title="Alert Center", icon="🚨"),
-        st.Page("views/transaction_analysis.py", title="Transaction Analysis", icon="🔎"),
-    ],
-    "Nghiệp vụ PCRT": [
-        st.Page("views/workflow.py", title="Quy trình nghiệp vụ", icon="🧭"),
-        st.Page("views/intake.py", title="Tiếp nhận hồ sơ", icon="📨"),
-        st.Page("views/case_workspace.py", title="Hồ sơ vụ việc", icon="📁"),
-        st.Page("views/investigation.py", title="Investigation Workspace", icon="🕵️"),
-        st.Page("views/str_reports.py", title="Báo cáo STR", icon="📝"),
-        st.Page("views/case_allocation.py", title="Phân bổ hồ sơ (QAPE)", icon="🗓️"),
-        st.Page("views/admin.py", title="Quản trị & nhật ký", icon="🛡️"),
-    ],
-    "Phân tích & mô hình": [
-        st.Page("views/network.py", title="Fraud Network Intelligence", icon="🕸️"),
-        st.Page("views/network_forecast.py", title="Dự báo mạng lưới", icon="🔭"),
-        st.Page("views/explainable_ai.py", title="Explainable AI", icon="🧠"),
-        st.Page("views/model_insights.py", title="Model Insights", icon="📈"),
-        st.Page("views/quantum.py", title="Quantum Optimization", icon="⚛️"),
-        st.Page("views/resources.py", title="Data & Checkpoints", icon="📦"),
-    ],
+FILES = {
+    "Overview Dashboard": ("overview", "dashboard"), "Alert Center": ("alert_center", "notifications"),
+    "Transaction Analysis": ("transaction_analysis", "receipt_long"),
+    "Quy trình nghiệp vụ": ("workflow", "account_tree"), "Tiếp nhận hồ sơ": ("intake", "move_to_inbox"),
+    "Hồ sơ vụ việc": ("case_workspace", "folder_open"), "Investigation Workspace": ("investigation", "travel_explore"),
+    "Báo cáo STR": ("str_reports", "description"), "Fraud Network Intelligence": ("network", "hub"),
+    "Dự báo mạng lưới": ("network_forecast", "online_prediction"), "Explainable AI": ("explainable_ai", "psychology"),
+    "Phân bổ hồ sơ (QAPE)": ("case_allocation", "assignment_ind"), "Model Insights": ("model_insights", "monitoring"),
+    "Quantum Optimization": ("quantum", "tune"), "Quản trị & nhật ký": ("admin", "admin_panel_settings"),
+    "Data & Checkpoints": ("resources", "database"),
 }
-st.navigation(pages, position="sidebar").run()
+pages = {group: [st.Page(f"views/{FILES[t][0]}.py", title=t, icon=f":material/{FILES[t][1]}:", default=t == "Overview Dashboard")
+                 for t in titles] for group, titles in ui.GROUPS.items()}
+st.navigation(pages, position="sidebar", expanded=True).run()

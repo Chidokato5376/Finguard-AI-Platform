@@ -23,11 +23,11 @@ if msg := st.session_state.pop("case_flash", None):
     st.success(msg)
 
 # ---------------------------------------------------------------- danh sách
-f1, f2, f3, f4 = st.columns([1.6, 1.6, 1, 1])
-srcs = f1.multiselect("Nguồn", list(cfg["sources"]), default=list(cfg["sources"]),
-                      format_func=lambda k: f"{C.SOURCE_ICON[k]} {cfg['sources'][k]['label'].split(' (')[0]}")
-stats = f2.multiselect("Trạng thái", list(cfg["statuses"]), default=[s for s in cfg["statuses"] if s not in svc.terminal],
-                       format_func=lambda s: cfg["statuses"][s][0])
+f1, f2, f3, f4 = st.container(border=True).columns([1.6, 1.6, .8, .9], vertical_alignment="bottom")
+srcs = f1.multiselect("Nguồn", list(cfg["sources"]), placeholder="Tất cả",
+                      format_func=lambda k: cfg["sources"][k]["label"].split(" (")[0]) or list(cfg["sources"])
+stats = f2.multiselect("Trạng thái", list(cfg["statuses"]), placeholder="Tất cả hồ sơ đang mở",
+                       format_func=lambda s: cfg["statuses"][s][0]) or [s for s in cfg["statuses"] if s not in svc.terminal]
 mine_only = f3.toggle("Chỉ việc của tôi", value=False)
 show_closed = f4.toggle("Gồm hồ sơ đã đóng", value=False)
 rows = [c for c in svc.list_cases(user, include_closed=show_closed) if c["source_type"] in srcs and c["status"] in
@@ -49,13 +49,13 @@ def due_text(c: dict) -> str:
 
 
 table = pd.DataFrame({
-    "Mã hồ sơ": [c["case_id"] for c in rows], "Nguồn": [C.SOURCE_ICON[c["source_type"]] for c in rows],
+    "Mã hồ sơ": [c["case_id"] for c in rows], "Nguồn": [cfg["sources"][c["source_type"]]["label"].split(" (")[0] for c in rows],
     "Tiêu đề": [c["title"] + (" · MINH HỌA" if c["is_demo"] else "") for c in rows],
     "Trạng thái": [c["status_label"] for c in rows], "Cán bộ điều tra": [C.user_label(svc, c["assignee_id"]) for c in rows],
     "Ưu tiên": [c["priority"] for c in rows], "Hạn": [c["due_date"] or "—" for c in rows],
     "Còn lại": [due_text(c) for c in rows],
     "Việc của tôi": ["●" if svc.available_actions(user, c["case_id"]) else "" for c in rows]})
-ev_sel = st.dataframe(table, hide_index=True, use_container_width=True, height=min(38 + 35 * len(rows), 300),
+ev_sel = st.dataframe(table.style.apply(ui.level_text, subset=["Ưu tiên", "Trạng thái", "Còn lại"]), hide_index=True, use_container_width=True, height=min(38 + 35 * len(rows), 300),
                       on_select="rerun", selection_mode="single-row", key=f"case_table_{st.session_state.get('case_table_v', 0)}")
 ids = [c["case_id"] for c in rows]
 picked = ev_sel.selection.rows if ev_sel and hasattr(ev_sel, "selection") else []
@@ -68,7 +68,7 @@ ev = C.evidence(case)
 # ---------------------------------------------------------------- chi tiết
 st.divider()
 tag = '<span class="fg-tag">MINH HỌA</span>' if case["is_demo"] else ""
-st.markdown(f'<div class="fg-kicker">{C.SOURCE_ICON[case["source_type"]]} {cfg["sources"][case["source_type"]]["label"]}'
+st.markdown(f'<div class="fg-kicker">{cfg["sources"][case["source_type"]]["label"]}'
             f'</div><h3 style="margin-top:.1rem">{case["case_id"]} · {case["title"]}{tag}</h3>', unsafe_allow_html=True)
 path = C.LIFECYCLE
 cur = C.SIDE.get(case["status"], case["status"])
@@ -88,15 +88,13 @@ with left:
     tabs = st.tabs(["Tổng quan rủi ro", "Giao dịch", "Mạng lưới", "Giải thích AI", "Ghi chú & bằng chứng",
                     "Quyết định & phê duyệt", "Báo cáo STR", "Lịch sử & nhật ký"])
     with tabs[0]:
-        m = st.columns(5)
-        m[0].metric("Tài khoản", len(ev["accounts"]))
-        m[1].metric("GD liên quan", core.fmt_num(len(ev["related"])))
-        m[2].metric("GD bị cảnh báo", ev["alerts"])
-        m[3].metric("Cảnh báo gắn hồ sơ", len(case["alerts"]))
-        m[4].metric("Mức cao nhất", "—" if ev["max_level"] is None else
-                    f"{core.LEVELS[ev['max_level']][0]} {core.LEVELS[ev['max_level']][1]}")
+        ui.kpis([("Mức cao nhất", "—" if ev["max_level"] is None else core.LEVELS[ev["max_level"]][1], "Đề xuất của mô hình", ev["max_level"] or ""),
+                 ("GD bị cảnh báo", ev["alerts"], f"Trong {core.fmt_num(len(ev['related']))} GD liên quan", "critical" if ev["alerts"] else ""),
+                 ("GD gắn hồ sơ", len(case["tx_keys"]), "Căn cứ trực tiếp", "accent"),
+                 ("Tài khoản", len(ev["accounts"]), "Thuộc hồ sơ", ""),
+                 ("Bằng chứng", len(case["evidence"]), f"{len(case['notes'])} ghi chú", "")])
         if ev["missing"]:
-            st.warning("Không thấy trong dữ liệu đã chấm điểm: " + ", ".join(ev["missing"]))
+            st.caption("Không có giao dịch trong khung cảnh báo của web: " + ", ".join(ev["missing"]))
         a, b = st.columns([1, 1.2])
         with a:
             st.markdown("**Tiếp nhận**")
@@ -132,7 +130,7 @@ with left:
         if g.number_of_nodes():
             pos = nx.spring_layout(g.to_undirected(), seed=3, k=1.6 / max(g.number_of_nodes(), 1) ** 0.5)
             fig = go.Figure()
-            for lvl, color, width in (("low", "#2B4763", 1), ("medium", ui.AMBER, 1.8), ("critical", ui.RED, 2.4)):
+            for lvl, color, width in (("low", "#5B7594", 1), ("medium", ui.AMBER, 1.8), ("critical", ui.RED, 2.4)):
                 part = sub[sub["level"] == lvl]
                 xs, ys = [], []
                 for r in part.itertuples():
@@ -146,6 +144,8 @@ with left:
                 marker=dict(size=[16 if n in inside else 8 for n in g.nodes],
                             color=[ui.RED if n in inside else ui.CYAN for n in g.nodes]),
                 text=list(g.nodes), hoverinfo="text"))
+            hot = sub.assign(h=sub["level"] != "low").groupby(["account_id", "counterparty_id"], observed=True)["h"].any()
+            ui.arrows(fig, hot.index, pos, [ui.RED if h else "#5B7594" for h in hot])
             fig.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False))
             st.plotly_chart(ui.style(fig, 420), use_container_width=True)
             st.caption("Xem sâu (vai trò, truy vết, mở rộng): nút «Mở trong Investigation Workspace».")
@@ -254,8 +254,9 @@ with left:
 # ---------------------------------------------------------------- thao tác
 with right:
     with st.container(border=True):
-        st.markdown(f"**Trạng thái:** {case['status_label']}")
-        st.markdown(f"Cán bộ điều tra: **{C.user_label(svc, case['assignee_id'])}**")
+        ui.section("Xử lý hồ sơ")
+        st.markdown(ui.kv({"Trạng thái": case["status_label"], "Cán bộ điều tra": C.user_label(svc, case["assignee_id"]),
+                           "Ưu tiên": case["priority"]}), unsafe_allow_html=True)
         if case["due_date"] and case["status"] not in svc.terminal:
             left_days = C.days_left(case)
             (st.error if left_days < 0 else st.warning if left_days <= 1 else st.caption)(
@@ -288,7 +289,7 @@ with right:
                             st.rerun()
                         except (C.PermissionDenied, C.WorkflowError) as exc:
                             st.error(str(exc))
-        if st.button("🕵️ Mở trong Investigation Workspace", use_container_width=True):
+        if st.button("Mở trong Investigation Workspace", icon=":material/travel_explore:", use_container_width=True):
             st.session_state["inv_focus"] = {"kind": "case", "id": cid}
             st.switch_page("views/investigation.py")
 
