@@ -186,6 +186,17 @@ def suggested_priority(ev: dict) -> str:
     return "Trung bình" if ev["alerts"] else "Thấp"
 
 
+def _cluster_total(c) -> str:
+    """Tổng tiền các giao dịch bị cảnh báo của cụm, kèm loại tiền; cụm có nhiều loại tiền thì không cộng lẫn."""
+    import inference as inf
+
+    e = inf.edges()
+    e = e[(e["level"] != "low") & e["account_id"].isin(c.members) & e["counterparty_id"].isin(c.members)]
+    by = e.groupby(e["currency"].astype(str))["amount"].sum().sort_values(ascending=False)
+    text = " + ".join(f"{core.fmt_num(v)} {k}" for k, v in by.head(3).items())
+    return text + (f" + {len(by) - 3} loại tiền khác" if len(by) > 3 else "")
+
+
 def red_flags(ev: dict) -> list[str]:
     import inference as inf
 
@@ -197,7 +208,7 @@ def red_flags(ev: dict) -> list[str]:
         out += [f"Mô hình (SHAP): {t}" for t in inf.key_factors(sv, x, k=4)[0].split("; ")]
     for c in ev["clusters"].itertuples() if len(ev["clusters"]) else []:
         out.append(f"Thuộc cụm {c.cluster}: {c.accounts} tài khoản nối bởi {c.transactions} giao dịch bị cảnh báo "
-                   f"(tổng {core.fmt_num(c.total_amount)}).")
+                   f"(tổng {_cluster_total(c)}).")
     if ev["critical"]:
         out.append(f"{ev['critical']} giao dịch ở mức 🔴 Chặn ngay, {ev['alerts']} giao dịch bị cảnh báo.")
     return out

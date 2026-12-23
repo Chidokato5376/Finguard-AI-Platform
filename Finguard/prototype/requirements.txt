@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Thư viện cho prototype web (prototype/app.py) — gọn hơn requirements.txt của cả dự án để
 # chạy được trên máy chủ miễn phí (Streamlit Community Cloud, ~1–2,7 GB RAM).
 # Python 3.10–3.12. Phiên bản ghim khớp môi trường đã huấn luyện/kiểm thử.
@@ -22,5 +23,9 @@ dwave-neal>=0.6           # QAPE: ủ mô phỏng trên QUBO
 python-docx==1.1.2        # Phase 7: xuất báo cáo STR .docx
 fpdf2==2.8.1              # Phase 7: xuất báo cáo STR .pdf (cần phông Unicode — packages.txt: fonts-dejavu-core)
 shap==0.49.1               # Explainable AI: SHAP TreeExplainer trên GBDT (bản đã kiểm thử với numpy 1.26)
-# QAOA (mô phỏng lượng tử) cần thêm khối qiskit trong requirements.txt của dự án;
-# không cài trên máy chủ miễn phí vì nặng — trang QAPE tự bỏ qua khi thiếu.
+# QAPE lượng tử: QUBO (qiskit-optimization) cho ủ mô phỏng, QAOA trên Qiskit Aer.
+# Ghim đúng bộ đã kiểm thử: qiskit-algorithms 0.4.0 bắt buộc qiskit<2.0.
+qiskit==1.4.6
+qiskit-optimization==0.7.0
+qiskit-algorithms==0.4.0
+qiskit-aer==0.17.2

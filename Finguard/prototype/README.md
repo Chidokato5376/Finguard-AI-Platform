@@ -9,6 +9,7 @@ Web chạy thật trên dữ liệu AMLWorld HI-Medium và các mô hình đội
 | Vì sao đáng ngờ | Đóng góp từng đặc trưng vào điểm GBDT, 3 mô-đun kịch bản, đồ thị đường đi của tiền |
 | Phân bổ ca trực (QAPE) | Chọn cảnh báo cho ca trực: đến-trước-làm-trước, tham lam, ILP chính xác, QUBO (ủ mô phỏng, QAOA) |
 | Chạy thử mô hình | Chấm lại trực tiếp bằng GBDT 28 + checkpoint DRRE R7; tải tệp của mình lên; tính AUPRC so với nhãn |
+| Dự báo mạng lưới | ANPI 1.1: tài khoản sắp có thêm đối tác, cụm sắp chuyển tiền ra ngoài, kịch bản phong toả một tài khoản (mô phỏng), đối chiếu với thực tế. Chỉ đọc gói tính sẵn, không đi vào điểm rủi ro (xem `docs/anpi-integration.md`) |
 | Kết quả đánh giá | Bảng xếp hạng HI-Small/HI-Medium, thang cải tiến R2→R7, P2 không rò rỉ, theo kiểu rửa tiền |
 | Dữ liệu & checkpoint | Tải mọi checkpoint R2–R7, GBDT, dữ liệu mẫu, results.json; lệnh tái lập |
 

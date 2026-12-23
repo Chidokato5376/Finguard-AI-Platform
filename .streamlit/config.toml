@@ -1,10 +1,39 @@
 [theme]
 base = "dark"
-primaryColor = "#22D3EE"
-backgroundColor = "#07111F"
-secondaryBackgroundColor = "#0E1B2D"
-textColor = "#E6F0FA"
+primaryColor = "#3B82F6"
+backgroundColor = "#0A1322"
+secondaryBackgroundColor = "#111E32"
+textColor = "#E3EAF3"
+borderColor = "#22344D"
+linkColor = "#7DB2FF"
+blueBackgroundColor = "#14294A"
+blueTextColor = "#B5D2FF"
+greenBackgroundColor = "#12301F"
+greenTextColor = "#9BE3BF"
+yellowBackgroundColor = "#33290F"
+yellowTextColor = "#F5D184"
+redBackgroundColor = "#3A1920"
+redTextColor = "#FFB3B5"
 font = "sans serif"
+baseFontSize = 14
+baseRadius = "6px"
+buttonRadius = "6px"
+showWidgetBorder = true
+showSidebarBorder = true
+headingFontSizes = ["26px", "18px", "16px", "15px", "14px", "13px"]
+headingFontWeights = [650, 600, 600, 600, 600, 600]
+metricValueFontSize = "24px"
+metricValueFontWeight = 600
+dataframeBorderColor = "#1C2C42"
+dataframeHeaderBackgroundColor = "#16263D"
+dataframeHeaderTextColor = "#A9BACE"
+
+[theme.sidebar]
+backgroundColor = "#0C182A"
+secondaryBackgroundColor = "#12213A"
+
+[client]
+toolbarMode = "viewer"
 
 [server]
 headless = true

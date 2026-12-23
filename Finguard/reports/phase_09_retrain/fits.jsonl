@@ -1,0 +1,39 @@
+{"seed": 1, "lo": 0, "hi": 14355610, "rows": 14355610, "pos": 13514, "fit_seconds": 148.8, "outs": ["co_dinh.E1", "co_dinh.E2", "co_dinh.E3", "co_dinh.E4", "co_dinh.E5", "mo_rong.E1"]}
+{"seed": 1, "lo": 0, "hi": 16884764, "rows": 16884764, "pos": 15713, "fit_seconds": 174.5, "outs": ["mo_rong.E2", "mo_rong_tre2n.E3"]}
+{"seed": 1, "lo": 0, "hi": 18489597, "rows": 18489597, "pos": 19760, "fit_seconds": 202.2, "outs": ["mo_rong.E3", "mo_rong_tre2n.E5"]}
+{"seed": 1, "lo": 0, "hi": 20346667, "rows": 20346667, "pos": 21939, "fit_seconds": 220.6, "outs": ["mo_rong.E4"]}
+{"seed": 1, "lo": 0, "hi": 22202128, "rows": 22202128, "pos": 24214, "fit_seconds": 234.7, "outs": ["mo_rong.E5"]}
+{"seed": 1, "lo": 6928925, "hi": 16884764, "rows": 9955839, "pos": 10404, "fit_seconds": 106.0, "outs": ["cua_so_5n.E2"]}
+{"seed": 1, "lo": 10640300, "hi": 18489597, "rows": 7849297, "pos": 10547, "fit_seconds": 88.0, "outs": ["cua_so_5n.E3"]}
+{"seed": 1, "lo": 12498155, "hi": 20346667, "rows": 7848512, "pos": 10579, "fit_seconds": 85.9, "outs": ["cua_so_5n.E4"]}
+{"seed": 1, "lo": 14355610, "hi": 22202128, "rows": 7846518, "pos": 10700, "fit_seconds": 83.3, "outs": ["cua_so_5n.E5"]}
+{"seed": 1, "lo": 0, "hi": 10640300, "rows": 10640300, "pos": 9213, "fit_seconds": 116.9, "outs": ["co_dinh_tre2n.E1", "co_dinh_tre2n.E2", "co_dinh_tre2n.E3", "co_dinh_tre2n.E4", "co_dinh_tre2n.E5", "mo_rong_tre2n.E1"]}
+{"seed": 1, "lo": 0, "hi": 12498155, "rows": 12498155, "pos": 11360, "fit_seconds": 139.1, "outs": ["mo_rong_tre2n.E2"]}
+{"seed": 1, "lo": 0, "hi": 17688042, "rows": 17688042, "pos": 17794, "fit_seconds": 185.6, "outs": ["mo_rong_tre2n.E4"]}
+{"seed": 1, "lo": 0, "hi": 21922453, "rows": 21922453, "pos": 24004, "fit_seconds": 238.2, "outs": ["hoc_them_val_chon.VBC"]}
+{"seed": 2, "lo": 0, "hi": 14355610, "rows": 14355610, "pos": 13514, "fit_seconds": 151.9, "outs": ["co_dinh.E1", "co_dinh.E2", "co_dinh.E3", "co_dinh.E4", "co_dinh.E5", "mo_rong.E1"]}
+{"seed": 2, "lo": 0, "hi": 16884764, "rows": 16884764, "pos": 15713, "fit_seconds": 180.8, "outs": ["mo_rong.E2", "mo_rong_tre2n.E3"]}
+{"seed": 2, "lo": 0, "hi": 18489597, "rows": 18489597, "pos": 19760, "fit_seconds": 193.6, "outs": ["mo_rong.E3", "mo_rong_tre2n.E5"]}
+{"seed": 2, "lo": 0, "hi": 20346667, "rows": 20346667, "pos": 21939, "fit_seconds": 218.4, "outs": ["mo_rong.E4"]}
+{"seed": 2, "lo": 0, "hi": 22202128, "rows": 22202128, "pos": 24214, "fit_seconds": 230.4, "outs": ["mo_rong.E5"]}
+{"seed": 2, "lo": 6928925, "hi": 16884764, "rows": 9955839, "pos": 10404, "fit_seconds": 95.8, "outs": ["cua_so_5n.E2"]}
+{"seed": 2, "lo": 10640300, "hi": 18489597, "rows": 7849297, "pos": 10547, "fit_seconds": 80.2, "outs": ["cua_so_5n.E3"]}
+{"seed": 2, "lo": 12498155, "hi": 20346667, "rows": 7848512, "pos": 10579, "fit_seconds": 78.5, "outs": ["cua_so_5n.E4"]}
+{"seed": 2, "lo": 14355610, "hi": 22202128, "rows": 7846518, "pos": 10700, "fit_seconds": 78.5, "outs": ["cua_so_5n.E5"]}
+{"seed": 2, "lo": 0, "hi": 10640300, "rows": 10640300, "pos": 9213, "fit_seconds": 104.7, "outs": ["co_dinh_tre2n.E1", "co_dinh_tre2n.E2", "co_dinh_tre2n.E3", "co_dinh_tre2n.E4", "co_dinh_tre2n.E5", "mo_rong_tre2n.E1"]}
+{"seed": 2, "lo": 0, "hi": 12498155, "rows": 12498155, "pos": 11360, "fit_seconds": 122.8, "outs": ["mo_rong_tre2n.E2"]}
+{"seed": 2, "lo": 0, "hi": 17688042, "rows": 17688042, "pos": 17794, "fit_seconds": 169.4, "outs": ["mo_rong_tre2n.E4"]}
+{"seed": 2, "lo": 0, "hi": 21922453, "rows": 21922453, "pos": 24004, "fit_seconds": 214.4, "outs": ["hoc_them_val_chon.VBC"]}
+{"seed": 3, "lo": 0, "hi": 14355610, "rows": 14355610, "pos": 13514, "fit_seconds": 143.5, "outs": ["co_dinh.E1", "co_dinh.E2", "co_dinh.E3", "co_dinh.E4", "co_dinh.E5", "mo_rong.E1"]}
+{"seed": 3, "lo": 0, "hi": 16884764, "rows": 16884764, "pos": 15713, "fit_seconds": 167.1, "outs": ["mo_rong.E2", "mo_rong_tre2n.E3"]}
+{"seed": 3, "lo": 0, "hi": 18489597, "rows": 18489597, "pos": 19760, "fit_seconds": 176.6, "outs": ["mo_rong.E3", "mo_rong_tre2n.E5"]}
+{"seed": 3, "lo": 0, "hi": 20346667, "rows": 20346667, "pos": 21939, "fit_seconds": 192.7, "outs": ["mo_rong.E4"]}
+{"seed": 3, "lo": 0, "hi": 22202128, "rows": 22202128, "pos": 24214, "fit_seconds": 208.2, "outs": ["mo_rong.E5"]}
+{"seed": 3, "lo": 6928925, "hi": 16884764, "rows": 9955839, "pos": 10404, "fit_seconds": 93.6, "outs": ["cua_so_5n.E2"]}
+{"seed": 3, "lo": 10640300, "hi": 18489597, "rows": 7849297, "pos": 10547, "fit_seconds": 75.7, "outs": ["cua_so_5n.E3"]}
+{"seed": 3, "lo": 12498155, "hi": 20346667, "rows": 7848512, "pos": 10579, "fit_seconds": 75.6, "outs": ["cua_so_5n.E4"]}
+{"seed": 3, "lo": 14355610, "hi": 22202128, "rows": 7846518, "pos": 10700, "fit_seconds": 75.9, "outs": ["cua_so_5n.E5"]}
+{"seed": 3, "lo": 0, "hi": 10640300, "rows": 10640300, "pos": 9213, "fit_seconds": 104.6, "outs": ["co_dinh_tre2n.E1", "co_dinh_tre2n.E2", "co_dinh_tre2n.E3", "co_dinh_tre2n.E4", "co_dinh_tre2n.E5", "mo_rong_tre2n.E1"]}
+{"seed": 3, "lo": 0, "hi": 12498155, "rows": 12498155, "pos": 11360, "fit_seconds": 122.0, "outs": ["mo_rong_tre2n.E2"]}
+{"seed": 3, "lo": 0, "hi": 17688042, "rows": 17688042, "pos": 17794, "fit_seconds": 167.3, "outs": ["mo_rong_tre2n.E4"]}
+{"seed": 3, "lo": 0, "hi": 21922453, "rows": 21922453, "pos": 24004, "fit_seconds": 211.8, "outs": ["hoc_them_val_chon.VBC"]}

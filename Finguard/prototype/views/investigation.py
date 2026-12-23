@@ -26,15 +26,16 @@ can_work = role in ("investigator", "reviewer", "approver")
 df = core.sample()
 net = I.network()
 focus = st.session_state.get("inv_focus", {})
-LEVEL_COLOR = {"critical": ui.RED, "medium": ui.AMBER, "low": "#2B4763"}
-TYPE_COLOR = {"FAN_IN": ui.CYAN, "FAN_OUT": ui.AMBER, "RELAY": "#A78BFA", "CHAIN": "#F472B6", "GATHER_SCATTER": ui.GREEN,
-              "": "#2B4763"}
-ROLE_COLOR = {"source": "#60A5FA", "intermediary": "#F472B6", "destination": ui.AMBER, "collector": ui.CYAN,
-              "disperser": ui.AMBER, "lân cận": "#64748B"}
+LEVEL_COLOR = {"critical": ui.RED, "medium": ui.AMBER, "low": "#5B7594"}
+TYPE_COLOR = {"FAN_IN": ui.CYAN, "FAN_OUT": ui.AMBER, "RELAY": "#8E8CF0", "CHAIN": "#6E8FB5", "GATHER_SCATTER": ui.GREEN,
+              "": "#5B7594"}
+ROLE_COLOR = {"source": ui.CYAN, "intermediary": "#C77DD6", "destination": ui.AMBER, "collector": "#49B6B0",
+              "disperser": ui.ORANGE, "lân cận": "#64748B"}
 
 # ---------------------------------------------------------------- chọn chủ thể
-kinds = {"alert": "🚨 Cảnh báo", "subgraph": "🕸️ Mạng lưới", "account": "👤 Tài khoản", "case": "📁 Hồ sơ"}
-kind = st.segmented_control("Chủ thể điều tra", list(kinds), format_func=kinds.get,
+kinds = {"alert": "Cảnh báo", "subgraph": "Mạng lưới", "account": "Tài khoản", "case": "Hồ sơ"}
+bar_kind, bar = st.container(border=True).columns([1.25, 3], vertical_alignment="bottom")
+kind = bar_kind.segmented_control("Chủ thể điều tra", list(kinds), format_func=kinds.get,
                             default=focus.get("kind", "alert"), key="inv_kind") or "alert"
 alerts = df[df["level"] != "low"].sort_values("score_he_thong", ascending=False)
 subject = {"accounts": [], "keys": [], "focus_tx": None, "subgraphs": [], "case": None, "title": ""}
@@ -42,7 +43,7 @@ subject = {"accounts": [], "keys": [], "focus_tx": None, "subgraphs": [], "case"
 if kind == "alert":
     opts = alerts["tx_id"].astype(int).tolist()
     default = focus.get("tx_id") if focus.get("kind") == "alert" else core.default_alert()
-    tx = st.selectbox("Cảnh báo (khung 13/09/2022 09:00–12:00)", opts, index=opts.index(default) if default in opts else 0,
+    tx = bar.selectbox("Cảnh báo (khung 13/09/2022 09:00–12:00)", opts, index=opts.index(default) if default in opts else 0,
                       format_func=lambda i: f"TX-{i:06d} · {core.LEVELS[df.iloc[i]['level']][0]} "
                                             f"{core.dec(100 * df.iloc[i]['score_he_thong'], 3)} · "
                                             f"{df.iloc[i]['account_id']} → {df.iloc[i]['counterparty_id']}")
@@ -52,8 +53,8 @@ if kind == "alert":
                    focus_tx={**r.to_dict(), "key": key, "tx_id": tx}, title=f"Cảnh báo TX-{tx:06d}")
 elif kind == "subgraph":
     subs = net["subgraphs"]
-    c1, c2 = st.columns([1, 3])
-    types = c1.multiselect("Loại mẫu", list(I.TYPE_LABELS), default=list(I.TYPE_LABELS), format_func=I.TYPE_LABELS.get)
+    c1, c2 = bar.columns([1, 2.4])
+    types = c1.multiselect("Loại mẫu", list(I.TYPE_LABELS), placeholder="Tất cả", format_func=I.TYPE_LABELS.get) or list(I.TYPE_LABELS)
     pool = subs[subs["type"].isin(types)].head(500)
     ids = pool["id"].tolist()
     default = focus.get("id") if focus.get("kind") == "subgraph" else (ids[0] if ids else None)
@@ -69,7 +70,7 @@ elif kind == "subgraph":
     subject.update(accounts=[sg["row"]["hub"]] + [a for a in sg["roles"] if a != sg["row"]["hub"]],
                    keys=sg["edges"]["key"].tolist(), subgraphs=[sid], title=f"Mạng con {sid}")
 elif kind == "account":
-    acc = st.text_input("Tài khoản (dạng B<ngân hàng>_<số tài khoản>)",
+    acc = bar.text_input("Tài khoản (dạng B<ngân hàng>_<số tài khoản>)",
                         value=focus.get("id", "") if focus.get("kind") == "account" else str(alerts.iloc[0]["account_id"]))
     subject.update(accounts=[acc.strip()], title=f"Tài khoản {acc.strip()}")
 else:
@@ -80,7 +81,7 @@ else:
         st.info("Bạn chưa có hồ sơ nào được xem.")
         st.stop()
     default = focus.get("id") if focus.get("kind") == "case" else ids[0]
-    cid = st.selectbox("Hồ sơ", ids, index=ids.index(default) if default in ids else 0,
+    cid = bar.selectbox("Hồ sơ", ids, index=ids.index(default) if default in ids else 0,
                        format_func=lambda i: f"{i} · {titles[i]}")
     case = svc.get_case(cid, user=user)
     wk = C.window_keys()
@@ -104,45 +105,78 @@ if subject["subgraphs"]:
     related = pd.concat([net["subgraphs"].loc[subject["subgraphs"]], related]).drop_duplicates("id")
 
 # ---------------------------------------------------------------- đầu trang
-m = st.columns(3) + st.columns(3)
-ft = subject["focus_tx"]
+ft, case_ = subject["focus_tx"], subject["case"]
+all_tx = I.timeline(subject["accounts"][:30])
+n_alert = int((all_tx["level"] != "low").sum()) if len(all_tx) else 0
+n_own = int(((all_tx["level"] != "low") & all_tx["key"].isin(set(subject["keys"]))).sum()) if len(all_tx) else 0
+risk = inf.account_risk().reindex(subject["accounts"][:30])
+sub_roles = I.subgraph(subject["subgraphs"][0])["roles"] if subject["subgraphs"] and subject["subgraphs"][0] in net["subgraphs"].index else {}
+marks = (ui.badge(core.LEVELS[ft["level"]][1], ft["level"]) if ft is not None else "") + "".join(
+    ui.badge(f"{I.TYPE_LABELS[t]} ×{n}", "info") for t, n in related["type"].value_counts().items())
+marks += ui.badge(f"Hồ sơ: {case_['status_label']}") if case_ is not None else ui.badge("Chưa mở hồ sơ")
+st.markdown(f'<div class="fg-sec" style="font-size:19px">{subject["title"]}</div><div style="margin-top:4px">{marks}</div>',
+            unsafe_allow_html=True)
+nri = core.dec(float(related["nri"].max()), 3) if len(related) else "—"
+cells = [("Tài khoản", len(subject["accounts"]), "Trong chủ thể", ""),
+         ("GD thuộc chủ thể", len(subject["keys"]), "Căn cứ trực tiếp", ""),
+         ("Bị cảnh báo", n_own, f"Trong {len(subject['keys'])} GD thuộc chủ thể", "critical" if n_own else ""),
+         ("GD mở rộng", core.fmt_num(len(all_tx)), f"Quanh chủ thể, {n_alert} bị cảnh báo", ""),
+         ("Mạng con liên quan", len(related), "Rapid Fund Dispersion Engine", "accent"),
+         ("Chỉ báo mạng", nri, "Xếp hạng, không phải xác suất", "accent")]
 if ft is not None:
-    m[0].metric("Mức", f"{core.LEVELS[ft['level']][0]} {core.LEVELS[ft['level']][1]}")
-    m[1].metric("Điểm hệ thống", core.dec(100 * float(ft["score_he_thong"]), 3))
-    m[2].metric("Xác suất ước tính", I.prob_text(float(core.probability(np.array([ft["score_he_thong"]]))[0])),
-                help="Hiệu chỉnh đẳng trương trên val; chạm trần ở đuôi trên nên không ghi 100%.")
-else:
-    m[0].metric("Chủ thể", kinds[kind])
-    m[1].metric("Tài khoản", len(subject["accounts"]))
-    m[2].metric("Giao dịch gắn", len(subject["keys"]))
-m[3].metric("Mạng con liên quan", len(related))
-m[4].metric("Chỉ báo mạng cao nhất", core.dec(float(related["nri"].max()), 3) if len(related) else "—",
-            help="Chỉ báo xếp hạng (noisy-OR top-5 giao dịch) — KHÔNG phải xác suất rửa tiền của mạng lưới.")
-m[5].metric("Tài khoản / giao dịch gắn", f"{len(subject['accounts'])} / {len(subject['keys'])}")
-if len(related):
-    st.caption("Kiểu mẫu phát hiện: " + " · ".join(f"{I.TYPE_LABELS[t]} ×{n}" for t, n in related["type"].value_counts().items()))
+    cells = [("Điểm rủi ro", core.dec(100 * float(ft["score_he_thong"]), 3), "Phân vị điểm GBDT M2s", ft["level"]),
+             ("Xác suất ước tính", I.prob_text(float(core.probability(np.array([ft["score_he_thong"]]))[0])), "Đã hiệu chỉnh trên val",
+              ft["level"]), cells[0], cells[3]] + cells[4:]
+ui.kpis(cells)
 
-if subject["case"] is None:
-    if st.button("📁 Mở hồ sơ điều tra từ chủ thể này", disabled=not svc.can(user, "create_case")):
-        try:
-            alert_ids = [C.register_window_alert(svc, user, int(ft["tx_id"]))] if ft is not None else []
-            new = svc.create_case(
-                user, "INTERNAL_DETECTION" if (ft is not None or subject["subgraphs"]) else "MANUAL_REFERRAL",
-                subject["title"], priority="Khẩn" if (ft is not None and ft["level"] == "critical") else "Cao",
-                accounts=subject["accounts"][:30], tx_keys=subject["keys"][:50], alert_ids=alert_ids,
-                source_ref=alert_ids[0] if alert_ids else (subject["subgraphs"][0] if subject["subgraphs"] else None),
-                subgraph_ids=related["id"].head(10).tolist(),
-                source_detail={"Nguồn": "Investigation Workspace", "Chủ thể": subject["title"],
-                               "Mạng con": ", ".join(related["id"].head(5))})
-            C.focus(new)
-            st.session_state["inv_focus"] = {"kind": "case", "id": new}
-            st.rerun()
-        except (C.PermissionDenied, C.WorkflowError) as exc:
-            st.error(str(exc))
-else:
-    st.caption(f"Đang làm việc trên hồ sơ **{subject['case']['case_id']}** · {subject['case']['status_label']}")
+main, rail = st.columns([3.15, 1], gap="medium")
+with rail:
+    with st.container(border=True):
+        ui.section("Hồ sơ điều tra")
+        if case_ is not None:
+            st.markdown(ui.kv({"Mã hồ sơ": case_["case_id"], "Trạng thái": case_["status_label"], "Ưu tiên": case_["priority"],
+                               "Cán bộ": C.user_label(svc, case_["assignee_id"]), "Hạn xử lý": case_["due_date"] or "—",
+                               "Ghi chú": len(case_["notes"]), "Bằng chứng": f"{len(case_['evidence'])} tệp"}), unsafe_allow_html=True)
+        else:
+            st.caption("Chủ thể này chưa có hồ sơ. Mở hồ sơ để phân công, ghi chú và lập STR.")
+        if subject["case"] is None:
+            if st.button("Mở hồ sơ điều tra từ chủ thể này", type="primary", use_container_width=True, icon=":material/create_new_folder:", disabled=not svc.can(user, "create_case")):
+                try:
+                    alert_ids = [C.register_window_alert(svc, user, int(ft["tx_id"]))] if ft is not None else []
+                    new = svc.create_case(
+                        user, "INTERNAL_DETECTION" if (ft is not None or subject["subgraphs"]) else "MANUAL_REFERRAL",
+                        subject["title"], priority="Khẩn" if (ft is not None and ft["level"] == "critical") else "Cao",
+                        accounts=subject["accounts"][:30], tx_keys=subject["keys"][:50], alert_ids=alert_ids,
+                        source_ref=alert_ids[0] if alert_ids else (subject["subgraphs"][0] if subject["subgraphs"] else None),
+                        subgraph_ids=related["id"].head(10).tolist(),
+                        source_detail={"Nguồn": "Investigation Workspace", "Chủ thể": subject["title"],
+                                       "Mạng con": ", ".join(related["id"].head(5))})
+                    C.focus(new)
+                    st.session_state["inv_focus"] = {"kind": "case", "id": new}
+                    st.rerun()
+                except (C.PermissionDenied, C.WorkflowError) as exc:
+                    st.error(str(exc))
+        else:
+            if st.button(f"Mở {subject['case']['case_id']} trong Hồ sơ vụ việc", type="primary", use_container_width=True, icon=":material/folder_open:"):
+                C.focus(subject["case"]["case_id"])
+                st.switch_page("views/case_workspace.py")
 
-tabs = st.tabs(["Tóm tắt bằng chứng", "Dòng thời gian", "Truy vết dòng tiền", "Mạng lưới", "Giải thích AI",
+    with st.container(border=True):
+        ui.section("Tài khoản liên quan", f"{len(subject['accounts'])} tài khoản, xếp theo số cảnh báo")
+        people = pd.DataFrame({"Tài khoản": subject["accounts"][:30],
+                               "Vai trò": [I.ROLE_LABELS.get(sub_roles.get(a), "—") for a in subject["accounts"][:30]],
+                               "Cảnh báo": risk["alerts"].fillna(0).astype(int).to_numpy()}).sort_values("Cảnh báo", ascending=False, kind="stable")
+        st.dataframe(people, hide_index=True, use_container_width=True, height=min(38 + 32 * len(people), 330), row_height=32,
+                     column_config={"Tài khoản": st.column_config.TextColumn(width=136), "Vai trò": st.column_config.TextColumn(width=72),
+                                    "Cảnh báo": st.column_config.NumberColumn(width=62)})
+    with st.container(border=True):
+        ui.section("Phạm vi dữ liệu")
+        if len(all_tx):
+            st.markdown(ui.kv({"Từ": f"{all_tx['timestamp'].min():%H:%M %d/%m/%Y}", "Đến": f"{all_tx['timestamp'].max():%H:%M %d/%m/%Y}",
+                               "Tổng USD": core.fmt_num(all_tx["usd"].sum())}), unsafe_allow_html=True)
+        st.caption("Giao dịch mô phỏng AMLWorld. Không có KYC, số dư hay thông tin khách hàng.")
+
+tabs = main.tabs(["Tóm tắt bằng chứng", "Dòng thời gian", "Truy vết dòng tiền", "Mạng lưới", "Giải thích AI",
                 "Ghi chú điều tra"])
 
 # ---------------------------------------------------------------- 1. tóm tắt bằng chứng
@@ -282,7 +316,7 @@ with tabs[2]:
                 if s_in in pos and d_out in pos:
                     xs += [pos[s_in][0], pos[d_out][0], None]
                     ys += [pos[s_in][1] + 0.08, pos[d_out][1] + 0.08, None]
-            fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color="#F472B6", width=1.2, dash="dot"),
+            fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color=ui.AMBER, width=1.2, dash="dot"),
                                      name="Dòng tiền SUY LUẬN (thuật toán)", hoverinfo="skip"))
         fig.add_trace(go.Scatter(
             x=[p[0] for p in pos.values()], y=[p[1] for p in pos.values()], mode="markers+text", name="Tài khoản",
@@ -361,20 +395,29 @@ with tabs[3]:
                       f"{core.LEVELS[r.level][1]}" for r in mid.itertuples()], hoverinfo="text"))
             deg = dict(nx.Graph(g).degree())
             nodes = list(g.nodes)
-            fig.add_trace(go.Scatter(
-                x=[pos[n][0] for n in nodes], y=[pos[n][1] for n in nodes], mode="markers", name="Tài khoản (chọn được)",
-                marker=dict(size=[10 + 2.5 * min(deg[n], 8) for n in nodes],
-                            color=[ROLE_COLOR.get(roles.get(n, "lân cận"), "#64748B") for n in nodes],
-                            line=dict(width=[3 if n in subject["accounts"][:2] else 0.5 for n in nodes], color="#F4FAFF")),
-                customdata=[["node", n] for n in nodes],
-                text=[f"{n}<br>Vai trò: {I.ROLE_LABELS.get(roles.get(n), 'lân cận')}<br>Số kết nối: {deg[n]}" for n in nodes],
-                hoverinfo="text"))
+            by_role = {}
+            for n_ in nodes:
+                by_role.setdefault(roles.get(n_, "lân cận"), []).append(n_)
+            for role_, ns in by_role.items():
+                fig.add_trace(go.Scatter(
+                    x=[pos[n_][0] for n_ in ns], y=[pos[n_][1] for n_ in ns], mode="markers+text" if len(nodes) <= 45 else "markers",
+                    name=str(I.ROLE_LABELS.get(role_, "Lân cận")).capitalize(), text=[n_.split("_")[-1] for n_ in ns],
+                    textposition="bottom center", textfont=dict(size=10, color="#B4C3D6"),
+                    marker=dict(size=[15 + 2.2 * min(deg[n_], 8) for n_ in ns], color=ROLE_COLOR.get(role_, "#64748B"),
+                                line=dict(width=[2.5 if n_ in subject["accounts"][:2] else 1 for n_ in ns], color="#F4FAFF")),
+                    customdata=[["node", n_] for n_ in ns],
+                    hovertext=[f"{n_}<br>Vai trò: {I.ROLE_LABELS.get(roles.get(n_), 'lân cận')}<br>Số kết nối: {deg[n_]}" for n_ in ns],
+                    hoverinfo="text"))
+            flow_ = e.assign(hot=e["level"] != "low").groupby(["account_id", "counterparty_id"], observed=True)["hot"].any()
+            ui.arrows(fig, flow_.index, pos, [ui.RED if h else "#6E8FB5" for h in flow_])
             fig.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False), clickmode="event+select")
-            event = st.plotly_chart(ui.style(fig, 540), use_container_width=True, on_select="rerun",
+            event = st.plotly_chart(ui.style(fig, 520), use_container_width=True, on_select="rerun",
                                     selection_mode=("points", "box", "lasso"), key=f"netplot_{len(expanded)}_{'-'.join(pick)}")
+            ui.section("Nhịp giao dịch", "Số giao dịch mỗi giờ trong mạng đang hiển thị")
+            st.plotly_chart(ui.activity(e["timestamp"], e["level"] != "low"), use_container_width=True, config={"displayModeBar": False})
             st.caption("Phóng to: kéo chọn vùng hoặc cuộn chuột · di chuyển: nút ✥ trên thanh công cụ · bấm một tài khoản (chấm tròn) "
-                       "hoặc giao dịch (hình thoi) để xem chi tiết. Màu cạnh = loại mẫu; màu tài khoản = vai trò (xanh nguồn, "
-                       "hồng trung gian, vàng đích/phân tán, xanh ngọc tài khoản gom).")
+                       "hoặc giao dịch (hình thoi) để xem chi tiết. Mũi tên = chiều tiền, đỏ khi có giao "
+                       "dịch bị cảnh báo; màu tài khoản = vai trò.")
             points = event.selection.points if event and hasattr(event, "selection") else []
             chosen = [p.get("customdata") for p in points if p.get("customdata")]
             pick_opts = [("node", n) for n in sorted(nodes, key=lambda n: -deg[n])]
@@ -393,10 +436,10 @@ with tabs[3]:
                         st.markdown(f"**{val_}** · {I.ROLE_LABELS.get(roles.get(val_), 'lân cận')} · nhận {len(inn)} GD "
                                     f"({core.fmt_num(inn['usd'].sum())} USD) · chuyển {len(out)} GD ({core.fmt_num(out['usd'].sum())} USD)")
                         b1, b2 = st.columns(2)
-                        if b1.button("➕ Mở rộng mạng lưới quanh tài khoản này", key=f"exp_{val_}"):
+                        if b1.button("Mở rộng mạng lưới quanh tài khoản này", key=f"exp_{val_}"):
                             expanded.append(val_)
                             st.rerun()
-                        if b2.button("🧭 Truy vết từ tài khoản này", key=f"tr_{val_}"):
+                        if b2.button("Truy vết từ tài khoản này", key=f"tr_{val_}"):
                             st.session_state["trace_from"] = val_
                             st.info("Đã chọn — mở tab Truy vết dòng tiền.")
                     else:

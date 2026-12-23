@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Gói dependency GỌN cho bản public dashboard (chế độ Heuristic Scorer).
 # KHÔNG gồm torch / torch-geometric / qiskit* / dwave-neal — nhánh heuristic
 # của dashboard không cần chúng, và các nền miễn phí (Streamlit Cloud) sẽ
