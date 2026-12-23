@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Ghim đúng phiên bản của môi trường đã sinh ra các manifest trong reports/
 # (xem reproducibility.libraries trong reports/runs/*.json).
 #

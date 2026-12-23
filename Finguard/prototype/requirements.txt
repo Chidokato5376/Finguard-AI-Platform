@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Thư viện cho prototype web (prototype/app.py) — gọn hơn requirements.txt của cả dự án để
 # chạy được trên máy chủ miễn phí (Streamlit Community Cloud, ~1–2,7 GB RAM).
 # Python 3.10–3.12. Phiên bản ghim khớp môi trường đã huấn luyện/kiểm thử.

@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # --- Core ---
 # ⚠ CHẶN TRÊN numpy<2 CÓ CHỦ ĐÍCH — đã xác minh qua kiểm thử thực tế:
 # torch 2.2.x được biên dịch với numpy 1.x và sẽ báo lỗi runtime khó hiểu
