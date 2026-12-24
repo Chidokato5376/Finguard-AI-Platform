@@ -21,7 +21,7 @@ for col, (t, d) in zip(p, [
         ("1 · Candidate Alerts", "Cảnh báo 🔴/🟡 của giờ đã chọn, theo thứ tự phát sinh, kèm xác suất ước tính."),
         ("2 · Chi phí & ngân sách", "Thời gian xử lý mỗi cảnh báo (giả định minh họa) và quỹ giờ của ca."),
         ("3 · QUBO Formulation", "Knapsack + ràng buộc bắt buộc → QuadraticProgram → QUBO phạt (qiskit-optimization)."),
-        ("4 · Solvers", "Greedy, ILP chính xác (PuLP/CBC), ủ mô phỏng (dwave-neal), QAOA (Qiskit Aer)."),
+        ("4 · Solvers", "Greedy, ILP chính xác (PuLP/CBC), ủ mô phỏng (dwave-neal), QAOA (Qiskit, mô phỏng)."),
         ("5 · So sánh", "Rủi ro kỳ vọng, số vụ thật bắt được, thời gian giải — so với đến-trước-làm-trước.")]):
     with col:
         ui.card(t, d)
