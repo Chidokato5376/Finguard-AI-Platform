@@ -108,8 +108,9 @@ if mt:
     s42 = mt["seed42"]
     k2[0].metric("Mức Chặn ngay (test): Precision / Recall",
                  f"{core.fmt_pct(s42['critical_precision'], 0)} / {core.fmt_pct(s42['critical_recall'], 0)}")
-    k2[1].metric("Vụ có kiểu hình được phát hiện (test, từ mức Cần xác minh)",
-                 core.fmt_pct(te["case_recall"]["G_M2s"]["mọi vụ có nhãn kiểu hình"], 1))
+    k2[1].metric("Vụ có kiểu hình được phát hiện (test)",
+                 core.fmt_pct(te["case_recall"]["G_M2s"]["mọi vụ có nhãn kiểu hình"], 1),
+                 help="Vụ được tính là phát hiện khi có ít nhất một giao dịch từ mức Cần xác minh trở lên.")
 else:
     k[0].metric("Mức Chặn ngay (val): Precision / Recall",
                 f"{core.fmt_pct(th['critical_precision'], 0)} / {core.fmt_pct(th['critical_recall'], 0)}")

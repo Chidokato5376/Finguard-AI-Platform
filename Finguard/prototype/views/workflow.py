@@ -54,7 +54,11 @@ st.dataframe(pd.DataFrame([{
                            "findings": "kết quả điều tra"}[x] for x in t.get("requires", [])) or "—",
     "Chỉ người được giao": "✓" if t.get("assignee_only") else "",
     "Cấm AI": "✓" if t.get("human_only") else ""} for t in cfg["transitions"]]),
-    hide_index=True, use_container_width=True, height=420)
+    hide_index=True, use_container_width=True, height=420,
+    column_config={"Hành động": st.column_config.TextColumn(width=235), "Từ": st.column_config.TextColumn(width=165),
+                   "Sang": st.column_config.TextColumn(width=165), "Vai trò": st.column_config.TextColumn(width=335),
+                   "Bắt buộc": st.column_config.TextColumn(width=175), "Chỉ người được giao": st.column_config.TextColumn(width=135),
+                   "Cấm AI": st.column_config.TextColumn(width=70)})
 
 st.subheader("Ma trận phân quyền")
 roles = [r for r in cfg["roles"] if r != "system"] + ["system"]
