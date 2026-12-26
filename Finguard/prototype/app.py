@@ -38,9 +38,11 @@ with st.sidebar:
     svc = cases.service()
     people = [u for u in svc.users() if u["role"] != "system" and u["active"]]
     ids = [u["user_id"] for u in people]
-    if st.session_state.get("user") not in ids:
-        st.session_state["user"] = cases.DEFAULT_USER if cases.DEFAULT_USER in ids else ids[0]
-    st.selectbox("Đăng nhập (demo)", ids, key="user",
+    if st.session_state.get("user", ids[0]) not in ids:
+        del st.session_state["user"]
+    # Mặc định đặt bằng index, không gán session_state: bấm menu khi trang đang tải sẽ ngắt lượt chạy đầu,
+    # trình duyệt mất giá trị đã gán và lấy vai đầu danh sách (quản trị hệ thống)
+    st.selectbox("Đăng nhập (demo)", ids, key="user", index=ids.index(cases.DEFAULT_USER) if cases.DEFAULT_USER in ids else 0,
                  format_func=lambda u: f"{cases.user_label(svc, u)} · {svc.cfg['roles'][svc.role(u)].split(' — ')[0]}",
                  help="Quyền kiểm ở tầng xử lý (CaseService): mỗi bước chỉ đúng vai trò mới làm được; người kết luận, "
                       "người rà soát và người phê duyệt phải khác nhau; AI không được phê duyệt.")
