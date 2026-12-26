@@ -1,0 +1,109 @@
+{
+ "source": "Báo cáo «DAQC – Kết quả nghiên cứu AI + Quantum», dữ liệu đến 22/12/2026",
+ "simulator": "Qiskit Aer",
+ "note": "«sweep»: SỐ BÀI TOÁN ra đúng nghiệm tối ưu trên 35 bài mỗi kích thước, đếm từ anpi-daqc/experiments/daqc_phase8/results.jsonl (tier1; cấu hình classical_exact, qaoa_nofb, classical_sa, classical_greedy, ai_only); khớp cột optimal của summary_final.md. «hypotheses» khớp bảng giả thuyết của cùng tệp. «hi_small» chép từ báo cáo DAQC, chưa có tệp kết quả gốc để đối chiếu.",
+ "hi_small": {
+  "transactions": 762712,
+  "cutoffs": 3,
+  "qaoa_optimal": [33, 33],
+  "valid": [81, 81],
+  "n": "8–12",
+  "solvers": [
+   {
+    "name": "Exact cổ điển",
+    "runs": 9,
+    "valid": 9,
+    "optimal": 9
+   },
+   {
+    "name": "CP-SAT",
+    "runs": 9,
+    "valid": 9,
+    "optimal": 9
+   },
+   {
+    "name": "Tham lam",
+    "runs": 9,
+    "valid": 9,
+    "optimal": 9
+   },
+   {
+    "name": "Ủ mô phỏng",
+    "runs": 18,
+    "valid": 18,
+    "optimal": 18
+   },
+   {
+    "name": "QAOA (mô phỏng)",
+    "runs": 18,
+    "valid": 18,
+    "optimal": 18
+   },
+   {
+    "name": "Chọn ngẫu nhiên",
+    "runs": 18,
+    "valid": 18,
+    "optimal": 4
+   }
+  ],
+  "link_precision": 0.0,
+  "median_seconds": {
+   "qaoa": 0.41,
+   "exact": 0.004
+  }
+ },
+ "sweep": {
+  "problems": 35,
+  "loop1": {
+   "n": [6, 10, 14],
+   "Exact cổ điển": [35, 35, 35],
+   "QAOA": [35, 33, 15],
+   "Ủ mô phỏng": [35, 27, 9],
+   "Tham lam": [28, 23, 18],
+   "Chỉ xếp hạng AI": [13, 7, 2]
+  },
+  "loop2": {
+   "n": [8, 12, 16],
+   "Exact cổ điển": [35, 35, 35],
+   "QAOA": [27, 23, 17],
+   "Ủ mô phỏng": [35, 35, 26],
+   "Tham lam": [34, 33, 32],
+   "Chỉ xếp hạng AI": [26, 21, 16]
+  }
+ },
+ "hypotheses": {
+  "cells": ["Vòng 1 · N 6", "Vòng 1 · N 10", "Vòng 1 · N 14", "Vòng 2 · N 8", "Vòng 2 · N 12", "Vòng 2 · N 16"],
+  "rows": [
+   [
+    "H1",
+    "QAOA tốt ngang bộ giải exact (sai lệch trung bình ≤ 1%)",
+    [1, 1, 0, 0, 0, 0]
+   ],
+   [
+    "H2",
+    "AI + lượng tử không chậm hơn exact",
+    [0, 0, 0, 0, 0, 0]
+   ],
+   [
+    "H3",
+    "Vòng phản hồi cải thiện chỉ số trên nhãn",
+    [0, 0, 0, 0, 0, 0]
+   ],
+   [
+    "H4b",
+    "Bộ chọn bộ giải tự học không kém và nhanh hơn chạy phản hồi đầy đủ",
+    [1, 1, 1, 1, 1, 1]
+   ],
+   [
+    "H5",
+    "Tối ưu hóa tốt hơn chỉ dùng xếp hạng của AI",
+    [0, 0, 0, 0, 0, 0]
+   ],
+   [
+    "H6",
+    "AI + lượng tử có lợi thế tổng thể",
+    [0, 0, 0, 0, 0, 0]
+   ]
+  ]
+ }
+}

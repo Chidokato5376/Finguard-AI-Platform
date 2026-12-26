@@ -67,7 +67,8 @@ FILES = {
     "Báo cáo STR": ("str_reports", "description"), "Fraud Network Intelligence": ("network", "hub"),
     "Dự báo mạng lưới": ("network_forecast", "online_prediction"), "Explainable AI": ("explainable_ai", "psychology"),
     "Phân bổ hồ sơ (QAPE)": ("case_allocation", "assignment_ind"), "Model Insights": ("model_insights", "monitoring"),
-    "Quantum Optimization": ("quantum", "tune"), "Quản trị & nhật ký": ("admin", "admin_panel_settings"),
+    "Quantum Optimization": ("quantum", "tune"), "Nghiên cứu DAQC": ("daqc", "science"),
+    "Quản trị & nhật ký": ("admin", "admin_panel_settings"),
     "Data & Checkpoints": ("resources", "database"),
 }
 pages = {group: [st.Page(f"views/{FILES[t][0]}.py", title=t, icon=f":material/{FILES[t][1]}:", default=t == "Overview Dashboard")

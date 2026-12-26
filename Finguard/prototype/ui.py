@@ -110,7 +110,8 @@ GROUPS = {
     "Giám sát": ["Overview Dashboard", "Alert Center", "Transaction Analysis"],
     "Nghiệp vụ AML": ["Quy trình nghiệp vụ", "Tiếp nhận hồ sơ", "Hồ sơ vụ việc", "Investigation Workspace", "Báo cáo STR"],
     "Phân tích mạng lưới": ["Fraud Network Intelligence", "Dự báo mạng lưới"],
-    "AI & tối ưu": ["Explainable AI", "Phân bổ hồ sơ (QAPE)", "Model Insights", "Quantum Optimization"],
+    "AI & tối ưu": ["Explainable AI", "Phân bổ hồ sơ (QAPE)", "Model Insights", "Quantum Optimization",
+                  "Nghiên cứu DAQC"],
     "Quản trị": ["Quản trị & nhật ký", "Data & Checkpoints"],
 }
 
