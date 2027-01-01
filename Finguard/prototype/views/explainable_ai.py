@@ -61,7 +61,7 @@ labels = [core.FEATURE_LABELS[feats[j]].split("] ")[-1] + f" = {inf.value_text(f
           for j in order]
 fig = go.Figure(go.Waterfall(
     orientation="h", measure=["absolute"] + ["relative"] * (len(order) + 1) + ["total"],
-    y=["Giá trị nền (TB mô hình)"] + labels + ["16 đặc trưng còn lại", "Đầu ra GBDT (log-odds)"],
+    y=["Giá trị nền (TB mô hình)"] + labels + [f"{len(feats) - len(order)} đặc trưng còn lại","Đầu ra GBDT (log-odds)"],
     x=[base] + list(sv[order]) + [rest, logit],
     increasing=dict(marker=dict(color=ui.RED)), decreasing=dict(marker=dict(color=ui.GREEN)),
     totals=dict(marker=dict(color=ui.CYAN)), connector=dict(line=dict(color="#2B4763"))))

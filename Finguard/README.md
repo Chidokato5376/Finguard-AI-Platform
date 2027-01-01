@@ -326,14 +326,10 @@ python -m venv .venv
 ### Bước 3 — Cài dependencies
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-huan-luyen.txt
 ```
 
-> ⚠️ **BẮT BUỘC — cài toàn bộ bằng MỘT lệnh `-r requirements.txt`.** Cài lẻ từng gói `qiskit-*` trong các lệnh riêng biệt sẽ âm thầm phá vỡ ràng buộc phiên bản đã cài trước đó: pip chỉ resolve ràng buộc của *lệnh đang chạy*, không tự bảo vệ ràng buộc của các gói đã cài. Hậu quả từng gặp trong quá trình phát triển: `qiskit` bị nâng từ 1.4.6 lên 2.5.0 **không kèm bất kỳ lỗi cài đặt nào**, làm QAOA từ chạy ~2 giây tụt xuống không hoàn thành sau 150 giây.
->
-> Sau khi cài, kiểm tra bằng `pip list` — kỳ vọng: `numpy 1.26.x` · `torch 2.2.x` · `qiskit 1.4.x` · `qiskit-machine-learning 0.8.x` · `qiskit-algorithms 0.4.0`.
-
-> ⚠️ **Về cảnh báo numpy:** `qiskit-machine-learning 0.8.4` **khai báo** yêu cầu `numpy>=2.0`, trong khi `torch 2.2.2` được biên dịch với `numpy<2` và sẽ báo `RuntimeError: Numpy is not available` nếu gặp numpy 2.x. Cấu hình đã kiểm chứng là **numpy 1.26.4** (module VQC dùng `TorchConnector` cần cả torch và qiskit-machine-learning hoạt động đồng thời). Nếu pip in cảnh báo *"qiskit-machine-learning 0.8.4 requires numpy>=2.0, but you have numpy 1.26.4"* — **bỏ qua**. Nếu `pip list` cho thấy `numpy 2.x`, chạy `pip install "numpy<2"` để khôi phục.
+> ⚠️ Dùng đúng tệp `requirements-huan-luyen.txt`, bằng **một** lệnh. Tệp này ghim cùng phiên bản với web: `numpy 1.26` · `torch 2.2.2` · `scikit-learn 1.4.2` · `qiskit 1.4.6` · `qiskit-machine-learning 0.8.2`. Tệp `requirements.txt` cũ không ghim chặt: pip có thể cài scikit-learn mới hơn, và mô hình đã lưu sẽ không mở được.
 
 ### Bước 4 — Kiểm tra cài đặt
 

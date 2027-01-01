@@ -29,8 +29,10 @@
 
 | Việc | Lệnh | Thời gian (cắm sạc) |
 |---|---|---|
-| Tiền xử lý HI-Medium | `python -m src.data.preprocessing --source amlworld --raw-path <CSV> --output data/processed_hi_medium` | ~12 phút |
+| Tiền xử lý HI-Medium | `python -m src.data.preprocessing --source amlworld --raw-path ../../HI-Medium_Trans.csv --patterns-path ../../HI-Medium_Patterns.txt --min-daily-volume 100000 --output data/processed_hi_medium` | ~12 phút |
 | Kiểm tra dữ liệu + đặc trưng FA 2.0 | `python -X utf8 scripts/fa2_pipeline.py --dataset HI-Medium --keep-awake` | ~9 phút (17 mô-đun) |
+| Đặc trưng của mô hình web (M2s) | `python -X utf8 scripts/build_scenarios.py --processed-dir data/processed_hi_medium --raw-csv ../../HI-Medium_Trans.csv --scenarios mule_chain,cross_bank_fx,cycle,base_strict,rfd_fan_in,rfd_fan_out,rfd_intermediary` | vài phút |
+| Học lại riêng mô hình web (M2s) | `python -X utf8 scripts/phase3_benchmark.py fit --dataset HI-Medium --only G_M2s` | ~4 phút |
 | Học & chấm GBDT Phase 3 | `python -X utf8 scripts/phase3_benchmark.py fit --dataset HI-Medium` rồi `eval` | ~3 phút / mô hình |
 | Engine mạng lưới | `python -X utf8 scripts/phase4_network.py …` | ~1 phút (val) |
 | Nhiều seed (Phase 8) | `python -X utf8 scripts/phase8_validation.py seeds --seeds 1,2,3,4` rồi `seed_report` | ~75 phút |

@@ -65,7 +65,7 @@ def main() -> int:
     t0 = time.monotonic()
     processed = ROOT / "data" / DATASETS[args.dataset]
     stream, sizes = build_stream(processed)
-    base28 = json.loads((ROOT / "prototype/bundle/results.json").read_text(encoding="utf-8"))["features"]
+    from scripts.phase3_benchmark import BASE28 as base28  # gói web nay có 42 cột, ở đây chỉ dùng 28 cột gốc
     val = read_split(processed / "amlworld_val.parquet", base28 + ["label", "eval_universe", "timestamp"])
     offset = sizes["train"]
     universe = val["eval_universe"].fillna(True).astype(bool).to_numpy()

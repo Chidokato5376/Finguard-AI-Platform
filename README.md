@@ -162,13 +162,14 @@ pip install -r Finguard/prototype/requirements.txt
 streamlit run Finguard/prototype/app.py
 ```
 
-**Môi trường nghiên cứu đầy đủ** (huấn luyện, kiểm thử, lượng tử): `pip install -r Finguard/requirements.txt` (Python 3.10; ghim `numpy<2` vì torch 2.2).
+**Môi trường nghiên cứu đầy đủ** (huấn luyện, kiểm thử, lượng tử): `pip install -r Finguard/requirements-huan-luyen.txt` (Python 3.10; ghim đúng phiên bản của web). Không dùng `Finguard/requirements.txt` cho việc này: tệp đó không ghim chặt, pip có thể cài scikit-learn mới hơn và mô hình đã lưu sẽ không mở được.
 
 | Việc | Lệnh (chạy trong `Finguard/`) |
 |---|---|
 | Kiểm thử | `python -m pytest tests -q` |
-| Tiền xử lý AMLWorld | `python -m src.data.preprocessing --source amlworld --raw-path <CSV> --output data/processed_hi_medium` |
-| Đặc trưng kịch bản | `python -X utf8 scripts/build_scenarios.py --processed-dir data/processed_hi_medium --raw-csv <CSV>` |
+| Tiền xử lý AMLWorld (cần khoảng 21 GB RAM, ~12 phút) | `python -m src.data.preprocessing --source amlworld --raw-path ../../HI-Medium_Trans.csv --patterns-path ../../HI-Medium_Patterns.txt --min-daily-volume 100000 --output data/processed_hi_medium` |
+| Đặc trưng của mô hình web | `python -X utf8 scripts/build_scenarios.py --processed-dir data/processed_hi_medium --raw-csv ../../HI-Medium_Trans.csv --scenarios mule_chain,cross_bank_fx,cycle,base_strict,rfd_fan_in,rfd_fan_out,rfd_intermediary` |
+| Học lại mô hình web (GBDT M2s, ~4 phút) | `python -X utf8 scripts/phase3_benchmark.py fit --dataset HI-Medium --only G_M2s` |
 | Kiểm tra dữ liệu + đặc trưng FA 2.0 | `python -X utf8 scripts/fa2_pipeline.py --dataset HI-Medium --keep-awake` |
 | Bảng xếp hạng | `python -X utf8 scripts/leaderboard.py --processed-dir data/processed_hi_medium --drre R7=models/drre_r7_hi_medium.pt` |
 | Dựng lại gói web | `python -X utf8 scripts/build_prototype_bundle.py` |

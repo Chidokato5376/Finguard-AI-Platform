@@ -40,10 +40,9 @@ log = logging.getLogger("fa2_compare")
 
 
 def current_28() -> list[str]:
-    import json as _json
+    from scripts.phase3_benchmark import BASE28  # gói web nay có 42 cột, hàm này chỉ lấy 28 cột gốc
 
-    bundle = ROOT / "prototype" / "bundle" / "results.json"
-    return list(_json.loads(bundle.read_text(encoding="utf-8"))["features"])
+    return list(BASE28)
 
 
 def ap(y: np.ndarray, s: np.ndarray) -> float:

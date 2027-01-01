@@ -1,0 +1,8 @@
+# -*- coding: utf-8 -*-
+# Môi trường huấn luyện và kiểm thử (Python 3.10, Windows). Chạy từ thư mục gốc mã nguồn:
+#   pip install -r Finguard/requirements-huan-luyen.txt
+# Giữ đúng phiên bản của web (scikit-learn 1.4.2, torch 2.2.2, numpy < 2) để mô hình học lại khớp mô hình đã bàn giao.
+-r prototype/requirements.txt
+torch-geometric==2.5.3            # DRRE: nhánh đồ thị
+qiskit-machine-learning==0.8.2    # src/quantum/vqc.py; 0.8.3 trở lên đòi numpy >= 2
+pytest==8.3.5                     # bản 9 lỗi khi thu thập bài kiểm thử

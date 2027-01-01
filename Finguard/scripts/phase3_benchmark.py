@@ -58,7 +58,12 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(
 log = logging.getLogger("phase3")
 
 # ---------------------------------------------------------------- nhóm đặc trưng
-BASE28 = json.loads((ROOT / "prototype/bundle/results.json").read_text(encoding="utf-8"))["features"]
+# Gói web nay dùng M2s (42 cột = 18 gốc strict + 10 kịch bản + 14 mạng lưới): bỏ cột mạng lưới, đổi cột strict về tên gốc
+# để lấy lại đúng 28 cột của M0.
+_RFD = {f for m in ("rfd_fan_in", "rfd_fan_out", "rfd_rapid_transfer", "rfd_intermediary") for f in REGISTRY[m].FEATURES}
+BASE28 = [f.removeprefix("bs_") for f in json.loads((ROOT / "prototype/bundle/results.json").read_text(encoding="utf-8"))
+          ["features"] if f not in _RFD]
+assert len(BASE28) == len(set(BASE28)) == 28
 SC10 = [f for f in BASE28 if any(f in REGISTRY[m].FEATURES for m in ("mule_chain", "cross_bank_fx", "cycle"))]
 BASE18 = [f for f in BASE28 if f not in SC10]
 STRICT = {f.removeprefix("bs_"): f for f in REGISTRY["base_strict"].FEATURES}
