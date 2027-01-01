@@ -89,7 +89,7 @@ with tabs[3]:
     st.caption(f"Tệp CSDL: `{C.DB_PATH}` (SQLite, WAL). Trên máy chủ demo, mọi người xem dùng chung CSDL này.")
     if svc.can(user, "reset_demo"):
         with st.form("reset"):
-            st.warning("Đặt lại sẽ XÓA toàn bộ hồ sơ, nhật ký và dựng lại 4 hồ sơ minh họa. Chỉ dùng cho môi trường demo.")
+            st.warning("Đặt lại sẽ XÓA toàn bộ hồ sơ, nhật ký và dựng lại bộ hồ sơ minh họa ban đầu. Chỉ dùng cho môi trường demo.")
             confirm = st.text_input("Gõ ĐẶT LẠI để xác nhận")
             if st.form_submit_button("Đặt lại dữ liệu minh họa") and confirm.strip() == "ĐẶT LẠI":
                 C.reset_demo(user)

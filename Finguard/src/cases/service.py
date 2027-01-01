@@ -183,6 +183,15 @@ class CaseService:
                       (alert_id, *self.terminal))
         return r["case_id"] if r else None
 
+    def open_case_of_subject(self, subject: str, tx_key: str | None = None) -> str | None:
+        """Hồ sơ đang mở đã tạo từ chủ thể này trong Investigation Workspace (hoặc đang giữ cảnh báo của tx_key)."""
+        alert = self.alert_by_key(tx_key) if tx_key else None
+        if alert and (found := self.open_case_of_alert(alert["alert_id"])):
+            return found
+        rows = self._q(f"SELECT case_id, source_detail FROM cases WHERE status NOT IN ({','.join('?' * len(self.terminal))}) "
+                       "ORDER BY created_at, case_id", tuple(self.terminal))
+        return next((r["case_id"] for r in rows if json.loads(r["source_detail"] or "{}").get("Chủ thể") == subject), None)
+
     def _link_alert(self, user, case_id, alert_id) -> None:
         other = self.open_case_of_alert(alert_id)
         if other and other != case_id:

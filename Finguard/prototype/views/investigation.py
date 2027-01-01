@@ -26,6 +26,9 @@ can_work = role in ("investigator", "reviewer", "approver")
 df = core.sample()
 net = I.network()
 focus = st.session_state.get("inv_focus", {})
+if st.session_state.pop("inv_jump", False) or "inv_kind" not in st.session_state:
+    # Ô chọn chủ thể có khóa riêng nên giữ lựa chọn cũ qua st.rerun(); phải đặt lại thì trang mới chuyển sang hồ sơ vừa tạo.
+    st.session_state["inv_kind"] = focus.get("kind", "alert")
 LEVEL_COLOR = {"critical": ui.RED, "medium": ui.AMBER, "low": "#5B7594"}
 TYPE_COLOR = {"FAN_IN": ui.CYAN, "FAN_OUT": ui.AMBER, "RELAY": "#8E8CF0", "CHAIN": "#6E8FB5", "GATHER_SCATTER": ui.GREEN,
               "": "#5B7594"}
@@ -35,8 +38,7 @@ ROLE_COLOR = {"source": ui.CYAN, "intermediary": "#C77DD6", "destination": ui.AM
 # ---------------------------------------------------------------- chọn chủ thể
 kinds = {"alert": "Cảnh báo", "subgraph": "Mạng lưới", "account": "Tài khoản", "case": "Hồ sơ"}
 bar_kind, bar = st.container(border=True).columns([1.25, 3], vertical_alignment="bottom")
-kind = bar_kind.segmented_control("Chủ thể điều tra", list(kinds), format_func=kinds.get,
-                            default=focus.get("kind", "alert"), key="inv_kind") or "alert"
+kind = bar_kind.segmented_control("Chủ thể điều tra", list(kinds), format_func=kinds.get, key="inv_kind") or "alert"
 alerts = df[df["level"] != "low"].sort_values("score_he_thong", ascending=False)
 subject = {"accounts": [], "keys": [], "focus_tx": None, "subgraphs": [], "case": None, "title": ""}
 
@@ -106,6 +108,7 @@ if subject["subgraphs"]:
 
 # ---------------------------------------------------------------- đầu trang
 ft, case_ = subject["focus_tx"], subject["case"]
+opened = svc.open_case_of_subject(subject["title"], subject["keys"][0] if kind == "alert" else None) if case_ is None else None
 all_tx = I.timeline(subject["accounts"][:30])
 n_alert = int((all_tx["level"] != "low").sum()) if len(all_tx) else 0
 n_own = int(((all_tx["level"] != "low") & all_tx["key"].isin(set(subject["keys"]))).sum()) if len(all_tx) else 0
@@ -113,9 +116,12 @@ risk = inf.account_risk().reindex(subject["accounts"][:30])
 sub_roles = I.subgraph(subject["subgraphs"][0])["roles"] if subject["subgraphs"] and subject["subgraphs"][0] in net["subgraphs"].index else {}
 marks = (ui.badge(core.LEVELS[ft["level"]][1], ft["level"]) if ft is not None else "") + "".join(
     ui.badge(f"{I.TYPE_LABELS[t]} ×{n}", "info") for t, n in related["type"].value_counts().items())
-marks += ui.badge(f"Hồ sơ: {case_['status_label']}") if case_ is not None else ui.badge("Chưa mở hồ sơ")
+marks += ui.badge(f"Hồ sơ: {case_['status_label']}") if case_ is not None else ui.badge(
+    f"Đã có hồ sơ {opened}" if opened else "Chưa mở hồ sơ", "info" if opened else "")
 st.markdown(f'<div class="fg-sec" style="font-size:19px">{subject["title"]}</div><div style="margin-top:4px">{marks}</div>',
             unsafe_allow_html=True)
+if notice := st.session_state.pop("inv_notice", None):
+    st.success(notice, icon=":material/check_circle:")
 nri = core.dec(float(related["nri"].max()), 3) if len(related) else "—"
 cells = [("Tài khoản", len(subject["accounts"]), "Trong chủ thể", ""),
          ("GD thuộc chủ thể", len(subject["keys"]), "Căn cứ trực tiếp", ""),
@@ -137,22 +143,42 @@ with rail:
             st.markdown(ui.kv({"Mã hồ sơ": case_["case_id"], "Trạng thái": case_["status_label"], "Ưu tiên": case_["priority"],
                                "Cán bộ": C.user_label(svc, case_["assignee_id"]), "Hạn xử lý": case_["due_date"] or "—",
                                "Ghi chú": len(case_["notes"]), "Bằng chứng": f"{len(case_['evidence'])} tệp"}), unsafe_allow_html=True)
+        elif opened:
+            st.caption(f"Chủ thể này đã có hồ sơ {opened} đang mở, không cần tạo thêm.")
         else:
             st.caption("Chủ thể này chưa có hồ sơ. Mở hồ sơ để phân công, ghi chú và lập STR.")
-        if subject["case"] is None:
+        if opened:
+            if st.button(f"Mở {opened} trong Hồ sơ vụ việc", type="primary", use_container_width=True, icon=":material/folder_open:",
+                         disabled=not svc.can_view(user, svc.get_case(opened)), help="Chỉ mở được khi vai của bạn được xem hồ sơ này."):
+                C.focus(opened)
+                st.switch_page("views/case_workspace.py")
+        elif subject["case"] is None:
             if st.button("Mở hồ sơ điều tra từ chủ thể này", type="primary", use_container_width=True, icon=":material/create_new_folder:", disabled=not svc.can(user, "create_case")):
                 try:
-                    alert_ids = [C.register_window_alert(svc, user, int(ft["tx_id"]))] if ft is not None else []
+                    keys, skipped = subject["keys"], {}
+                    if ft is not None:
+                        alert_ids = [C.register_window_alert(svc, user, int(ft["tx_id"]))]
+                    elif subject["subgraphs"]:
+                        # Giao dịch bị cảnh báo đứng trước để không bị cắt khi mạng con có hơn 50 giao dịch.
+                        edges = sg["edges"].sort_values("level", key=lambda s: s == "low", kind="stable").head(50)
+                        keys = edges["key"].tolist()
+                        alert_ids, skipped = C.register_edge_alerts(svc, user, edges)
+                    else:
+                        alert_ids = []
                     new = svc.create_case(
                         user, "INTERNAL_DETECTION" if (ft is not None or subject["subgraphs"]) else "MANUAL_REFERRAL",
                         subject["title"], priority="Khẩn" if (ft is not None and ft["level"] == "critical") else "Cao",
-                        accounts=subject["accounts"][:30], tx_keys=subject["keys"][:50], alert_ids=alert_ids,
-                        source_ref=alert_ids[0] if alert_ids else (subject["subgraphs"][0] if subject["subgraphs"] else None),
+                        accounts=subject["accounts"][:30], tx_keys=keys[:50], alert_ids=alert_ids,
+                        source_ref=subject["subgraphs"][0] if subject["subgraphs"] else (alert_ids[0] if alert_ids else None),
                         subgraph_ids=related["id"].head(10).tolist(),
                         source_detail={"Nguồn": "Investigation Workspace", "Chủ thể": subject["title"],
                                        "Mạng con": ", ".join(related["id"].head(5))})
                     C.focus(new)
                     st.session_state["inv_focus"] = {"kind": "case", "id": new}
+                    st.session_state["inv_jump"] = True
+                    st.session_state["inv_notice"] = f"Đã tạo {new} từ {subject['title']}, gắn {len(alert_ids)} cảnh báo." + (
+                        f" {len(skipped)} cảnh báo khác đang thuộc {', '.join(sorted(set(skipped.values())))} nên không gắn lại."
+                        if skipped else "") + " Bước tiếp theo: bấm nút mở hồ sơ ở khung bên phải."
                     st.rerun()
                 except (C.PermissionDenied, C.WorkflowError) as exc:
                     st.error(str(exc))

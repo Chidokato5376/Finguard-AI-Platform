@@ -162,3 +162,16 @@ def test_moi_dac_trung_deu_huu_han():
     out = add_causal_features(BASIC, "paysim")
     vals = out[features_for_source("paysim", include_graph=False)].to_numpy(dtype=float)
     assert np.isfinite(vals).all()
+
+
+def test_chia_tap_khung_da_sap_giong_khung_chua_sap():
+    """Đường tắt khi khung đã đúng thứ tự (tiết kiệm RAM) phải cho kết quả y hệt khi phải sắp lại."""
+    import numpy as np
+    import pandas as pd
+
+    from src.data.preprocessing import time_based_split
+
+    df = pd.DataFrame({"timestamp": pd.date_range("2022-09-01", periods=100, freq="h"), "x": np.arange(100)})
+    shuffled = df.sample(frac=1, random_state=0)
+    for a, b in zip(time_based_split(df, "timestamp"), time_based_split(shuffled, "timestamp")):
+        pd.testing.assert_frame_equal(a, b)

@@ -87,6 +87,15 @@ def graph_features_for_source(source: str) -> list[str]:
     return list(ALL_GRAPH_FEATURES) if source in GRAPH_FEATURE_SOURCES else []
 
 
+def _entity_codes(account: pd.Series, counterparty: pd.Series) -> tuple[np.ndarray, np.ndarray]:
+    """Mã nguyên dùng chung cho hai cột định danh (so theo chuỗi), không tạo chuỗi cho từng dòng."""
+    a, c = account.astype("category").cat, counterparty.astype("category").cat
+    codes, _ = pd.factorize(np.concatenate([a.categories.astype(str).to_numpy(dtype=object),
+                                            c.categories.astype(str).to_numpy(dtype=object)]))
+    n_a = len(a.categories)
+    return codes[:n_a][a.codes.to_numpy()], codes[n_a:][c.codes.to_numpy()]
+
+
 def _entity_flow_state(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Trạng thái dòng tiền TRƯỚC mỗi sự kiện, cho bên gửi và bên nhận.
 
@@ -98,36 +107,25 @@ def _entity_flow_state(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         (trạng thái của bên gửi, trạng thái của bên nhận) — cả hai đã được
         đánh chỉ số theo đúng thứ tự dòng của `df`.
     """
-    n = len(df)
-    order = np.arange(n, dtype=np.int64)
     amount = df["amount"].astype(float).to_numpy()
+    sender_code, receiver_code = _entity_codes(df["account_id"], df["counterparty_id"])
 
-    long = pd.DataFrame({
-        "entity": pd.concat(
-            [df["account_id"].astype(str), df["counterparty_id"].astype(str)],
-            ignore_index=True,
-        ).astype("category"),
-        "row": np.concatenate([order, order]),
-        "is_out": np.concatenate([np.ones(n, bool), np.zeros(n, bool)]),
-        "amount": np.concatenate([amount, amount]),
-    })
+    # `df` đã được sắp theo thời gian từ add_causal_features nên chỉ số dòng CHÍNH LÀ trục thời gian.
+    # Xếp xen kẽ sự kiện chi (vị trí chẵn) và thu (vị trí lẻ) của từng dòng thì trong mỗi thực thể các sự
+    # kiện đã đúng thứ tự, không phải sắp lại bảng 2n dòng: bước đó từng là đỉnh RAM của cả quy trình.
+    def prior(out_value, in_value) -> tuple[np.ndarray, np.ndarray]:
+        event = np.empty(2 * len(df), dtype=float)
+        event[0::2], event[1::2] = out_value, in_value
+        before = pd.Series(event).groupby(entity, sort=False).cumsum().to_numpy() - event
+        return before[0::2].copy(), before[1::2].copy()
 
-    # Sắp theo (thực thể, thứ tự thời gian). `df` đã được sắp theo thời gian
-    # từ add_causal_features nên chỉ số dòng CHÍNH LÀ trục thời gian.
-    long = long.sort_values(["entity", "row"], kind="stable")
-
-    long["_out_amt"] = np.where(long["is_out"], long["amount"], 0.0)
-    long["_in_amt"] = np.where(long["is_out"], 0.0, long["amount"])
-    long["_in_cnt"] = (~long["is_out"]).astype(float)
-
-    grouped = long.groupby("entity", sort=False, observed=True)
-    for col in ("_out_amt", "_in_amt", "_in_cnt"):
-        long["prior" + col] = grouped[col].cumsum() - long[col]
-
-    keep = ["row", "prior_out_amt", "prior_in_amt", "prior_in_cnt"]
-    sender = long.loc[long["is_out"], keep].set_index("row").reindex(order)
-    receiver = long.loc[~long["is_out"], keep].set_index("row").reindex(order)
-    return sender, receiver
+    entity = np.empty(2 * len(df), dtype=sender_code.dtype)
+    entity[0::2], entity[1::2] = sender_code, receiver_code
+    sender, receiver = {}, {}
+    for name, out_value, in_value in (("prior_out_amt", amount, 0.0), ("prior_in_amt", 0.0, amount),
+                                      ("prior_in_cnt", 0.0, 1.0)):
+        sender[name], receiver[name] = prior(out_value, in_value)
+    return pd.DataFrame(sender), pd.DataFrame(receiver)
 
 
 def add_graph_features(df: pd.DataFrame, source: str) -> pd.DataFrame:
@@ -148,7 +146,7 @@ def add_graph_features(df: pd.DataFrame, source: str) -> pd.DataFrame:
             "Lọc bỏ các dòng đó trước, hoặc loại nguồn này khỏi GRAPH_FEATURE_SOURCES."
         )
 
-    out = df.copy()
+    out = df.copy(deep=False)  # chỉ thêm cột mới, không sửa cột có sẵn
     sender, receiver = _entity_flow_state(out)
 
     amt_out = sender["prior_out_amt"].to_numpy()

@@ -128,3 +128,41 @@ def test_trang_workspace_khong_loi(focus):
     at.run()
     assert not at.exception, [e.message for e in at.exception]
     assert len(at.tabs) == 6
+
+
+def test_mo_ho_so_tu_mang_luoi_gan_canh_bao_va_khong_tao_trung(tmp_path, monkeypatch):
+    """Lỗi tìm thấy khi thử trên máy khác (01/01/2027): hồ sơ mở từ Mạng lưới không có cảnh báo nên không trình duyệt STR
+    được, trang không báo đã tạo nên dễ bấm lại thành hồ sơ trùng."""
+    from streamlit.testing.v1 import AppTest
+
+    svc = C.CaseService(tmp_path / "c.sqlite")
+    monkeypatch.setattr(C, "service", lambda: svc)
+    at = AppTest.from_file(str(PROTO / "views" / "investigation.py"), default_timeout=180)
+    at.session_state["inv_focus"] = {"kind": "subgraph", "id": "CH-47ABE039E4"}
+    at.session_state["user"] = "u_inv1"
+    at.run()
+    create = lambda: [b for b in at.button if b.label == "Mở hồ sơ điều tra từ chủ thể này"]  # noqa: E731
+    create()[0].click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    (case,) = svc.list_cases("u_mgr")
+    full = svc.get_case(case["case_id"])
+    assert len(full["alerts"]) == 5 and full["source_ref"] == "CH-47ABE039E4"
+    assert at.session_state["inv_focus"] == {"kind": "case", "id": case["case_id"]}
+    assert case["case_id"] in at.success[0].value and not create()
+
+    at.session_state["inv_kind"] = "subgraph"          # quay lại đúng mạng con đó
+    at.session_state["inv_focus"] = {"kind": "subgraph", "id": "CH-47ABE039E4"}
+    at.run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert not create() and any(case["case_id"] in b.label for b in at.button)
+    assert len(svc.list_cases("u_mgr")) == 1
+
+
+def test_canh_bao_dang_thuoc_ho_so_khac_khong_gan_lai(tmp_path):
+    svc = C.CaseService(tmp_path / "c.sqlite")
+    edges = I.subgraph("CH-47ABE039E4")["edges"]
+    ids, taken = C.register_edge_alerts(svc, "u_inv1", edges)
+    assert len(ids) == 5 and not taken
+    first = svc.create_case("u_inv1", "INTERNAL_DETECTION", "Hồ sơ trước", alert_ids=ids[:2])
+    again, taken = C.register_edge_alerts(svc, "u_inv1", edges)
+    assert again == ids[2:] and set(taken) == set(ids[:2]) and set(taken.values()) == {first}

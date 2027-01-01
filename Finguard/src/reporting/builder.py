@@ -61,7 +61,7 @@ def build_content(case: dict, evidence: dict, cfg: dict, case_cfg: dict, users: 
         _f("source_ref", "Mã tham chiếu / số văn bản", case.get("source_ref"),
            required=case["source_type"] in ("EXTERNAL_REQUEST", "INTERNAL_DETECTION")),
         *[_f(f"source_detail.{k}", k, v, required=False) for k, v in (case.get("source_detail") or {}).items()],
-        _f("alerts", "Cảnh báo liên kết", ", ".join(a["alert_id"] for a in case.get("alerts", [])) or None,
+        _f("alerts", "Cảnh báo liên kết", ", ".join(a["alert_id"] for a in case.get("alerts", [])) or _no_alert(case),
            required=case["source_type"] == "INTERNAL_DETECTION"),
     ]}
 
@@ -166,6 +166,15 @@ def build_content(case: dict, evidence: dict, cfg: dict, case_cfg: dict, users: 
         "sections": S,
         "completeness": {"required": len(req), "filled": len(req) - len(missing), "missing": missing},
     }
+
+
+def _no_alert(case: dict) -> str | None:
+    """Hồ sơ nội bộ không gắn cảnh báo nào nhưng có căn cứ khác: ghi rõ căn cứ thay vì chặn báo cáo."""
+    if case.get("subgraph_ids"):
+        return f"Không gắn cảnh báo riêng; căn cứ là mạng con {case['subgraph_ids'][0]}"
+    if case.get("parent_case_id"):
+        return f"Không gắn cảnh báo riêng; tách từ hồ sơ {case['parent_case_id']}"
+    return None
 
 
 def _num(x) -> str:

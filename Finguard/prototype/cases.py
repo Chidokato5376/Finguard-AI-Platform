@@ -130,6 +130,24 @@ def register_window_alert(svc: CaseService, user: str, tx_id: int) -> str:
                               score=float(r["score_he_thong"]), level=str(r["level"]), model=core.model_name())
 
 
+def register_edge_alerts(svc: CaseService, user: str, edges: pd.DataFrame) -> tuple[list[str], dict[str, str]]:
+    """Ghi nhận cảnh báo cho các giao dịch bị cảnh báo của một mạng con.
+
+    Trả về (mã cảnh báo gắn được, {mã cảnh báo đang thuộc hồ sơ mở khác: mã hồ sơ đó}).
+    """
+    ids, taken = [], {}
+    for e in edges[edges["level"] != "low"].itertuples():
+        alert_id = svc.register_alert(user, e.key, account_id=str(e.account_id), counterparty_id=str(e.counterparty_id),
+                                      tx_time=e.timestamp, amount=float(e.amount), currency=str(e.currency),
+                                      score=float(e.score_he_thong), level=str(e.level), model=core.model_name())
+        other = svc.open_case_of_alert(alert_id)
+        if other:
+            taken[alert_id] = other
+        else:
+            ids.append(alert_id)
+    return ids, taken
+
+
 def known_accounts() -> set[str]:
     import inference as inf
 

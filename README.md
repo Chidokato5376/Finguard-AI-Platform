@@ -170,6 +170,7 @@ streamlit run Finguard/prototype/app.py
 | Tiền xử lý AMLWorld (cần khoảng 21 GB RAM, ~12 phút) | `python -m src.data.preprocessing --source amlworld --raw-path ../../HI-Medium_Trans.csv --patterns-path ../../HI-Medium_Patterns.txt --min-daily-volume 100000 --output data/processed_hi_medium` |
 | Đặc trưng của mô hình web | `python -X utf8 scripts/build_scenarios.py --processed-dir data/processed_hi_medium --raw-csv ../../HI-Medium_Trans.csv --scenarios mule_chain,cross_bank_fx,cycle,base_strict,rfd_fan_in,rfd_fan_out,rfd_intermediary` |
 | Học lại mô hình web (GBDT M2s, ~4 phút) | `python -X utf8 scripts/phase3_benchmark.py fit --dataset HI-Medium --only G_M2s` |
+| Máy RAM 8 GB: thay ba lệnh trên bằng bộ nhỏ HI-Small (5 triệu giao dịch) | `python -m src.data.preprocessing --source amlworld --raw-path ../../HI-Small_Trans.csv --patterns-path ../../HI-Small_Patterns.txt --min-daily-volume 100000 --output data/processed_aml_v2`, rồi hai lệnh sau với `--processed-dir data/processed_aml_v2 --raw-csv ../../HI-Small_Trans.csv` và `--dataset HI-Small` |
 | Kiểm tra dữ liệu + đặc trưng FA 2.0 | `python -X utf8 scripts/fa2_pipeline.py --dataset HI-Medium --keep-awake` |
 | Bảng xếp hạng | `python -X utf8 scripts/leaderboard.py --processed-dir data/processed_hi_medium --drre R7=models/drre_r7_hi_medium.pt` |
 | Dựng lại gói web | `python -X utf8 scripts/build_prototype_bundle.py` |

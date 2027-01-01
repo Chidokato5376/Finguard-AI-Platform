@@ -37,7 +37,7 @@ LIMITATIONS = [
     "Thời điểm chỉ chính xác tới phút: các giao dịch cùng phút không được nối với nhau.",
     "Không có thông tin KYC, nghề nghiệp, thiết bị, IP — cán bộ cần bổ sung từ hệ thống nội bộ.",
     "Mạng lưới được dựng trên tập validation (12/09 14:19 → 15/09 01:24/2022); giao dịch ngoài khoảng này không hiển thị.",
-    "Giải thích SHAP chỉ có cho giao dịch trong khung 3 giờ của web và chỉ giải thích phần GBDT (95% điểm).",
+    "Giải thích SHAP chỉ có cho giao dịch trong khung 3 giờ của web và giải thích mô hình GBDT M2s, nguồn điểm duy nhất của hệ thống.",
     "Điểm, mạng con và SHAP là căn cứ hỗ trợ điều tra, KHÔNG phải bằng chứng pháp lý hay kết luận rửa tiền.",
 ]
 

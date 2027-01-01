@@ -42,7 +42,10 @@ def time_based_split(
     if time_col not in df.columns:
         raise KeyError(f"Cột thời gian '{time_col}' không tồn tại trong DataFrame")
 
-    df_sorted = df.sort_values(time_col, kind="stable").reset_index(drop=True)
+    # Khung đã đúng thứ tự thì dùng thẳng: sắp lại chỉ tạo thêm một bản sao toàn bộ dữ liệu.
+    in_order = isinstance(df.index, pd.RangeIndex) and df.index.start == 0 and df.index.step == 1 \
+        and df[time_col].is_monotonic_increasing
+    df_sorted = df if in_order else df.sort_values(time_col, kind="stable", ignore_index=True)
     n = len(df_sorted)
     train_end = int(n * config.train_ratio)
     val_end = train_end + int(n * config.val_ratio)
@@ -55,7 +58,7 @@ def time_based_split(
 
 def normalize_amount(df: pd.DataFrame, method: str = "log1p") -> pd.DataFrame:
     """Chuẩn hóa cột amount — mặc định log1p do phân phối lệch mạnh."""
-    df = df.copy()
+    df = df.copy(deep=False)  # chỉ thêm cột mới
     if method == "log1p":
         import numpy as np
 
@@ -71,7 +74,7 @@ def encode_categoricals(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, dict[
     Trả về cả mapping để có thể áp dụng lại y hệt cho tập val/test (tránh
     encoding lệch giữa các tập do chỉ fit trên train).
     """
-    df = df.copy()
+    df = df.copy(deep=False)  # chỉ thêm cột mới
     mappings: dict[str, dict[str, int]] = {}
     if "channel" in df.columns:
         categories = sorted(df["channel"].dropna().unique().tolist())
@@ -85,7 +88,7 @@ def apply_categorical_mapping(df: pd.DataFrame, mappings: dict[str, dict[str, in
     """Áp dụng lại mapping đã fit trên train cho val/test — KHÔNG fit lại,
     để tránh leakage thông tin phân phối của val/test vào bước chuẩn hóa.
     """
-    df = df.copy()
+    df = df.copy(deep=False)  # chỉ thêm cột mới
     for col, mapping in mappings.items():
         df[f"{col}_encoded"] = df[col].map(mapping).fillna(-1).astype(int)
     return df
@@ -147,7 +150,7 @@ def add_eval_universe(df: pd.DataFrame, source: str) -> pd.DataFrame:
       - nguồn khác (ieee_cis, synthetic_vn): True cho mọi dòng, để code phía
         sau không phải phân biệt nguồn.
     """
-    df = df.copy()
+    df = df.copy(deep=False)  # chỉ thêm cột mới
 
     if source == "paysim":
         from src.data.loaders import PAYSIM_HOURS_PER_DAY
@@ -259,27 +262,30 @@ def run_pipeline(
         keep = healthy_day_mask(df, min_daily_volume)
         log_day_filter(df, keep, min_daily_volume, source)
         df_drift = df[~keep].reset_index(drop=True)
-        df = df[keep].reset_index(drop=True)
+        df = df[keep]
+        df.index = pd.RangeIndex(len(df))  # như reset_index(drop=True) nhưng không sao chép thêm lần nữa
+        del keep
 
     logger.info("Chia train/val/test theo thời gian (time-based split)...")
-    train, val, test = time_based_split(df, time_col=time_col, config=split_config)
-
-    # Fit encoding CHỈ trên train, áp dụng lại cho val/test — tránh leakage
-    train, mappings = encode_categoricals(train)
-    val = apply_categorical_mapping(val, mappings)
-    test = apply_categorical_mapping(test, mappings)
-    if df_drift is not None and not df_drift.empty:
-        df_drift = apply_categorical_mapping(df_drift, mappings)
-
     account_index = build_account_id_index(df)
     logger.info("Số tài khoản duy nhất (node cho Graph Encoder): %d", len(account_index))
+    train, val, test = time_based_split(df, time_col=time_col, config=split_config)
+    del df
+
+    # Fit encoding CHỈ trên train, áp dụng lại cho val/test — tránh leakage
+    _, mappings = encode_categoricals(train[["channel"]] if "channel" in train.columns else train.iloc[:0])
 
     outputs = [("train", train), ("val", val), ("test", test)]
     if df_drift is not None and not df_drift.empty:
         outputs.append(("drift", df_drift))
+    del train, val, test, df_drift
 
+    # Mã hóa và ghi từng tập rồi bỏ ngay, để không giữ hai bản sao của toàn bộ dữ liệu cùng lúc
+    # (máy RAM 8 GB từng bị treo ở đây với HI-Small, 5 triệu dòng).
     clean_rates: dict[str, float] = {}
-    for split_name, split_df in outputs:
+    while outputs:
+        split_name, split_df = outputs.pop(0)
+        split_df = apply_categorical_mapping(split_df, mappings)
         out_file = output_path / f"{source}_{split_name}.parquet"
         split_df.to_parquet(out_file, index=False)
         has_label = "label" in split_df.columns

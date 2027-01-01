@@ -165,7 +165,7 @@ def add_causal_features(df: pd.DataFrame, source: str) -> pd.DataFrame:
     # sau, hàm này không chịu trách nhiệm cho chúng.
     wanted = set(features_for_source(source, include_graph=False))
     time_col = "step" if "step" in df.columns else "timestamp"
-    out = df.sort_values(time_col, kind="stable").reset_index(drop=True).copy()
+    out = df.sort_values(time_col, kind="stable", ignore_index=True)
 
     acc = out["account_id"]
     log_amt = np.log1p(out["amount"].astype(float))

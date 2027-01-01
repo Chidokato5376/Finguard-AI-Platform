@@ -298,3 +298,22 @@ def test_ho_so_khong_tu_danh_dau_da_bao_cao(env):
     with pytest.raises(WorkflowError, match="Báo cáo STR"):
         cs.act("u_mgr", cid, "mark_reported", reason="gửi")
     assert "mark_reported" not in {a["action"] for a in cs.available_actions("u_mgr", cid)}
+
+
+def test_ho_so_mo_tu_mang_luoi_khong_co_canh_bao_van_trinh_duyet_duoc(tmp_path):
+    """Hồ sơ nội bộ có căn cứ là mạng con: ghi rõ căn cứ ở mục «Cảnh báo liên kết», không chặn vòng duyệt STR."""
+    cs = CaseService(tmp_path / "c.sqlite")
+    cid = cs.create_case("u_inv1", "INTERNAL_DETECTION", "Mạng con CH-1", accounts=["B1_a"], tx_keys=["k1"],
+                         source_ref="CH-1", subgraph_ids=["CH-1"])
+    for user, action, kw in [("u_mgr", "start_assessment", {}), ("u_mgr", "assign", {"assignee": "u_inv1", "reason": "x"}),
+                             ("u_inv1", "start_investigation", {}),
+                             ("u_inv1", "complete_investigation", {"conclusion": "STR", "findings": "Chuyển tiếp nhanh."}),
+                             ("u_inv1", "submit_review", {}), ("u_rev", "review_pass", {"reason": "Đạt"}),
+                             ("u_mgr", "approve", {"reason": "Đồng ý"}), ("u_inv1", "start_str_draft", {})]:
+        cs.act(user, cid, action, **kw)
+    strs = STRService(cs)
+    rid = strs.create_report("u_inv1", cid, EV)
+    field = {x["key"]: x for x in strs.get(rid)["content"]["sections"]["reporting_source"]["fields"]}["alerts"]
+    assert "CH-1" in field["value"] and not field["missing"]
+    _ready(strs, rid)
+    assert strs.get(rid)["status"] == "APPROVED"
